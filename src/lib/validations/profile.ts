@@ -25,8 +25,9 @@ const idCardSchema = z
 /**
  * Cuerpo de `PATCH /api/cuenta/perfil` (RF3): los datos de contacto editables. Nombre y apellidos
  * obligatorios (hasta 100 caracteres, como las columnas), teléfono español normalizado a 9
- * dígitos (`phoneSchema`, el mismo de las direcciones) y NIF opcional. El correo no se puede
- * cambiar: si llega un `email` (o cualquier otro campo, como un `role`), se ignora.
+ * dígitos (`phoneSchema`, el mismo de las direcciones) y NIF opcional. El correo y la fecha de
+ * nacimiento no se pueden cambiar (la edad se verifica al registrarse, RF2): si llegan un `email`,
+ * un `birthDate` o cualquier otro campo, como un `role`, se ignoran.
  */
 export const profileSchema = z.object({
     name: requiredText('El nombre', 100),

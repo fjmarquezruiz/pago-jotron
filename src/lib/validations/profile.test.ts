@@ -86,4 +86,9 @@ describe('profileSchema', () => {
         expect(data).not.toHaveProperty('email');
         expect(data).not.toHaveProperty('role');
     });
+
+    it('ignora la fecha de nacimiento: no se puede cambiar (RF2)', () => {
+        const data = profileSchema.parse({ ...valid, birthDate: '1990-09-03' });
+        expect(data).not.toHaveProperty('birthDate');
+    });
 });

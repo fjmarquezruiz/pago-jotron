@@ -1,17 +1,17 @@
 'use client';
 
-import { forwardRef, useState } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { signIn } from 'next-auth/react';
 import { syncCart } from '@/stores/cart-sync';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Eye, EyeOff } from 'lucide-react';
 import { registerFormSchema, toBirthDate, type RegisterFormInput } from '@/lib/validations/auth';
 import { BirthDateSelects } from '@/components/auth/birth-date-selects';
+import { PasswordInput } from '@/components/auth/password-input';
 import { Alert } from '@/components/ui/alert';
-import { Button, IconButton } from '@/components/ui/button';
+import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
     Field,
@@ -48,37 +48,6 @@ type RegisterErrorResponse = {
     message?: string;
     errors?: Partial<Record<(typeof API_FIELDS)[number], string[]>>;
 };
-
-/**
- * Campo de contraseña con botón para mostrarla u ocultarla.
- * Usa `forwardRef` para que React Hook Form (`register`) pueda leer el valor con React 18.
- */
-const PasswordInput = forwardRef<HTMLInputElement, React.ComponentProps<typeof Input>>(
-    (props, ref) => {
-        const [visible, setVisible] = useState(false);
-        return (
-            <Input
-                type={visible ? 'text' : 'password'}
-                placeholder="••••••••••••"
-                {...props}
-                ref={ref}
-                endIcon={
-                    <IconButton
-                        type="button"
-                        variant="ghost"
-                        size="xs"
-                        onClick={() => setVisible((v) => !v)}
-                        aria-label={visible ? 'Ocultar contraseña' : 'Mostrar contraseña'}
-                        className="mr-0.75"
-                    >
-                        {visible ? <EyeOff className="size-5" /> : <Eye className="size-5" />}
-                    </IconButton>
-                }
-            />
-        );
-    },
-);
-PasswordInput.displayName = 'PasswordInput';
 
 /**
  * Formulario de alta de cliente (RF2): email, contraseña, fecha de nacimiento y aceptación legal.

@@ -921,6 +921,29 @@ export async function getUserAddress(
     return row ?? null;
 }
 
+/**
+ * Da de baja una dirección del usuario (RF3): `is_active = false`, sin borrar la fila, porque un
+ * pedido antiguo apunta a ella y su dirección no puede cambiar ni desaparecer.
+ *
+ * @param userId - Id del usuario, el de la sesión (`getSessionUserId`).
+ * @param addressId - `addresses.address_id`.
+ * @returns `true` si estaba vigente y era de este usuario; `false` si no existe, es de otra
+ *   cuenta o ya estaba dada de baja.
+ */
+export async function deactivateUserAddress(userId: number, addressId: number): Promise<boolean> {
+    const [result] = await db
+        .update(addresses)
+        .set({ isActive: false })
+        .where(
+            and(
+                eq(addresses.id, addressId),
+                eq(addresses.userId, userId),
+                eq(addresses.isActive, true),
+            ),
+        );
+    return result.affectedRows > 0;
+}
+
 /** Columnas del perfil de contacto de una cuenta: nunca la contraseña, el rol ni la fecha de nacimiento. */
 function profileColumns() {
     return {
@@ -959,8 +982,8 @@ export async function getUserProfile(userId: number) {
 export type UserProfile = NonNullable<Awaited<ReturnType<typeof getUserProfile>>>;
 
 /**
- * Consulta que actualiza los datos de contacto de un usuario. No toca el correo: no se puede
- * cambiar desde el perfil.
+ * Consulta que actualiza los datos de contacto de un usuario y, si viene, su fecha de nacimiento.
+ * No toca el correo: no se puede cambiar desde el perfil.
  *
  * @param userId - Id del usuario (`users.user_id`).
  * @param input - Los datos ya validados (`profileSchema`).
