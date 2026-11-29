@@ -3,7 +3,6 @@
 import { useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
-import { BirthDateSelects } from '@/components/auth/birth-date-selects';
 import { PHONE_PREFIX_WIDTH, SPAIN_PREFIX } from '@/components/shop/contact-form';
 import { Button } from '@/components/ui/button';
 import {
@@ -13,12 +12,12 @@ import {
     FieldLabel,
     FieldMessage,
 } from '@/components/ui/field';
-import { Fieldset } from '@/components/ui/fieldset';
 import { Input } from '@/components/ui/input';
 import { PhoneInput } from '@/components/ui/phone-input';
 import { toast } from '@/components/ui/toast';
 import {
     profileApiErrors,
+    formatBirthDate,
     profileFormDefaults,
     validateProfileForm,
     type ProfileFormField,
@@ -33,6 +32,8 @@ function noop() {}
 interface PersonalDataFormProps {
     /** Correo de la cuenta: se enseña, pero no se puede cambiar. */
     email: string;
+    /** Fecha de nacimiento (`AAAA-MM-DD`): se enseña, pero no se puede cambiar (RF2). */
+    birthDate: string;
     /** Lo que hay guardado, para rellenar el formulario. */
     defaults: ProfileFormValues;
 }
@@ -45,25 +46,22 @@ interface PersonalDataFormProps {
  *
  * - **Correo**: deshabilitado; el identificador de acceso no cambia.
  * - **Teléfono**: obligatorio (Figma lo marca "Opcional", pero la API lo exige), sin indicador.
- * - **Fecha de nacimiento**: editable, con la misma regla de mayoría de edad del registro.
+ * - **Fecha de nacimiento**: solo lectura; la edad se verifica al registrarse (RF2).
  * - **Cancelar**: vuelve a lo último guardado.
  *
  * @example
- * <PersonalDataForm email="juan@ejemplo.com" defaults={profileFormDefaults(profile, '1990-09-03')} />
+ * <PersonalDataForm email="juan@ejemplo.com" birthDate="1990-09-03" defaults={profileFormDefaults(profile)} />
  */
-export function PersonalDataForm({ email, defaults }: PersonalDataFormProps) {
+export function PersonalDataForm({ email, birthDate, defaults }: PersonalDataFormProps) {
     const router = useRouter();
     const saved = useRef(defaults);
     const {
         register,
-        control,
         handleSubmit,
         reset,
         setError,
         formState: { errors, isSubmitting },
     } = useForm<ProfileFormValues>({ defaultValues: defaults });
-
-    const birthError = errors.birthDay ?? errors.birthMonth ?? errors.birthYear;
 
     function showErrors(fieldErrors: Partial<Record<ProfileFormField, string>>) {
         for (const [field, message] of Object.entries(fieldErrors))
@@ -114,7 +112,7 @@ export function PersonalDataForm({ email, defaults }: PersonalDataFormProps) {
             return;
         }
         // Lo guardado pasa a ser el estado al que vuelve "Cancelar".
-        saved.current = profileFormDefaults(body.profile, result.data.birthDate);
+        saved.current = profileFormDefaults(body.profile);
         reset(saved.current);
         toast.success('Datos guardados');
         router.refresh();
@@ -191,14 +189,12 @@ export function PersonalDataForm({ email, defaults }: PersonalDataFormProps) {
                     <FieldMessage>{errors.phone?.message}</FieldMessage>
                 </Field>
 
-                <Fieldset
-                    legend="Fecha de nacimiento"
-                    invalid={!!birthError}
-                    helper={birthError?.message}
-                    className="min-w-0 gap-gap-xs md:col-span-2 [&_legend]:text-muted-foreground [&_button]:px-inset-sm"
-                >
-                    <BirthDateSelects control={control} />
-                </Fieldset>
+                <Field disabled className="md:col-span-2">
+                    <FieldLabel className={labelClassName}>Fecha de nacimiento</FieldLabel>
+                    <FieldControl>
+                        <Input value={formatBirthDate(birthDate)} disabled readOnly />
+                    </FieldControl>
+                </Field>
             </div>
         </form>
     );

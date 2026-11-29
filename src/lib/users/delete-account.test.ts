@@ -7,14 +7,16 @@ vi.mock('@/db', () => ({
 
 const lockActiveAdminIds = vi.fn();
 const lockUserAccess = vi.fn();
-const updateUserAccess = vi.fn();
 vi.mock('@/lib/db/admin-users', () => ({
     lockActiveAdminIds: (...a: unknown[]) => lockActiveAdminIds(...a),
     lockUserAccess: (...a: unknown[]) => lockUserAccess(...a),
-    updateUserAccess: (...a: unknown[]) => updateUserAccess(...a),
 }));
 const getOpenOrder = vi.fn();
-vi.mock('@/lib/db/account', () => ({ getOpenOrder: (...a: unknown[]) => getOpenOrder(...a) }));
+const anonymizeUser = vi.fn();
+vi.mock('@/lib/db/account', () => ({
+    getOpenOrder: (...a: unknown[]) => getOpenOrder(...a),
+    anonymizeUser: (...a: unknown[]) => anonymizeUser(...a),
+}));
 const insertAuditLogQuery = vi.fn();
 vi.mock('@/lib/db/queries', () => ({
     insertAuditLogQuery: (...a: unknown[]) => insertAuditLogQuery(...a),
@@ -26,7 +28,7 @@ beforeEach(() => {
     lockActiveAdminIds.mockReset().mockResolvedValue([1]);
     lockUserAccess.mockReset().mockResolvedValue({ id: 5, role: 'Cliente', isActive: true });
     getOpenOrder.mockReset().mockResolvedValue(null);
-    updateUserAccess.mockReset();
+    anonymizeUser.mockReset();
     insertAuditLogQuery.mockReset();
 });
 
@@ -34,7 +36,7 @@ describe('deleteOwnAccount', () => {
     it('desactiva la cuenta y lo anota, en la misma transacción', async () => {
         await expect(deleteOwnAccount(5)).resolves.toEqual({ ok: true });
         expect(getOpenOrder).toHaveBeenCalledWith(tx, 5);
-        expect(updateUserAccess).toHaveBeenCalledWith(tx, 5, { isActive: false });
+        expect(anonymizeUser).toHaveBeenCalledWith(tx, 5);
         expect(insertAuditLogQuery).toHaveBeenCalledWith(
             tx,
             expect.objectContaining({ userId: 5, action: 'Usuario USR-005: desactivada' }),
@@ -49,7 +51,7 @@ describe('deleteOwnAccount', () => {
             message:
                 'No puedes eliminar tu cuenta mientras tengas pedidos en curso (pedido #PJ-4521, En proceso). Podrás hacerlo cuando se entreguen o se anulen.',
         });
-        expect(updateUserAccess).not.toHaveBeenCalled();
+        expect(anonymizeUser).not.toHaveBeenCalled();
         expect(insertAuditLogQuery).not.toHaveBeenCalled();
     });
 
@@ -59,7 +61,7 @@ describe('deleteOwnAccount', () => {
             ok: false,
             code: 'last_admin',
         });
-        expect(updateUserAccess).not.toHaveBeenCalled();
+        expect(anonymizeUser).not.toHaveBeenCalled();
     });
 
     it('un administrador puede eliminarse si queda otro', async () => {

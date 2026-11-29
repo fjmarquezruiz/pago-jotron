@@ -14,13 +14,18 @@ import {
     AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 import { Button, buttonVariants } from '@/components/ui/button';
+import { Field, FieldControl, FieldLabel } from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
 import { useSignOut } from '@/components/shop/use-sign-out';
 import { deleteAccountRequest } from './delete-account-request';
 
 /** Aviso cuando no hay pedidos en curso: lo que va a pasar al eliminar la cuenta. */
 const FREE_MESSAGE =
-    'Tu cuenta se desactivará y no podrás volver a iniciar sesión. Conservamos tus pedidos y facturas.';
+    'Tu cuenta se desactivará, borraremos tu nombre, teléfono, NIF y correo, y no podrás volver a iniciar sesión. Conservamos tus pedidos y facturas.';
+
+/** Palabra que hay que escribir para confirmar: la baja no se puede deshacer. */
+const CONFIRM_WORD = 'ELIMINAR';
 
 interface DeleteAccountSectionProps {
     /** Texto que explica por qué no se puede (hay un pedido en curso); `null` si se puede eliminar. */
@@ -44,11 +49,12 @@ export function DeleteAccountSection({ blockedMessage }: DeleteAccountSectionPro
     const { handleSignOut } = useSignOut();
     const [open, setOpen] = useState(false);
     const [busy, setBusy] = useState(false);
+    const [typed, setTyped] = useState('');
 
     async function confirm(event: React.MouseEvent) {
         // Radix cierra el diálogo al pulsar la acción: se cierra solo cuando acaba.
         event.preventDefault();
-        if (busy) return;
+        if (busy || typed !== CONFIRM_WORD) return;
         setBusy(true);
         const outcome = await deleteAccountRequest();
         if (outcome.kind === 'deleted') {
@@ -79,7 +85,14 @@ export function DeleteAccountSection({ blockedMessage }: DeleteAccountSectionPro
                     Eliminar mi cuenta
                 </Button>
             ) : (
-                <AlertDialog open={open} onOpenChange={(next) => !busy && setOpen(next)}>
+                <AlertDialog
+                    open={open}
+                    onOpenChange={(next) => {
+                        if (busy) return;
+                        setOpen(next);
+                        setTyped('');
+                    }}
+                >
                     <AlertDialogTrigger asChild>
                         <Button variant="outline">Eliminar mi cuenta</Button>
                     </AlertDialogTrigger>
@@ -103,11 +116,21 @@ export function DeleteAccountSection({ blockedMessage }: DeleteAccountSectionPro
                             <AlertDialogDescription className="text-sm text-foreground">
                                 {FREE_MESSAGE}
                             </AlertDialogDescription>
+                            <Field>
+                                <FieldLabel>Escribe {CONFIRM_WORD} para confirmar</FieldLabel>
+                                <FieldControl>
+                                    <Input
+                                        autoComplete="off"
+                                        value={typed}
+                                        onChange={(event) => setTyped(event.target.value)}
+                                    />
+                                </FieldControl>
+                            </Field>
                         </div>
                         <AlertDialogFooter className="flex-row justify-end border-t px-6 py-5">
                             <AlertDialogCancel disabled={busy}>Volver</AlertDialogCancel>
                             <AlertDialogAction
-                                disabled={busy}
+                                disabled={busy || typed !== CONFIRM_WORD}
                                 onClick={confirm}
                                 className={buttonVariants({ variant: 'destructive' })}
                             >

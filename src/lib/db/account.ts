@@ -46,6 +46,33 @@ export async function setUserPasswordHash(userId: number, passwordHash: string):
     await db.update(users).set({ passwordHash }).where(eq(users.id, userId));
 }
 
+/** Cliente de BD o transacción donde se escribe. */
+type Writer = Pick<typeof db, 'update'>;
+
+/**
+ * Da de baja la cuenta y borra sus datos personales (RGPD): `is_active = false`, correo sustituido
+ * por `eliminado-<id>@invalid` (sigue siendo único y no es un correo real), nombre `Cuenta
+ * eliminada` y apellidos, teléfono y NIF a `NULL`. La contraseña deja de servir porque ya no hay
+ * correo con el que entrar. Los pedidos y las facturas se conservan: la factura lleva su propia copia.
+ * Se llama dentro de la transacción de `deleteOwnAccount`.
+ *
+ * @param writer - La transacción en la que se escribe.
+ * @param userId - Id del usuario.
+ */
+export async function anonymizeUser(writer: Writer, userId: number): Promise<void> {
+    await writer
+        .update(users)
+        .set({
+            isActive: false,
+            email: `eliminado-${userId}@invalid`,
+            name: 'Cuenta eliminada',
+            lastName: null,
+            phone: null,
+            idCard: null,
+        })
+        .where(eq(users.id, userId));
+}
+
 /** Un pedido de la cuenta que aún no ha terminado. */
 export interface OpenOrder {
     id: number;

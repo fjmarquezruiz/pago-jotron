@@ -47,7 +47,8 @@ export default async function PersonalDataPage() {
             <div className="flex flex-col gap-20">
                 <PersonalDataForm
                     email={profile.email}
-                    defaults={profileFormDefaults(profile, birthDate)}
+                    birthDate={birthDate}
+                    defaults={profileFormDefaults(profile)}
                 />
                 <PasswordForm />
                 <DeleteAccountSection

@@ -997,8 +997,6 @@ export function updateUserProfileQuery(userId: number, input: ProfileInput) {
             lastName: input.lastName,
             phone: input.phone,
             idCard: input.idCard,
-            // Sin fecha en la petición no se toca (el checkout no la manda).
-            ...(input.birthDate !== undefined && { birthDate: input.birthDate }),
         })
         .where(eq(users.id, userId));
 }

@@ -1,6 +1,6 @@
 import { db } from '@/db';
-import { getOpenOrder } from '@/lib/db/account';
-import { lockActiveAdminIds, lockUserAccess, updateUserAccess } from '@/lib/db/admin-users';
+import { anonymizeUser, getOpenOrder } from '@/lib/db/account';
+import { lockActiveAdminIds, lockUserAccess } from '@/lib/db/admin-users';
 import { insertAuditLogQuery } from '@/lib/db/queries';
 import { userNumber } from '@/lib/admin/users';
 import { orderNumber } from '@/lib/orders/format';
@@ -28,8 +28,10 @@ export function openOrdersMessage(order: { id: number; status: string }): string
 }
 
 /**
- * Elimina la cuenta de quien la pide, que en realidad la DESACTIVA (`is_active = false`): los pedidos,
- * las facturas y las direcciones se conservan, y la cuenta ya no puede entrar (`getSessionUserId`).
+ * Elimina la cuenta de quien la pide: la DESACTIVA (`is_active = false`) y anonimiza nombre,
+ * apellidos, teléfono, NIF y correo (`anonymizeUser`). Los pedidos, las facturas (que llevan su
+ * propia copia de los datos) y las direcciones se conservan, y la cuenta ya no puede entrar
+ * (`getSessionUserId`).
  *
  * Todo en UNA transacción, en el mismo orden que `changeUserAccess` (administradores y luego la
  * cuenta): se rechaza si tiene un pedido en curso (`open_orders`: no Entregado ni Anulado) o si es el
@@ -56,11 +58,11 @@ export async function deleteOwnAccount(userId: number): Promise<DeleteAccountRes
         if (leavesNoAdmin({ activeAdminIds, target: account, change: { isActive: false } }))
             return fail('last_admin', 'Siempre debe quedar al menos un administrador');
 
-        await updateUserAccess(tx, userId, { isActive: false });
+        await anonymizeUser(tx, userId);
         await insertAuditLogQuery(tx, {
             userId,
             action: `Usuario ${userNumber(userId)}: desactivada`,
-            details: `cuenta ${userId}; la elimina el propio cliente desde Datos personales`,
+            details: `cuenta ${userId}; la elimina el propio cliente desde Datos personales; datos personales anonimizados`,
         });
         return { ok: true } as const;
     });
