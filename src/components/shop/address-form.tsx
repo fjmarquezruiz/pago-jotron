@@ -25,8 +25,32 @@ const TYPE_LABEL_ID = 'new-address-type-label';
 
 function noop() {}
 
+/** Distribución de la rejilla: la del checkout (4 columnas) o la del modal de la cuenta (3). */
+export type AddressFormLayout = 'checkout' | 'dialog';
+
+/** Clases de la rejilla y de lo que ocupa cada campo, por distribución. */
+const LAYOUTS = {
+    checkout: {
+        grid: 'md:grid-cols-4',
+        streetName: 'md:col-span-2',
+        number: 'md:col-span-2',
+        city: 'md:col-span-2',
+        phone: 'md:col-span-2',
+        type: 'md:col-span-2 md:col-start-1',
+    },
+    dialog: {
+        grid: 'sm:grid-cols-3',
+        streetName: 'sm:col-span-2',
+        number: '',
+        city: '',
+        phone: 'sm:col-span-2',
+        type: 'sm:col-span-3',
+    },
+} as const;
+
 /**
- * Formulario de nueva dirección (Figma: frame v2, fieldset 2296:23220). Rejilla de 4 columnas desde
+ * Formulario de nueva dirección (Figma: frame v2, fieldset 2296:23220). Con `layout="dialog"` es la
+ * rejilla de 3 columnas del modal de la cuenta (Figma: account-add-address-modal). Rejilla de 4 columnas desde
  * `md` (una por debajo), campos de 40 px (`size="md"`, más pequeños que los de contacto) y el
  * orden visual de la spec: tipo de vía, nombre de la vía, número, piso y puerta, código postal,
  * ciudad, provincia, país, teléfono y tipo de dirección (radios Envío / Facturación).
@@ -44,7 +68,8 @@ function noop() {}
  * @example
  * <FormProvider {...form}><AddressFormFields /></FormProvider>
  */
-export function AddressFormFields() {
+export function AddressFormFields({ layout = 'checkout' }: { layout?: AddressFormLayout }) {
+    const cols = LAYOUTS[layout];
     const {
         register,
         control,
@@ -52,10 +77,14 @@ export function AddressFormFields() {
     } = useFormContext<DatosFormValues>();
 
     return (
-        <fieldset className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-4">
+        <fieldset className={`grid min-w-0 grid-cols-1 gap-4 ${cols.grid}`}>
             <legend className="sr-only">Nueva dirección</legend>
 
-            <Field size="md" invalid={!!errors.streetType} className="md:col-span-2">
+            <Field
+                size="md"
+                invalid={!!errors.streetType}
+                className={layout === 'checkout' ? 'md:col-span-2' : undefined}
+            >
                 <FieldLabel className={labelClassName}>Tipo de vía</FieldLabel>
                 <Controller
                     control={control}
@@ -80,7 +109,7 @@ export function AddressFormFields() {
                 <FieldMessage>{errors.streetType?.message}</FieldMessage>
             </Field>
 
-            <Field size="md" invalid={!!errors.streetName} className="md:col-span-2">
+            <Field size="md" invalid={!!errors.streetName} className={cols.streetName}>
                 <FieldLabel className={labelClassName}>Nombre de la vía</FieldLabel>
                 <FieldControl>
                     <Input
@@ -93,7 +122,7 @@ export function AddressFormFields() {
                 <FieldMessage>{errors.streetName?.message}</FieldMessage>
             </Field>
 
-            <Field size="md" invalid={!!errors.number} className="md:col-span-2">
+            <Field size="md" invalid={!!errors.number} className={cols.number}>
                 <FieldLabel className={labelClassName}>Número</FieldLabel>
                 <FieldControl>
                     <Input size="md" placeholder="00" {...register('number')} />
@@ -133,7 +162,7 @@ export function AddressFormFields() {
                 <FieldMessage>{errors.postalCode?.message}</FieldMessage>
             </Field>
 
-            <Field size="md" invalid={!!errors.city} className="md:col-span-2">
+            <Field size="md" invalid={!!errors.city} className={cols.city}>
                 <FieldLabel className={labelClassName}>Ciudad</FieldLabel>
                 <FieldControl>
                     <Input
@@ -180,7 +209,7 @@ export function AddressFormFields() {
                 <FieldMessage>{errors.country?.message}</FieldMessage>
             </Field>
 
-            <Field size="md" invalid={!!errors.addressPhone} className="md:col-span-2">
+            <Field size="md" invalid={!!errors.addressPhone} className={cols.phone}>
                 <FieldLabel className={labelClassName}>Teléfono</FieldLabel>
                 <FieldControl>
                     <PhoneInput
@@ -196,7 +225,7 @@ export function AddressFormFields() {
                 <FieldMessage>{errors.addressPhone?.message}</FieldMessage>
             </Field>
 
-            <div className="flex flex-col gap-2 md:col-span-2 md:col-start-1">
+            <div className={`flex flex-col gap-2 ${cols.type}`}>
                 <p id={TYPE_LABEL_ID} className="text-sm font-medium text-muted-foreground">
                     Tipo de dirección
                 </p>

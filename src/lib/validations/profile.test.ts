@@ -86,4 +86,29 @@ describe('profileSchema', () => {
         expect(data).not.toHaveProperty('email');
         expect(data).not.toHaveProperty('role');
     });
+
+    describe('birthDate', () => {
+        it('es opcional: sin ella no se toca', () => {
+            expect(profileSchema.parse(valid).birthDate).toBeUndefined();
+        });
+
+        it('acepta una fecha de una persona mayor de edad', () => {
+            expect(profileSchema.parse({ ...valid, birthDate: '1990-09-03' }).birthDate).toBe(
+                '1990-09-03',
+            );
+        });
+
+        it.each([
+            ['30 de febrero', '1990-02-30', 'La fecha no existe'],
+            ['formato', '03/09/1990', 'Formato de fecha inválido (AAAA-MM-DD)'],
+            [
+                'menor de edad',
+                `${new Date().getFullYear() - 5}-01-01`,
+                'Tienes que ser mayor de edad (18 años o más)',
+            ],
+        ])('rechaza %s', (_, birthDate, message) => {
+            const result = profileSchema.safeParse({ ...valid, birthDate });
+            expect(result.error?.flatten().fieldErrors.birthDate).toContain(message);
+        });
+    });
 });

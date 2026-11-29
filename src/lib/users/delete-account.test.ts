@@ -1,0 +1,85 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+const tx = { tx: true };
+vi.mock('@/db', () => ({
+    db: { transaction: (run: (tx: unknown) => Promise<unknown>) => run(tx) },
+}));
+
+const lockActiveAdminIds = vi.fn();
+const lockUserAccess = vi.fn();
+const updateUserAccess = vi.fn();
+vi.mock('@/lib/db/admin-users', () => ({
+    lockActiveAdminIds: (...a: unknown[]) => lockActiveAdminIds(...a),
+    lockUserAccess: (...a: unknown[]) => lockUserAccess(...a),
+    updateUserAccess: (...a: unknown[]) => updateUserAccess(...a),
+}));
+const getOpenOrder = vi.fn();
+vi.mock('@/lib/db/account', () => ({ getOpenOrder: (...a: unknown[]) => getOpenOrder(...a) }));
+const insertAuditLogQuery = vi.fn();
+vi.mock('@/lib/db/queries', () => ({
+    insertAuditLogQuery: (...a: unknown[]) => insertAuditLogQuery(...a),
+}));
+
+import { deleteOwnAccount, openOrdersMessage } from './delete-account';
+
+beforeEach(() => {
+    lockActiveAdminIds.mockReset().mockResolvedValue([1]);
+    lockUserAccess.mockReset().mockResolvedValue({ id: 5, role: 'Cliente', isActive: true });
+    getOpenOrder.mockReset().mockResolvedValue(null);
+    updateUserAccess.mockReset();
+    insertAuditLogQuery.mockReset();
+});
+
+describe('deleteOwnAccount', () => {
+    it('desactiva la cuenta y lo anota, en la misma transacción', async () => {
+        await expect(deleteOwnAccount(5)).resolves.toEqual({ ok: true });
+        expect(getOpenOrder).toHaveBeenCalledWith(tx, 5);
+        expect(updateUserAccess).toHaveBeenCalledWith(tx, 5, { isActive: false });
+        expect(insertAuditLogQuery).toHaveBeenCalledWith(
+            tx,
+            expect.objectContaining({ userId: 5, action: 'Usuario USR-005: desactivada' }),
+        );
+    });
+
+    it('rechaza con un pedido en curso y no toca nada', async () => {
+        getOpenOrder.mockResolvedValue({ id: 4521, status: 'En proceso' });
+        await expect(deleteOwnAccount(5)).resolves.toEqual({
+            ok: false,
+            code: 'open_orders',
+            message:
+                'No puedes eliminar tu cuenta mientras tengas pedidos en curso (pedido #PJ-4521, En proceso). Podrás hacerlo cuando se entreguen o se anulen.',
+        });
+        expect(updateUserAccess).not.toHaveBeenCalled();
+        expect(insertAuditLogQuery).not.toHaveBeenCalled();
+    });
+
+    it('rechaza al último administrador (RNF6)', async () => {
+        lockUserAccess.mockResolvedValue({ id: 1, role: 'Administrador', isActive: true });
+        await expect(deleteOwnAccount(1)).resolves.toMatchObject({
+            ok: false,
+            code: 'last_admin',
+        });
+        expect(updateUserAccess).not.toHaveBeenCalled();
+    });
+
+    it('un administrador puede eliminarse si queda otro', async () => {
+        lockActiveAdminIds.mockResolvedValue([1, 2]);
+        lockUserAccess.mockResolvedValue({ id: 1, role: 'Administrador', isActive: true });
+        await expect(deleteOwnAccount(1)).resolves.toEqual({ ok: true });
+    });
+
+    it('no_encontrada si no existe o ya estaba desactivada', async () => {
+        lockUserAccess.mockResolvedValue(null);
+        await expect(deleteOwnAccount(9)).resolves.toMatchObject({ code: 'not_found' });
+        lockUserAccess.mockResolvedValue({ id: 5, role: 'Cliente', isActive: false });
+        await expect(deleteOwnAccount(5)).resolves.toMatchObject({ code: 'not_found' });
+    });
+});
+
+describe('openOrdersMessage', () => {
+    it('lleva el número y el estado del pedido', () => {
+        expect(openOrdersMessage({ id: 12, status: 'Enviado' })).toContain(
+            '(pedido #PJ-12, Enviado)',
+        );
+    });
+});
