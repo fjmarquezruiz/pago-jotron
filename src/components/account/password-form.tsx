@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { Dot } from 'lucide-react';
 import { PasswordInput } from '@/components/auth/password-input';
@@ -19,19 +20,23 @@ const EMPTY: PasswordFormValues = { currentPassword: '', newPassword: '', confir
 const labelClassName = 'w-full text-muted-foreground';
 
 /**
- * Bloque "Cambiar contraseña" (Figma: account-personal-data): contraseña nueva y su repetición,
- * los requisitos como chips y Cancelar / Guardar. Se valida con el esquema de la API
+ * Bloque "Cambiar contraseña" (Figma: account-personal-data): contraseña actual, nueva y su
+ * repetición, los requisitos como chips y Cancelar / Actualizar contraseña. Se valida con el esquema de la API
  * (`validatePasswordForm`) y se guarda con `POST /api/cuenta/contrasena`.
  *
  * - **Contraseña actual**: el diseño no la trae; se pide igualmente (decisión del cliente) y la
  *   comprueba el servidor.
  * - **Requisitos**: los chips pasan a `success` según se cumplen (`passwordChecks`).
- * - **Cancelar**: vacía el formulario.
+ * - **Cerrado por defecto**: solo se ve el título y el botón "Cambiar contraseña", que abre el
+ *   formulario (el diseño solo trae el estado abierto; el cerrado sigue el patrón de las secciones
+ *   vecinas). Así no se confunde con el "Guardar cambios" de Datos personales.
+ * - **Cancelar**: vacía el formulario y lo cierra. Al actualizar la contraseña también se cierra.
  *
  * @example
  * <PasswordForm />
  */
 export function PasswordForm() {
+    const [open, setOpen] = useState(false);
     const {
         register,
         control,
@@ -78,7 +83,32 @@ export function PasswordForm() {
             return;
         }
         reset(EMPTY);
+        setOpen(false);
         toast.success('Contraseña actualizada');
+    }
+
+    function close() {
+        reset(EMPTY);
+        setOpen(false);
+    }
+
+    if (!open) {
+        return (
+            <section
+                aria-labelledby="password-form-title"
+                className="flex w-full flex-wrap items-start justify-between gap-6"
+            >
+                <h2
+                    id="password-form-title"
+                    className="flex min-h-10 min-w-0 flex-1 items-center text-2xl font-medium"
+                >
+                    Contraseña
+                </h2>
+                <Button type="button" variant="outline" onClick={() => setOpen(true)}>
+                    Cambiar contraseña
+                </Button>
+            </section>
+        );
     }
 
     return (
@@ -150,11 +180,11 @@ export function PasswordForm() {
             </div>
 
             <div className="flex items-center justify-end gap-3">
-                <Button type="button" variant="outline" onClick={() => reset(EMPTY)}>
+                <Button type="button" variant="outline" onClick={close}>
                     Cancelar
                 </Button>
                 <Button type="submit" loading={isSubmitting}>
-                    Guardar
+                    Actualizar contraseña
                 </Button>
             </div>
         </form>

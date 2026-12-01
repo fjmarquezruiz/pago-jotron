@@ -1,6 +1,7 @@
 import '@/lib/validations/locale';
 import { z } from 'zod';
 import { isAdult, isRealDate } from '@/lib/auth/age';
+import { newPasswordSchema } from '@/lib/validations/password';
 
 const ADULT_MESSAGE = 'Tienes que ser mayor de edad (18 años o más) para registrarte';
 
@@ -13,12 +14,7 @@ export const birthDateSchema = z
 /** Datos del formulario de registro; compartido por el formulario y la API (RF2). */
 export const registerSchema = z.object({
     email: z.string().trim().toLowerCase().email('Introduce un correo válido'),
-    password: z
-        .string()
-        .min(8, 'La contraseña debe tener al menos 8 caracteres')
-        .regex(/[A-Z]/, 'Debe contener al menos una letra mayúscula')
-        .regex(/[a-z]/, 'Debe contener al menos una letra minúscula')
-        .regex(/[0-9]/, 'Debe contener al menos un número'),
+    password: newPasswordSchema,
     birthDate: birthDateSchema.refine((v) => isAdult(v), ADULT_MESSAGE),
     acceptPrivacy: z.boolean().refine((v) => v === true, 'Debes aceptar la política de privacidad'),
 });

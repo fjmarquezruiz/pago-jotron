@@ -40,7 +40,7 @@ interface PersonalDataFormProps {
 
 /**
  * Bloque "Datos personales" (Figma: account-personal-data, `PageHeader` + `Frame` de campos):
- * título con Cancelar y Guardar, y la rejilla de seis columnas con nombre, apellidos, correo,
+ * título con Cancelar y Guardar cambios, y la rejilla de seis columnas con nombre, apellidos, correo,
  * CIF/NIF, teléfono y fecha de nacimiento. Se valida con el esquema de la API (`validateProfileForm`)
  * y se guarda con `PATCH /api/cuenta/perfil`.
  *
@@ -134,7 +134,7 @@ export function PersonalDataForm({ email, birthDate, defaults }: PersonalDataFor
                         Cancelar
                     </Button>
                     <Button type="submit" loading={isSubmitting}>
-                        Guardar
+                        Guardar cambios
                     </Button>
                 </div>
             </div>
