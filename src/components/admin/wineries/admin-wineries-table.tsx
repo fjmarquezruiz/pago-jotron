@@ -4,9 +4,12 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Strong } from '@/components/admin/admin-dialog-frame';
 import { AdminConfirmDialog } from '@/components/admin/admin-confirm-dialog';
+import { AdminRowStatusMenu } from '@/components/admin/admin-row-menu';
+import { salesStatusSteps } from '@/components/admin/admin-sales-toggle';
 import { AdminValuesTable } from '@/components/admin/admin-values-table';
 import { SalesStatusBadge } from '@/components/admin/wineries/winery-status-badge';
 import { wineryRequest } from '@/components/admin/wineries/winery-requests';
+import { winerySalesProps, useWinerySalesChange } from '@/components/admin/wineries/winery-sales';
 import { toast } from '@/components/ui/toast';
 import { wineryHref, wineryNumber } from '@/lib/admin/wineries';
 import type { AdminWineriesPage } from '@/lib/db/admin-wineries';
@@ -20,10 +23,21 @@ type Row = AdminWineriesPage['items'][number];
  * borra la fila; una con productos se da de baja bloqueando sus ventas, no borrándola. Sobre
  * `AdminValuesTable`.
  *
+ * El menú ⋯ lleva «Bloquear ventas» o «Poner a la venta», con su modal de confirmación; solo para
+ * el administrador (`canBlock`).
+ *
  * @param props.rows - Las bodegas de la página (`getAdminWineriesPage`).
+ * @param props.canBlock - Puede bloquear ventas (solo el administrador).
  */
-export function AdminWineriesTable({ rows }: { rows: readonly Row[] }) {
+export function AdminWineriesTable({
+    rows,
+    canBlock = false,
+}: {
+    rows: readonly Row[];
+    canBlock?: boolean;
+}) {
     const router = useRouter();
+    const setBlocked = useWinerySalesChange();
     const [toDelete, setToDelete] = useState<Row | null>(null);
     const [busy, setBusy] = useState(false);
 
@@ -51,6 +65,18 @@ export function AdminWineriesTable({ rows }: { rows: readonly Row[] }) {
                 editHref={(row) => wineryHref(row.id)}
                 onDelete={setToDelete}
                 canDelete={(row) => row.productCount === 0}
+                menu={(row) =>
+                    canBlock ? (
+                        <AdminRowStatusMenu
+                            name={row.name}
+                            active={!row.isBlocked}
+                            onLabel="Poner a la venta"
+                            offLabel="Bloquear ventas"
+                            steps={salesStatusSteps(winerySalesProps(row))}
+                            onChange={(on) => setBlocked(row.id, !on)}
+                        />
+                    ) : null
+                }
                 columns={[
                     {
                         key: 'id',

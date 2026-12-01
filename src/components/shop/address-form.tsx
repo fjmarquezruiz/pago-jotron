@@ -55,7 +55,7 @@ const LAYOUTS = {
  * orden visual de la spec: tipo de vía, nombre de la vía, número, piso y puerta, código postal,
  * ciudad, provincia, país, teléfono y tipo de dirección (radios Envío / Facturación).
  *
- * No lleva botones: se guarda al pulsar "Continuar pago" en el resumen (`DatosContent`). Hay que
+ * No lleva botones: los pone quien lo usa (`AddressDialog`, con Cancelar y Guardar). Hay que
  * pintarlo dentro de un `FormProvider` con `DatosFormValues`.
  *
  * - **Número y teléfono**: Figma los marca "Opcional", pero la API los exige, así que son

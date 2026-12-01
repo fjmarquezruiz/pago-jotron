@@ -37,7 +37,11 @@ export default async function AddressesPage() {
             ]}
         >
             <h1 className="text-2xl font-medium">Direcciones</h1>
-            <AddressList addresses={addresses} recipientName={recipientName} />
+            <AddressList
+                addresses={addresses}
+                recipientName={recipientName}
+                defaultPhone={profile?.phone ?? null}
+            />
         </AccountShell>
     );
 }

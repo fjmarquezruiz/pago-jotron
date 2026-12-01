@@ -98,7 +98,7 @@ export default async function AdminUsersPageRoute({
                 />
             ) : (
                 <div className="flex flex-col gap-gap-md">
-                    <AdminUsersTable rows={items} />
+                    <AdminUsersTable rows={items} currentUserId={user.id} />
                     <OrderHistoryPagination
                         summary={adminUsersRangeText({
                             page: pagination.page,

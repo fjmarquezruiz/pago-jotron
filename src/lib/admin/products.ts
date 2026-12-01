@@ -17,6 +17,12 @@ export const ADMIN_PRODUCTS_PAGE_SIZE = 10;
 export const PRODUCT_STATUSES = ['Activo', 'Bloqueado'] as const;
 export type ProductStatus = (typeof PRODUCT_STATUSES)[number];
 
+/** Cómo se rotula cada estado filtrable: es el de venta, como el resto del panel (A la venta / Ventas bloqueadas). */
+export const PRODUCT_STATUS_LABELS: Record<ProductStatus, string> = {
+    Activo: 'A la venta',
+    Bloqueado: 'Ventas bloqueadas',
+};
+
 /** Carpeta de Cloudinary donde viven las imágenes de producto (`public_id` = carpeta + nombre). */
 export const PRODUCT_IMAGE_FOLDER = 'pago-jotron/productos';
 
@@ -103,7 +109,7 @@ export function adminProductFilterChips(
             ? [{ label: `D.O.: ${nameOf(names.guarantees, guaranteeOfOriginId)}` }]
             : []),
         ...(wineryId ? [{ label: `Bodega: ${nameOf(names.wineries, wineryId)}` }] : []),
-        ...(status ? [{ label: `Estado: ${status.toLowerCase()}` }] : []),
+        ...(status ? [{ label: `Estado: ${PRODUCT_STATUS_LABELS[status].toLowerCase()}` }] : []),
         ...(q ? [{ label: q, variant: 'outline' as const }] : []),
     ];
 }

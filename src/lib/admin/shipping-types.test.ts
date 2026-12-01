@@ -3,6 +3,7 @@ import {
     canDeactivateShipping,
     shippingDeliveryText,
     shippingPriceText,
+    shippingStatusBody,
     shippingStatusLabel,
     shippingTypeNumber,
 } from './shipping-types';
@@ -11,7 +12,7 @@ describe('tipos de envío: textos', () => {
     it('shippingTypeNumber', () => expect(shippingTypeNumber(1)).toBe('ENV-001'));
     it('shippingStatusLabel', () => {
         expect(shippingStatusLabel(false)).toBe('Activo');
-        expect(shippingStatusLabel(true)).toBe('Bloqueado');
+        expect(shippingStatusLabel(true)).toBe('Inactivo');
     });
     it('shippingDeliveryText', () => {
         expect(shippingDeliveryText(3, 5)).toBe('3-5 días laborables');
@@ -19,6 +20,19 @@ describe('tipos de envío: textos', () => {
         expect(shippingDeliveryText(null, null)).toBe('—');
     });
     it('shippingPriceText', () => expect(shippingPriceText('4.95')).toMatch(/^4,95\s€$/));
+});
+
+describe('shippingStatusBody', () => {
+    it('reenvía el tipo entero y solo cambia isBlocked', () => {
+        const row = { name: 'Exprés', cost: '4.95', minDeliveryDays: 1, maxDeliveryDays: 2 };
+        expect(shippingStatusBody(row, true)).toEqual({
+            name: 'Exprés',
+            cost: 4.95,
+            minDeliveryDays: 1,
+            maxDeliveryDays: 2,
+            isBlocked: true,
+        });
+    });
 });
 
 describe('canDeactivateShipping', () => {

@@ -4,7 +4,7 @@ import { z } from 'zod';
 /** Un requisito de la contraseña nueva: lo que se lista en el formulario y lo que valida el esquema. */
 export interface PasswordRequirement {
     /** Identificador estable (clave de lista y de test). */
-    id: 'length' | 'upper' | 'lower' | 'number' | 'special';
+    id: 'length' | 'upper' | 'lower' | 'number';
     /** Texto que ve la persona (Figma: Requisitos de contraseña). */
     label: string;
     /** Mensaje de error cuando no se cumple. */
@@ -15,8 +15,8 @@ export interface PasswordRequirement {
 
 /**
  * Requisitos de la contraseña nueva, en el orden del diseño (Figma: Requisitos de contraseña). Los
- * usan el esquema (`passwordChangeSchema`) y los chips del formulario, así que no pueden discrepar.
- * El carácter especial es cualquiera que no sea letra ni cifra.
+ * usan el registro (`registerSchema`), el cambio de contraseña (`passwordChangeSchema`) y los chips
+ * del formulario: una sola fuente, así que no pueden discrepar.
  */
 export const PASSWORD_REQUIREMENTS: readonly PasswordRequirement[] = [
     {
@@ -43,16 +43,10 @@ export const PASSWORD_REQUIREMENTS: readonly PasswordRequirement[] = [
         message: 'Debe contener al menos un número',
         test: (password) => /[0-9]/.test(password),
     },
-    {
-        id: 'special',
-        label: 'Un carácter especial (!@#$...)',
-        message: 'Debe contener al menos un carácter especial',
-        test: (password) => /[^A-Za-z0-9]/.test(password),
-    },
 ];
 
-/** Contraseña nueva: cumple todos los requisitos de `PASSWORD_REQUIREMENTS`. */
-const newPasswordSchema = PASSWORD_REQUIREMENTS.reduce<z.ZodType<string>>(
+/** Contraseña nueva: cumple todos los requisitos de `PASSWORD_REQUIREMENTS`. La usan registro y cambio. */
+export const newPasswordSchema = PASSWORD_REQUIREMENTS.reduce<z.ZodString>(
     (schema, requirement) => schema.refine(requirement.test, requirement.message),
     z.string('La contraseña nueva es obligatoria'),
 );

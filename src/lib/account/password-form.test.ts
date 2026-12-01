@@ -15,7 +15,6 @@ describe('passwordChecks', () => {
             upper: false,
             lower: true,
             number: false,
-            special: false,
         });
     });
 });

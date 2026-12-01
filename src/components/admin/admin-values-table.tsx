@@ -41,7 +41,12 @@ export interface AdminValuesTableProps<Row> {
     onDelete?: (row: Row) => void;
     /** Para ocultar la papelera de una fila concreta (el valor está en uso): no se borra. */
     canDelete?: (row: Row) => boolean;
-    /** Ancho de la columna «Acciones» como clase de Tailwind; por defecto `w-25` (100 px). */
+    /**
+     * Menú ⋯ de la fila (`AdminRowStatusMenu`), tras el lápiz y la papelera. Sin él no hay menú; devolver
+     * `null` lo oculta en una fila concreta (sin permiso).
+     */
+    menu?: (row: Row) => React.ReactNode;
+    /** Ancho de la columna «Acciones» como clase de Tailwind; por defecto `w-25` (100 px), o `w-32` con menú ⋯. */
     actionsWidth?: string;
 }
 
@@ -49,8 +54,8 @@ export interface AdminValuesTableProps<Row> {
  * Tabla genérica de los listados del catálogo: bodegas, denominaciones de origen, variedades de
  * uva y tipologías (Figma: wineries-table de wineries-list). Cabecera de 12 px sobre fondo
  * `muted`, filas de 40 px, ID en negrita, y una última columna «Acciones» de 100 px, a la derecha,
- * con el lápiz (`SquarePen`) y, si procede, la papelera (`Trash2`), botones de 32 px con icono de
- * 14 px. Cada listado pone sus columnas (el `Badge` de Estado, la cuenta de vinos…) y su
+ * con el lápiz (`SquarePen`) y, si procede, la papelera (`Trash2`) y el menú ⋯ de estado (`menu`),
+ * botones de 32 px con icono de 14 px. Cada listado pone sus columnas (el `Badge` de Estado, la cuenta de vinos…) y su
  * `columns` suma el ancho a las del diseño: 110 / resto / 240 / 140 / 120 / 100 px en bodegas.
  *
  * En móvil cada fila pasa a una ficha de lista: la primera columna en negrita y las demás debajo
@@ -73,9 +78,10 @@ export function AdminValuesTable<Row>({
     onEdit,
     onDelete,
     canDelete = () => true,
-    actionsWidth = 'w-25',
+    menu,
+    actionsWidth = menu ? 'w-32' : 'w-25',
 }: AdminValuesTableProps<Row>) {
-    const hasActions = Boolean(editHref || onEdit || onDelete);
+    const hasActions = Boolean(editHref || onEdit || onDelete || menu);
 
     const actions = (row: Row) => {
         const name = getRowName(row);
@@ -110,6 +116,7 @@ export function AdminValuesTable<Row>({
                         <Trash2 className="size-3.5" />
                     </Button>
                 )}
+                {menu?.(row)}
             </>
         );
     };

@@ -1,6 +1,7 @@
 import bcrypt from 'bcryptjs';
 import type { NextAuthOptions } from 'next-auth';
 import CredentialsProvider from 'next-auth/providers/credentials';
+import { ACCOUNT_DISABLED_ERROR } from '@/lib/auth/errors';
 import { getUserByEmail } from '@/lib/db/queries';
 import { loginSchema } from '@/lib/validations/auth';
 
@@ -21,11 +22,15 @@ export const authOptions: NextAuthOptions = {
 
                 // Buscar usuario por email
                 const user = await getUserByEmail(email);
-                if (!user || !user.isActive) return null;
+                if (!user) return null;
 
                 // Comparar contraseña
                 const isPasswordValid = await bcrypt.compare(password, user.passwordHash);
                 if (!isPasswordValid) return null;
+
+                // Solo con la contraseña correcta se avisa de que la cuenta está desactivada:
+                // así no se puede usar el login para averiguar qué correos existen.
+                if (!user.isActive) throw new Error(ACCOUNT_DISABLED_ERROR);
 
                 // Devolver usuario
                 return { id: String(user.id), email, name: user.name, role: user.role };

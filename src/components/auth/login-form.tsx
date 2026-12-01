@@ -16,6 +16,7 @@ import { FieldLabel } from '../ui/field';
 import { FieldMessage } from '../ui/field';
 import { TextLink } from '../ui/link';
 import { Alert } from '../ui/alert';
+import { loginErrorMessage } from '@/lib/auth/errors';
 import { syncCart } from '@/stores/cart-sync';
 
 /** Formulario de acceso con email, contraseña, y enlace de recuperación. */
@@ -33,7 +34,7 @@ export function LoginForm({ callbackUrl }: { callbackUrl: string }) {
         setError(null);
         const res = await signIn('credentials', { ...data, redirect: false });
         if (!res || res.error) {
-            setError('Email o contraseña incorrectos');
+            setError(loginErrorMessage(res?.error ?? ''));
             return;
         }
         // Con la sesión recién creada, el carrito anónimo se fusiona con el de la cuenta antes de

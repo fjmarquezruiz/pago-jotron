@@ -126,7 +126,10 @@ export default async function AdminDenominationsPageRoute({
                 />
             ) : (
                 <div className="flex flex-col gap-gap-md">
-                    <AdminDenominationsTable rows={items} />
+                    <AdminDenominationsTable
+                        rows={items}
+                        canBlock={user.role === 'Administrador'}
+                    />
                     <OrderHistoryPagination
                         summary={adminDenominationsRangeText({
                             page: pagination.page,

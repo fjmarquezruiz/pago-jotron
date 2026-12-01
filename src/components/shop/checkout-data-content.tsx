@@ -3,8 +3,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { FormProvider, useForm, type FieldErrors, type Resolver } from 'react-hook-form';
-import { ArrowRight } from 'lucide-react';
-import { AddressFormFields } from '@/components/shop/address-form';
+import { ArrowRight, MapPin } from 'lucide-react';
+import { AddressDialog } from '@/components/account/address-dialog';
 import { AddressCardGroup } from '@/components/shop/address-card';
 import { CheckoutSection } from '@/components/shop/checkout-section';
 import { CheckoutSteps } from '@/components/shop/checkout-steps';
@@ -13,9 +13,9 @@ import { ContactFields } from '@/components/shop/contact-form';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
+import { EmptyState } from '@/components/ui/empty-state';
 import { HelperText } from '@/components/ui/helper-text';
 import { Label } from '@/components/ui/label';
-import { Separator } from '@/components/ui/separator';
 import {
     apiFieldErrors,
     contactDefaults,
@@ -27,12 +27,10 @@ import {
 } from '@/lib/checkout/datos';
 import { formatDeliveryDate, estimatedDeliveryDate } from '@/lib/orders/delivery';
 import { quoteOrder, type QuoteLineInput } from '@/lib/orders/quote';
-import { provinceFromPostalCode } from '@/lib/geo/provinces';
 import type { UserAddress } from '@/lib/db/queries';
 import type { CheckoutProfile } from '@/lib/validations/checkout-state';
 import {
     DATOS_FORM_DEFAULTS,
-    toAddressRequest,
     validateDatosForm,
     type DatosFormValues,
 } from '@/lib/validations/checkout-form';
@@ -40,20 +38,6 @@ import { useCheckoutStore } from '@/stores/checkout';
 
 /** Id del `<form>`: el botón del resumen está fuera de él y lo envía con el atributo `form`. */
 const FORM_ID = 'checkout-data-form';
-
-/** Campos de la dirección nueva: se limpian sus errores al cerrar el formulario. */
-const ADDRESS_FIELDS = [
-    'streetType',
-    'streetName',
-    'number',
-    'floor',
-    'postalCode',
-    'city',
-    'province',
-    'country',
-    'addressPhone',
-    'addressType',
-] as const satisfies readonly (keyof DatosFormValues)[];
 
 /** Campo de `PATCH /api/cuenta/perfil` → campo del formulario. */
 const PROFILE_API_FIELDS = {
@@ -63,22 +47,17 @@ const PROFILE_API_FIELDS = {
     idCard: 'idCard',
 } as const;
 
-/** Campo de `POST /api/cuenta/direcciones` → campo del formulario (la API no tiene `addressPhone`). */
-const ADDRESS_API_FIELDS = {
-    streetType: 'streetType',
-    streetName: 'streetName',
-    number: 'number',
-    floor: 'floor',
-    postalCode: 'postalCode',
-    city: 'city',
-    country: 'country',
-    phone: 'addressPhone',
-    addressType: 'addressType',
-} as const;
-
 const CONNECTION_ERROR =
     'No se ha podido conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.';
 const VALIDATION_BANNER = 'Corrige los errores de abajo para continuar.';
+
+/** El contacto es lo único que valida el formulario: las direcciones se validan en su modal. */
+const resolver: Resolver<DatosFormValues> = async (values) => {
+    const result = validateDatosForm(values, { adding: false });
+    return result.success
+        ? { values, errors: {} }
+        : { values: {}, errors: toFieldErrors(result.errors) };
+};
 
 /** Pasa el error por campo de `validateDatosForm` al formato de React Hook Form. */
 function toFieldErrors(errors: Partial<Record<keyof DatosFormValues, string>>) {
@@ -117,16 +96,19 @@ interface CheckoutDataContentProps {
  *   `PATCH /api/cuenta/perfil` si ha cambiado; un 409 (NIF ya registrado) es un error del campo.
  * - **Direcciones**: la de envío se elige entre las guardadas (`selectShippingAddress`). La casilla
  *   "misma que la de envío" (marcada por defecto) usa la de envío también para facturar; si se
- *   desmarca, se elige entre las de tipo Facturación. "Añadir nueva dirección" abre el formulario
- *   (sin botones): al continuar se valida, se crea (`POST /api/cuenta/direcciones`) y se elige según
- *   su tipo. Con 0 direcciones guardadas el formulario sale abierto.
+ *   desmarca, se elige entre las de tipo Facturación. La lista de envío solo enseña las de tipo
+ *   Envío. "Añadir nueva dirección" abre `AddressDialog` (el modal de Mi cuenta, con Cancelar y
+ *   Guardar): al guardar (`POST /api/cuenta/direcciones`) la tarjeta nueva se añade a la lista y
+ *   queda elegida según su tipo. Con 0 direcciones guardadas sale un estado vacío (`EmptyState`) con
+ *   "Añadir dirección".
  * - **Resumen**: el envío elegido (por defecto el más barato) se guarda en el almacén; el
  *   subtotal y el total salen del presupuesto con los precios del servidor (`quoteOrder`), y la
  *   entrega estimada del plazo máximo de ese envío.
  * - **Errores**: banner "Corrige los errores…" con el paso Datos en rojo, mensaje bajo cada campo
  *   (`aria-invalid`/`aria-describedby` los pone `Field`) y foco en el primer error.
  *
- * Si todo es válido: guarda el perfil, crea la dirección si procede y va a `/checkout/pago`.
+ * Si todo es válido: guarda el perfil si ha cambiado y va a `/checkout/pago`. Continuar no crea
+ * direcciones.
  *
  * @example
  * <CheckoutDataContent profile={profile} addresses={addresses} shippingOptions={options} quoteLines={lines} />
@@ -148,19 +130,19 @@ export function CheckoutDataContent({
     const setBillingSame = useCheckoutStore((state) => state.setBillingSame);
     const selectBillingAddress = useCheckoutStore((state) => state.selectBillingAddress);
 
+    // Las direcciones creadas en el modal aún no están en `addresses` (se recargan al volver a
+    // Datos): se guardan aparte y se suman. Sin contarlas, el saneado de abajo borraría la elección
+    // y Pago devolvería al cliente a Datos.
+    const [created, setCreated] = useState<UserAddress[]>([]);
+    const allAddresses = [
+        ...addresses,
+        ...created.filter(({ id }) => !addresses.some((address) => address.id === id)),
+    ];
     // Lo que se enseña sale de lo guardado ya saneado (existe, es del tipo que toca): así no hay un
     // primer pintado con una elección que desaparece. El efecto lo escribe de vuelta en el almacén.
-    // Las direcciones recién creadas aún no están en `addresses` (se recargan al volver a Datos):
-    // sin contarlas, este saneado borraría la elección justo antes de pasar a Pago, y Pago devolvería
-    // al cliente a Datos.
-    const createdAddresses = useRef<Pick<UserAddress, 'id' | 'addressType'>[]>([]);
-    const knownAddresses = [
-        ...addresses,
-        ...createdAddresses.current.filter(({ id }) => !addresses.some((a) => a.id === id)),
-    ];
     const shippingTypeId = resolveShippingTypeId(shippingOptions, storedShippingType);
-    const shippingAddressId = resolveShippingAddressId(knownAddresses, storedShippingAddress);
-    const billingAddressId = resolveBillingAddressId(knownAddresses, storedBillingAddress);
+    const shippingAddressId = resolveShippingAddressId(allAddresses, storedShippingAddress);
+    const billingAddressId = resolveBillingAddressId(allAddresses, storedBillingAddress);
     useEffect(() => {
         if (shippingTypeId !== storedShippingType) setShippingType(shippingTypeId);
         if (shippingAddressId !== storedShippingAddress) selectShippingAddress(shippingAddressId);
@@ -180,7 +162,7 @@ export function CheckoutDataContent({
         selectBillingAddress,
     ]);
 
-    const [adding, setAdding] = useState(addresses.length === 0);
+    const [dialogOpen, setDialogOpen] = useState(false);
     const [attempted, setAttempted] = useState(false);
     const [saving, setSaving] = useState(false);
     const [serverError, setServerError] = useState<string | null>(null);
@@ -188,15 +170,6 @@ export function CheckoutDataContent({
     // no se repite el PATCH.
     const savedProfile = useRef(profile);
 
-    // El esquema depende de si el formulario de dirección está abierto; el resolver lo lee al validar.
-    const addingRef = useRef(adding);
-    addingRef.current = adding;
-    const resolver: Resolver<DatosFormValues> = async (values) => {
-        const result = validateDatosForm(values, { adding: addingRef.current });
-        return result.success
-            ? { values, errors: {} }
-            : { values: {}, errors: toFieldErrors(result.errors) };
-    };
     const form = useForm<DatosFormValues>({
         defaultValues: contactDefaults(profile, DATOS_FORM_DEFAULTS),
         resolver,
@@ -204,27 +177,11 @@ export function CheckoutDataContent({
     const {
         handleSubmit,
         setError,
-        clearErrors,
-        setValue,
-        watch,
-        formState: { errors, dirtyFields },
+        formState: { errors },
     } = form;
 
-    // La provincia se rellena sola con el código postal mientras el usuario no la toque; el
-    // servidor la recalcula igualmente.
-    const postalCode = watch('postalCode');
-    const provinceTouched = !!dirtyFields.province;
-    useEffect(() => {
-        if (provinceTouched) return;
-        const code = postalCode.trim();
-        setValue('province', /^\d{5}$/.test(code) ? (provinceFromPostalCode(code) ?? '') : '');
-    }, [postalCode, provinceTouched, setValue]);
-
-    const newAddressType = watch('addressType');
     const problems = selectionProblems({
-        adding,
-        newAddressType,
-        addresses,
+        addresses: allAddresses,
         shippingTypeId,
         hasShippingOptions: shippingOptions.length > 0,
         shippingAddressId,
@@ -250,24 +207,21 @@ export function CheckoutDataContent({
           )
         : null;
 
-    const billingAddresses = addresses.filter((address) => address.addressType === 'Facturación');
+    const shippingAddresses = allAddresses.filter((address) => address.addressType === 'Envío');
+    const billingAddresses = allAddresses.filter(
+        (address) => address.addressType === 'Facturación',
+    );
 
-    function closeNewAddress() {
-        setAdding(false);
-        clearErrors([...ADDRESS_FIELDS]);
-    }
-
-    /** Elige una dirección guardada de envío: cierra el formulario de nueva dirección sin guardar. */
-    function chooseShipping(id: number) {
-        selectShippingAddress(id);
-        closeNewAddress();
-    }
-
-    function toggleNewAddress() {
-        // Sin direcciones guardadas el formulario es la única opción: no se cierra.
-        if (addresses.length === 0) return;
-        if (adding) closeNewAddress();
-        else setAdding(true);
+    /** Una dirección recién guardada en el modal: entra en la lista y queda elegida según su tipo. */
+    function onAddressSaved(address: UserAddress) {
+        setCreated((current) => [...current, address]);
+        if (address.addressType === 'Facturación') {
+            // Es de facturación: se usa para facturar, y la casilla "misma" ya no aplica.
+            setBillingSame(false);
+            selectBillingAddress(address.id);
+        } else {
+            selectShippingAddress(address.id);
+        }
     }
 
     /** Guarda el perfil si ha cambiado. `false` si hay que parar (el error ya está pintado). */
@@ -311,48 +265,6 @@ export function CheckoutDataContent({
         return false;
     }
 
-    /** Crea la dirección y la elige según su tipo. `false` si hay que parar (el error ya está pintado). */
-    async function createAddress(
-        body: ReturnType<typeof toAddressRequest>,
-        type: DatosFormValues['addressType'],
-    ): Promise<boolean> {
-        const response = await fetch('/api/cuenta/direcciones', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(body),
-        });
-        const json = await readJson(response);
-        const created = (json?.address as { id?: unknown } | undefined)?.id;
-        if (response.status === 201 && typeof created === 'number') {
-            createdAddresses.current.push({
-                id: created,
-                addressType: type === 'Facturación' ? 'Facturación' : 'Envío',
-            });
-            if (type === 'Facturación') {
-                // Es una dirección de facturación: se usa para facturar, y la casilla "misma" ya no aplica.
-                setBillingSame(false);
-                selectBillingAddress(created);
-            } else {
-                selectShippingAddress(created);
-            }
-            return true;
-        }
-        if (response.status === 401) {
-            router.push('/auth/login?callbackUrl=%2Fcheckout');
-            return false;
-        }
-        const fieldErrors = apiFieldErrors(json?.errors, ADDRESS_API_FIELDS);
-        const entries = Object.entries(fieldErrors);
-        if (response.status === 400 && entries.length > 0) {
-            entries.forEach(([field, message], index) =>
-                setError(field as keyof DatosFormValues, { message }, { shouldFocus: index === 0 }),
-            );
-        } else {
-            setServerError('No se ha podido guardar la dirección. Inténtalo de nuevo.');
-        }
-        return false;
-    }
-
     async function onValid(values: DatosFormValues) {
         if (Object.keys(problems).length > 0) {
             // Los campos están bien pero falta elegir algo: el foco va a lo primero que falta.
@@ -363,17 +275,14 @@ export function CheckoutDataContent({
                 document.getElementById(`checkout-shipping-${shippingOptions[0].id}`)?.focus();
             return;
         }
-        const result = validateDatosForm(values, { adding });
+        const result = validateDatosForm(values, { adding: false });
         if (!result.success) return;
 
         setSaving(true);
         let navigating = false;
         try {
             if (!(await saveProfile(result.contact))) return;
-            if (result.address) {
-                const request = toAddressRequest(result.address, result.contact);
-                if (!(await createAddress(request, result.address.addressType))) return;
-            } else if (billingSame) {
+            if (billingSame) {
                 // La facturación es la dirección de envío: no se guarda otra distinta.
                 selectBillingAddress(null);
             }
@@ -435,15 +344,32 @@ export function CheckoutDataContent({
                             </div>
 
                             <div id="checkout-shipping-addresses" className="flex flex-col gap-4">
-                                <AddressCardGroup
-                                    aria-label="Dirección de envío"
-                                    addresses={addresses}
-                                    // Con el formulario abierto no hay ninguna tarjeta elegida (Figma: v2).
-                                    value={adding ? null : shippingAddressId}
-                                    onValueChange={chooseShipping}
-                                    onAdd={toggleNewAddress}
-                                    adding={adding}
-                                />
+                                {allAddresses.length === 0 ? (
+                                    <EmptyState
+                                        icon={<MapPin />}
+                                        title="Aún no tienes direcciones guardadas"
+                                        description="Añade una dirección para continuar con tu compra."
+                                        // Dentro de la sección: sin el alto de 640 px de la página entera.
+                                        className="min-h-0 py-12"
+                                        action={
+                                            <Button
+                                                type="button"
+                                                variant="outline"
+                                                onClick={() => setDialogOpen(true)}
+                                            >
+                                                Añadir dirección
+                                            </Button>
+                                        }
+                                    />
+                                ) : (
+                                    <AddressCardGroup
+                                        aria-label="Dirección de envío"
+                                        addresses={shippingAddresses}
+                                        value={shippingAddressId}
+                                        onValueChange={selectShippingAddress}
+                                        onAdd={() => setDialogOpen(true)}
+                                    />
+                                )}
                                 {shownProblems.shippingAddress && (
                                     <HelperText type="error" size="md" showIcon role="alert">
                                         {shownProblems.shippingAddress}
@@ -484,13 +410,6 @@ export function CheckoutDataContent({
                                     )}
                                 </div>
                             )}
-
-                            {adding && (
-                                <>
-                                    <Separator />
-                                    <AddressFormFields />
-                                </>
-                            )}
                         </CheckoutSection>
                     </form>
                 </FormProvider>
@@ -523,6 +442,17 @@ export function CheckoutDataContent({
                     }
                 />
             </div>
+
+            {/* Fuera del `<form>`: el modal lleva el suyo y los eventos de un portal suben por React. */}
+            <AddressDialog
+                open={dialogOpen}
+                onOpenChange={setDialogOpen}
+                address={null}
+                recipientName={`${profile.name} ${profile.lastName}`.trim()}
+                defaultPhone={profile.phone}
+                onSaved={onAddressSaved}
+                loginCallbackPath="/checkout"
+            />
         </div>
     );
 }

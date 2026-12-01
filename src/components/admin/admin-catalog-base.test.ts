@@ -7,7 +7,8 @@ vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn(), refresh: 
 import { AdminBox } from './admin-box';
 import { AdminFormPage } from './admin-form-page';
 import { AdminListFilters } from './admin-list-filters';
-import { AdminSalesToggle } from './admin-sales-toggle';
+import { AdminRowStatusMenu } from './admin-row-menu';
+import { AdminSalesToggle, salesStatusSteps } from './admin-sales-toggle';
 import { AdminValuesTable } from './admin-values-table';
 
 describe('AdminBox', () => {
@@ -76,6 +77,53 @@ describe('AdminSalesToggle', () => {
         expect(render(false)).toContain('aria-checked="true"');
         expect(render(true)).toContain('Ventas bloqueadas');
         expect(render(true)).toContain('aria-checked="false"');
+    });
+});
+
+describe('salesStatusSteps', () => {
+    const steps = salesStatusSteps({ noun: 'producto', article: 'El', name: 'Reserva' });
+    it('hay modal para bloquear y para poner a la venta', () => {
+        expect(steps.off.title).toBe('Bloquear producto');
+        expect(steps.on.title).toBe('Poner a la venta producto');
+        expect(steps.on.confirmLabel).toBe('Poner a la venta');
+    });
+    it('el modal de bloqueo admite título, botón y aviso propios', () => {
+        const custom = salesStatusSteps({
+            noun: 'bodega',
+            article: 'La',
+            name: 'Lustau',
+            blockTitle: '¿Bloquear ventas de la bodega?',
+            blockConfirmLabel: 'Bloquear ventas',
+            blockExtra: 'AVISO',
+        });
+        expect(custom.off.title).toBe('¿Bloquear ventas de la bodega?');
+        expect(custom.off.confirmLabel).toBe('Bloquear ventas');
+        expect(custom.off.extra).toBe('AVISO');
+        expect(custom.on.extra).toBeUndefined();
+    });
+});
+
+describe('AdminValuesTable: menú ⋯', () => {
+    it('suma el menú a las acciones de la fila', () => {
+        const html = renderToStaticMarkup(
+            createElement(AdminValuesTable<{ id: number; name: string }>, {
+                rows: [{ id: 1, name: 'Lustau' }],
+                getRowKey: (r) => r.id,
+                getRowName: (r) => r.name,
+                menu: (r) =>
+                    createElement(AdminRowStatusMenu, {
+                        name: r.name,
+                        active: true,
+                        onLabel: 'Poner a la venta',
+                        offLabel: 'Bloquear ventas',
+                        steps: salesStatusSteps({ noun: 'bodega', article: 'La', name: r.name }),
+                        onChange: async () => true,
+                    }),
+                columns: [{ key: 'name', header: 'Bodega', cell: (r) => r.name }],
+            }),
+        );
+        expect(html).toContain('Acciones');
+        expect(html).toContain('aria-label="Más acciones de Lustau"');
     });
 });
 

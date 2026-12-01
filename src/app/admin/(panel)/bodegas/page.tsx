@@ -122,7 +122,7 @@ export default async function AdminWineriesPageRoute({
                 />
             ) : (
                 <div className="flex flex-col gap-gap-md">
-                    <AdminWineriesTable rows={items} />
+                    <AdminWineriesTable rows={items} canBlock={user.role === 'Administrador'} />
                     <OrderHistoryPagination
                         summary={adminWineriesRangeText({
                             page: pagination.page,

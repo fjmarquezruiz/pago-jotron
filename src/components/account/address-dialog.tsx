@@ -36,6 +36,18 @@ interface AddressDialogProps {
     address: UserAddress | null;
     /** Nombre y apellidos de la cuenta: el destinatario de una dirección nueva (el diseño no lo pide). */
     recipientName: string;
+    /**
+     * Teléfono de Datos personales: es el que trae una dirección **nueva** (la que se edita
+     * conserva el suyo). Se puede cambiar o borrar en el formulario. `null` si la cuenta no tiene.
+     */
+    defaultPhone?: string | null;
+    /**
+     * Si se pasa, al guardar se llama con la dirección creada en lugar de refrescar la página
+     * (el checkout la añade a su lista y la deja elegida).
+     */
+    onSaved?: (address: UserAddress) => void;
+    /** Ruta a la que vuelve el inicio de sesión si caduca la sesión al guardar. */
+    loginCallbackPath?: string;
 }
 
 const resolver: Resolver<DatosFormValues> = async (values) => {
@@ -56,15 +68,27 @@ const resolver: Resolver<DatosFormValues> = async (values) => {
  * Modal "Nueva dirección" / "Editar dirección" (Figma: account-add-address-modal): 640 px, cabecera
  * con título y cerrar, los campos de `AddressFormFields` en rejilla de 3 columnas y pie con
  * Cancelar y Guardar dirección. Guarda con `POST /api/cuenta/direcciones`; al editar manda
- * `replaces` y la API crea otra dirección y da de baja la anterior. Al guardar refresca la página.
+ * `replaces` y la API crea otra dirección y da de baja la anterior. Al guardar refresca la página,
+ * o, si hay `onSaved`, entrega la dirección creada (lo usa el checkout).
+ *
+ * Una dirección nueva parte con el teléfono de Datos personales (`defaultPhone`), que el usuario
+ * puede cambiar o borrar.
  *
  * El destinatario no es un campo: al editar se conserva el de la dirección y al crear es
  * `recipientName`.
  *
  * @example
- * <AddressDialog open={open} onOpenChange={setOpen} address={null} recipientName="Juan Moreno" />
+ * <AddressDialog open={open} onOpenChange={setOpen} address={null} recipientName="Juan Moreno" defaultPhone="600123456" />
  */
-export function AddressDialog({ open, onOpenChange, address, recipientName }: AddressDialogProps) {
+export function AddressDialog({
+    open,
+    onOpenChange,
+    address,
+    recipientName,
+    defaultPhone = null,
+    onSaved,
+    loginCallbackPath = '/cuenta/direcciones',
+}: AddressDialogProps) {
     const router = useRouter();
     const [saving, setSaving] = useState(false);
     const [serverError, setServerError] = useState<string | null>(null);
@@ -79,10 +103,10 @@ export function AddressDialog({ open, onOpenChange, address, recipientName }: Ad
         if (!open) return;
         const values: AddressFormValues = address
             ? addressToFormValues(address)
-            : ADDRESS_FORM_DEFAULTS;
+            : { ...ADDRESS_FORM_DEFAULTS, addressPhone: defaultPhone ?? '' };
         reset(values as DatosFormValues);
         setServerError(null);
-    }, [open, address, reset]);
+    }, [open, address, defaultPhone, reset]);
 
     // La provincia se rellena sola con el código postal mientras no se toque; la API la recalcula.
     const postalCode = watch('postalCode');
@@ -111,9 +135,10 @@ export function AddressDialog({ open, onOpenChange, address, recipientName }: Ad
         if (outcome.kind === 'ok') {
             toast.success(address ? 'Dirección actualizada' : 'Dirección guardada');
             onOpenChange(false);
-            router.refresh();
+            if (onSaved && outcome.address) onSaved(outcome.address);
+            else router.refresh();
         } else if (outcome.kind === 'unauthorized') {
-            router.push('/auth/login?callbackUrl=%2Fcuenta%2Fdirecciones');
+            router.push(`/auth/login?callbackUrl=${encodeURIComponent(loginCallbackPath)}`);
         } else if (outcome.kind === 'missing') {
             toast.error('Esa dirección ya no existe. Actualizamos la lista.');
             onOpenChange(false);

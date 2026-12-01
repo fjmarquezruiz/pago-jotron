@@ -21,6 +21,7 @@ import { toast } from '@/components/ui/toast';
 import { otherRoles, selfChangeWarning } from '@/lib/admin/users';
 import type { Role } from '@/types/auth';
 import { changeAccessRequest } from './change-access-request';
+import { UserStatusControl } from './user-status-control';
 
 export interface AdminUserActionsProps {
     userId: number;
@@ -34,17 +35,14 @@ export interface AdminUserActionsProps {
     isSelf: boolean;
 }
 
-type Dialog =
-    | { kind: 'role'; to: Role }
-    | { kind: 'disable' }
-    | { kind: 'last-admin'; of: 'role' | 'disable' };
+type Dialog = { kind: 'role'; to: Role } | { kind: 'last-admin' };
 
 /**
- * Botones de la ficha de un usuario (CU12): "Cambiar rol" (un menú con los otros roles; al elegir uno
- * sale el modal de confirmación), "Desactivar" (con su modal) o "Reactivar" (directo, sin modal:
- * es reversible y no tiene riesgo). Si la cuenta es la del último administrador, en vez de
- * confirmar se enseña el aviso "Siempre debe quedar al menos un administrador" (Figma:
- * admin-modal-last-admin); el servidor lo vuelve a comprobar y su 409 abre el mismo aviso.
+ * Controles de la ficha de un usuario (CU12): "Cambiar rol" (un menú con los otros roles; al elegir
+ * uno sale el modal de confirmación) y el interruptor de Estado (`UserStatusControl`), que abre un
+ * modal en los dos sentidos. Si la cuenta es la del último administrador, en vez de confirmar se
+ * enseña el aviso "Siempre debe quedar al menos un administrador" (Figma: admin-modal-last-admin);
+ * el servidor lo vuelve a comprobar y su 409 abre el mismo aviso.
  *
  * @param props - La cuenta y si es el último administrador.
  */
@@ -60,17 +58,13 @@ export function AdminUserActions({
     const [dialog, setDialog] = useState<Dialog | null>(null);
     const [busy, setBusy] = useState(false);
 
-    async function run(
-        change: { role?: Role; isActive?: boolean },
-        success: string,
-        of: 'role' | 'disable',
-    ) {
+    async function run(role: Role) {
         if (busy) return;
         setBusy(true);
-        const outcome = await changeAccessRequest(userId, change);
+        const outcome = await changeAccessRequest(userId, { role });
         setBusy(false);
         if (outcome.kind === 'last_admin') {
-            setDialog({ kind: 'last-admin', of });
+            setDialog({ kind: 'last-admin' });
             return;
         }
         if (outcome.kind === 'error') {
@@ -79,17 +73,12 @@ export function AdminUserActions({
         }
         setDialog(null);
         if (outcome.kind === 'rejected') toast.error(outcome.message);
-        else toast.success(success);
+        else toast.success('Rol actualizado');
         router.refresh();
     }
 
     // Aviso en vez de confirmación cuando ya se sabe que no se puede.
-    const start = (next: Dialog) =>
-        setDialog(
-            isLastAdmin && next.kind !== 'last-admin'
-                ? { kind: 'last-admin', of: next.kind === 'role' ? 'role' : 'disable' }
-                : next,
-        );
+    const start = (next: Dialog) => setDialog(isLastAdmin ? { kind: 'last-admin' } : next);
 
     return (
         <>
@@ -108,20 +97,14 @@ export function AdminUserActions({
                     ))}
                 </DropdownMenuContent>
             </DropdownMenu>
-            {isActive ? (
-                <Button variant="destructive" size="xs" onClick={() => start({ kind: 'disable' })}>
-                    Desactivar
-                </Button>
-            ) : (
-                <Button
-                    variant="outline"
-                    size="xs"
-                    disabled={busy}
-                    onClick={() => void run({ isActive: true }, 'Cuenta reactivada', 'disable')}
-                >
-                    Reactivar
-                </Button>
-            )}
+            <UserStatusControl
+                variant="switch"
+                userId={userId}
+                name={name}
+                isActive={isActive}
+                isLastAdmin={isLastAdmin}
+                isSelf={isSelf}
+            />
 
             <AlertDialog
                 open={dialog?.kind === 'role'}
@@ -139,7 +122,7 @@ export function AdminUserActions({
                                     onClick={(event) => {
                                         // Radix cierra el diálogo al pulsar la acción: se cierra solo cuando acaba.
                                         event.preventDefault();
-                                        void run({ role: dialog.to }, 'Rol actualizado', 'role');
+                                        void run(dialog.to);
                                     }}
                                     className={buttonVariants({ variant: 'default' })}
                                 >
@@ -164,62 +147,12 @@ export function AdminUserActions({
             </AlertDialog>
 
             <AlertDialog
-                open={dialog?.kind === 'disable'}
-                onOpenChange={(next) => !busy && !next && setDialog(null)}
-            >
-                {dialog?.kind === 'disable' && (
-                    <DialogFrame
-                        title="¿Desactivar usuario?"
-                        busy={busy}
-                        footer={
-                            <>
-                                <AlertDialogCancel disabled={busy}>Cancelar</AlertDialogCancel>
-                                <AlertDialogAction
-                                    disabled={busy}
-                                    onClick={(event) => {
-                                        event.preventDefault();
-                                        void run(
-                                            { isActive: false },
-                                            'Cuenta desactivada',
-                                            'disable',
-                                        );
-                                    }}
-                                    className={buttonVariants({ variant: 'destructive' })}
-                                >
-                                    Desactivar usuario
-                                </AlertDialogAction>
-                            </>
-                        }
-                    >
-                        <AlertDialogDescription asChild>
-                            <div className="flex flex-col gap-gap-lg text-sm text-foreground">
-                                <p>
-                                    ¿Seguro que quieres desactivar la cuenta de{' '}
-                                    <span className="font-bold">{name}</span>? Esta persona ya no
-                                    podrá iniciar sesión ni realizar pedidos.
-                                </p>
-                                <p>
-                                    Esta acción se puede revertir: puedes volver a activar la cuenta
-                                    cuando quieras.
-                                </p>
-                                {isSelf && <p>{selfChangeWarning('disable')}</p>}
-                            </div>
-                        </AlertDialogDescription>
-                    </DialogFrame>
-                )}
-            </AlertDialog>
-
-            <AlertDialog
                 open={dialog?.kind === 'last-admin'}
                 onOpenChange={(next) => !next && setDialog(null)}
             >
                 {dialog?.kind === 'last-admin' && (
                     <DialogFrame
-                        title={
-                            dialog.of === 'role'
-                                ? 'No se puede cambiar el rol'
-                                : 'No se puede desactivar'
-                        }
+                        title="No se puede cambiar el rol"
                         footer={
                             <AlertDialogCancel className={buttonVariants({ variant: 'default' })}>
                                 Entendido
@@ -228,8 +161,7 @@ export function AdminUserActions({
                     >
                         <AlertDialogDescription className="text-sm text-foreground">
                             Siempre debe quedar al menos un administrador. Da el rol de
-                            administrador a otra persona antes de{' '}
-                            {dialog.of === 'role' ? 'cambiar el tuyo' : 'desactivar tu cuenta'}.
+                            administrador a otra persona antes de cambiar el tuyo.
                         </AlertDialogDescription>
                     </DialogFrame>
                 )}

@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
+import { registerSchema } from './auth';
 import { PASSWORD_REQUIREMENTS, passwordChangeSchema } from './password';
 
 const valid = { currentPassword: 'Vieja123', newPassword: 'Nueva123!' };
 
 describe('passwordChangeSchema', () => {
-    it('acepta una contraseña nueva que cumple los cinco requisitos', () => {
+    it('acepta una contraseña nueva que cumple los cuatro requisitos', () => {
         expect(passwordChangeSchema.parse(valid)).toEqual(valid);
     });
 
@@ -13,7 +14,6 @@ describe('passwordChangeSchema', () => {
         ['nueva123!', 'mayúscula'],
         ['NUEVA123!', 'minúscula'],
         ['NuevaPass!', 'número'],
-        ['Nueva1234', 'carácter especial'],
     ])('rechaza %s: falta %s', (newPassword, part) => {
         const result = passwordChangeSchema.safeParse({ ...valid, newPassword });
         expect(result.success).toBe(false);
@@ -33,13 +33,31 @@ describe('passwordChangeSchema', () => {
 });
 
 describe('PASSWORD_REQUIREMENTS', () => {
-    it('lista los cinco requisitos del diseño en orden', () => {
+    it('no pide carácter especial', () => {
+        expect(PASSWORD_REQUIREMENTS.some((r) => r.id.includes('special'))).toBe(false);
+        expect(passwordChangeSchema.safeParse({ ...valid, newPassword: 'Nueva1234' }).success).toBe(
+            true,
+        );
+    });
+
+    it('registro y cambio comparten requisitos y mensajes', () => {
+        const registro = registerSchema.shape.password;
+        for (const password of ['Ab1', 'nueva1234', 'NUEVA1234', 'NuevaPass', 'Nueva1234']) {
+            const a = registro.safeParse(password);
+            const b = passwordChangeSchema.shape.newPassword.safeParse(password);
+            expect(a.success).toBe(b.success);
+            expect(a.error?.issues.map((i) => i.message)).toEqual(
+                b.error?.issues.map((i) => i.message),
+            );
+        }
+    });
+
+    it('lista los cuatro requisitos del diseño en orden', () => {
         expect(PASSWORD_REQUIREMENTS.map((r) => r.label)).toEqual([
             'Al menos 8 caracteres',
             'Una letra mayúscula',
             'Una letra minúscula',
             'Un número',
-            'Un carácter especial (!@#$...)',
         ]);
     });
 });

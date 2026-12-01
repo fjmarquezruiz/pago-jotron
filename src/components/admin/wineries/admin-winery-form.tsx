@@ -11,7 +11,7 @@ import { AdminConfirmDialog } from '@/components/admin/admin-confirm-dialog';
 import { Strong } from '@/components/admin/admin-dialog-frame';
 import { AdminFormPage } from '@/components/admin/admin-form-page';
 import { AdminSalesToggle } from '@/components/admin/admin-sales-toggle';
-import { SalesBlockOrders } from '@/components/admin/sales-block-orders';
+import { winerySalesProps, useWinerySalesChange } from '@/components/admin/wineries/winery-sales';
 import { AdminValuesTable } from '@/components/admin/admin-values-table';
 import { SalesStatusBadge } from '@/components/admin/wineries/winery-status-badge';
 import { wineryRequest } from '@/components/admin/wineries/winery-requests';
@@ -163,24 +163,7 @@ export function AdminWineryForm({ data, canBlock = false }: AdminWineryFormProps
         }
     }
 
-    /** Pide el cambio de estado de venta; `true` si se guardó. */
-    async function setBlocked(isBlocked: boolean): Promise<boolean> {
-        if (!winery) return false;
-        const outcome = await wineryRequest(`/api/admin/bodegas/${winery.id}/ventas`, 'PATCH', {
-            isBlocked,
-        });
-        if (outcome.kind === 'ok') {
-            toast.success(isBlocked ? 'Ventas bloqueadas' : 'Bodega a la venta');
-            router.refresh();
-            return true;
-        }
-        toast.error(
-            outcome.kind === 'rejected'
-                ? outcome.message
-                : 'No se ha podido guardar el cambio. Inténtalo de nuevo.',
-        );
-        return false;
-    }
+    const setBlocked = useWinerySalesChange();
 
     async function remove() {
         if (!winery || deleting) return;
@@ -228,24 +211,8 @@ export function AdminWineryForm({ data, canBlock = false }: AdminWineryFormProps
                     winery && canBlock ? (
                         <AdminSalesToggle
                             isBlocked={winery.isBlocked}
-                            noun="bodega"
-                            article="La"
-                            name={winery.name}
-                            onChange={setBlocked}
-                            blockTitle="¿Bloquear ventas de la bodega?"
-                            blockConfirmLabel="Bloquear ventas"
-                            blockBody={
-                                <p>
-                                    Vas a bloquear las ventas de <Strong>{winery.name}</Strong>. Sus
-                                    productos dejarán de estar a la venta en la tienda de inmediato.
-                                </p>
-                            }
-                            blockExtra={
-                                <SalesBlockOrders
-                                    url={`/api/admin/bodegas/${winery.id}/ventas`}
-                                    scope="winery"
-                                />
-                            }
+                            {...winerySalesProps(winery)}
+                            onChange={(isBlocked) => setBlocked(winery.id, isBlocked)}
                         />
                     ) : undefined
                 }
