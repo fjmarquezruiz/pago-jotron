@@ -1,5 +1,13 @@
+'use client';
+
+import { AdminRowStatusMenu } from '@/components/admin/admin-row-menu';
+import { salesStatusSteps } from '@/components/admin/admin-sales-toggle';
 import { Badge } from '@/components/ui/badge';
 import { AdminValuesTable } from '@/components/admin/admin-values-table';
+import {
+    productSalesProps,
+    useProductSalesChange,
+} from '@/components/admin/products/product-sales';
 import {
     ADMIN_PRODUCTS_PATH,
     lowestPrice,
@@ -16,7 +24,8 @@ import { formatEuros } from '@/lib/utils';
  * Tabla del listado de productos (Figma: «admin-list-template», la tabla de catálogo): ID,
  * Nombre, Presentación (en lugar del SKU, que no existe en la BD), Tipo, Denominación, Precio,
  * Existencias, Estado y Acciones. Sobre `AdminValuesTable`: el lápiz lleva al formulario; no hay
- * papelera, porque un producto no se borra, se bloquean sus ventas con el interruptor de Estado.
+ * papelera, porque un producto no se borra, se bloquean sus ventas con el interruptor de Estado de la
+ * ficha o con «Bloquear ventas» / «Poner a la venta» del menú ⋯ de la fila (con su modal).
  *
  * Sin la columna Categoría del diseño (es del punto 3b). El precio es el de la presentación más
  * barata y las existencias, la suma de todas.
@@ -24,12 +33,23 @@ import { formatEuros } from '@/lib/utils';
  * @param props.rows - Los productos de la página (`getAdminProductsPage`).
  */
 export function AdminProductsTable({ rows }: { rows: readonly AdminProductRow[] }) {
+    const setBlocked = useProductSalesChange();
     return (
         <AdminValuesTable
             rows={rows}
             getRowKey={(row) => row.id}
             getRowName={(row) => row.name}
             editHref={(row) => `${ADMIN_PRODUCTS_PATH}/${row.id}`}
+            menu={(row) => (
+                <AdminRowStatusMenu
+                    name={row.name}
+                    active={!row.isBlocked}
+                    onLabel="Poner a la venta"
+                    offLabel="Bloquear ventas"
+                    steps={salesStatusSteps(productSalesProps(row))}
+                    onChange={(on) => setBlocked(row.id, !on)}
+                />
+            )}
             columns={[
                 {
                     key: 'id',

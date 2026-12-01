@@ -13,26 +13,35 @@ import { userFullName, userNumber } from '@/lib/admin/users';
 import type { AdminUsersPage } from '@/lib/db/admin-users';
 import { formatShortDate } from '@/lib/orders/dates';
 import { UserRoleBadge, UserStatusBadge } from './user-badges';
+import { UserStatusControl } from './user-status-control';
 
 /**
  * Tabla de usuarios del panel (Figma: users-list): ID, Nombre, Correo electrónico, Rol, Registrado,
  * Estado y Acciones, con las columnas de 110 / resto / 280 / 150 / 130 / 110 / 140 px. El ojo lleva
- * a la ficha, donde se cambia el rol y se desactiva (el lápiz de editar y la papelera del diseño no
- * existen: el perfil lo edita cada cliente y las cuentas se desactivan, no se borran). En pantallas
+ * a la ficha, donde se cambia el rol, y el menú ⋯ activa o desactiva la cuenta con su modal (el lápiz
+ * de editar y la papelera del diseño no existen: el perfil lo edita cada cliente y las cuentas se
+ * desactivan, no se borran). El menú va fuera del enlace de la fila. En pantallas
  * pequeñas cada usuario es una fila de lista.
  *
  * @param props.rows - Los usuarios de la página (`getAdminUsersPage`).
+ * @param props.currentUserId - Cuenta de quien mira, para avisarle si se desactiva a sí misma.
  */
-export function AdminUsersTable({ rows }: { rows: AdminUsersPage['items'] }) {
+export function AdminUsersTable({
+    rows,
+    currentUserId,
+}: {
+    rows: AdminUsersPage['items'];
+    currentUserId: number;
+}) {
     return (
         <>
             <ul className="flex flex-col rounded-sm border md:hidden">
                 {rows.map((row) => (
-                    <li key={row.id} className="border-b last:border-b-0">
+                    <li key={row.id} className="flex items-start border-b last:border-b-0">
                         <Link
                             href={`/admin/usuarios/${row.id}`}
                             aria-label={`Ver usuario ${userNumber(row.id)}`}
-                            className="flex flex-col gap-gap-xs p-inset-md text-xs transition-colors hover:bg-muted/50"
+                            className="flex min-w-0 flex-1 flex-col gap-gap-xs p-inset-md text-xs transition-colors hover:bg-muted/50"
                         >
                             <span className="flex items-center justify-between gap-gap-sm">
                                 <span className="font-semibold">{userNumber(row.id)}</span>
@@ -45,6 +54,15 @@ export function AdminUsersTable({ rows }: { rows: AdminUsersPage['items'] }) {
                                 <span>{formatShortDate(row.registrationDate)}</span>
                             </span>
                         </Link>
+                        <span className="p-inset-xs">
+                            <UserStatusControl
+                                variant="menu"
+                                userId={row.id}
+                                name={userFullName(row)}
+                                isActive={row.isActive}
+                                isSelf={row.id === currentUserId}
+                            />
+                        </span>
                     </li>
                 ))}
             </ul>
@@ -86,14 +104,23 @@ export function AdminUsersTable({ rows }: { rows: AdminUsersPage['items'] }) {
                                     <UserStatusBadge isActive={row.isActive} />
                                 </TableCell>
                                 <TableCell align="right">
-                                    <Button asChild variant="ghost" size="icon-xxs">
-                                        <Link
-                                            href={`/admin/usuarios/${row.id}`}
-                                            aria-label={`Ver usuario ${userNumber(row.id)}`}
-                                        >
-                                            <Eye className="size-3.5" />
-                                        </Link>
-                                    </Button>
+                                    <div className="flex items-center justify-end gap-gap-2xs">
+                                        <Button asChild variant="ghost" size="icon-xxs">
+                                            <Link
+                                                href={`/admin/usuarios/${row.id}`}
+                                                aria-label={`Ver usuario ${userNumber(row.id)}`}
+                                            >
+                                                <Eye className="size-3.5" />
+                                            </Link>
+                                        </Button>
+                                        <UserStatusControl
+                                            variant="menu"
+                                            userId={row.id}
+                                            name={userFullName(row)}
+                                            isActive={row.isActive}
+                                            isSelf={row.id === currentUserId}
+                                        />
+                                    </div>
                                 </TableCell>
                             </TableRow>
                         ))}

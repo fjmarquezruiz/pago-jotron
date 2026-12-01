@@ -18,6 +18,7 @@ import {
     adminProductFilterChips,
     adminProductsHref,
     PRODUCT_STATUSES,
+    PRODUCT_STATUS_LABELS,
     type AdminProductFilters,
 } from '@/lib/admin/products';
 import type { AdminProductOptions } from '@/lib/db/admin-products';
@@ -152,7 +153,10 @@ export function AdminProductsFilters({
                         'Estado',
                         status,
                         setStatus,
-                        PRODUCT_STATUSES.map((name) => ({ value: name, label: name })),
+                        PRODUCT_STATUSES.map((name) => ({
+                            value: name,
+                            label: PRODUCT_STATUS_LABELS[name],
+                        })),
                     )}
                     <Button type="submit" variant="brand" size="sm">
                         Aplicar

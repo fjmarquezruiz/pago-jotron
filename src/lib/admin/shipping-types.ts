@@ -20,12 +20,13 @@ export function shippingTypeNumber(id: number): string {
 
 /**
  * Etiqueta del estado de un tipo de envío (Figma: Estado de admin-shipping-types-list). La tabla
- * guarda `is_blocked`; el diseño dice «Activo» y el bloqueado se rotula «Bloqueado».
+ * guarda `is_blocked`; se rotula «Activo» o «Inactivo», igual que en el resto del panel (salvo las
+ * ventas de bodegas, D.O. y productos: «A la venta» / «Ventas bloqueadas»).
  *
  * @param isBlocked - `is_blocked` de la fila.
  */
 export function shippingStatusLabel(isBlocked: boolean): string {
-    return isBlocked ? 'Bloqueado' : 'Activo';
+    return isBlocked ? 'Inactivo' : 'Activo';
 }
 
 /**
@@ -57,4 +58,29 @@ export function shippingPriceText(cost: string): string {
  */
 export function canDeactivateShipping(otherActiveCount: number): boolean {
     return otherActiveCount >= 1;
+}
+
+/**
+ * Cuerpo de `PATCH /api/admin/envios/[id]` para activar o desactivar un tipo desde la tabla: la API
+ * pide el tipo entero, así que se reenvían sus valores guardados y solo cambia `isBlocked`.
+ *
+ * @param row - El tipo de envío tal como está guardado.
+ * @param isBlocked - Nuevo `is_blocked`.
+ */
+export function shippingStatusBody(
+    row: {
+        name: string;
+        cost: string;
+        minDeliveryDays: number | null;
+        maxDeliveryDays: number | null;
+    },
+    isBlocked: boolean,
+) {
+    return {
+        name: row.name,
+        cost: Number(row.cost),
+        minDeliveryDays: row.minDeliveryDays,
+        maxDeliveryDays: row.maxDeliveryDays,
+        isBlocked,
+    };
 }

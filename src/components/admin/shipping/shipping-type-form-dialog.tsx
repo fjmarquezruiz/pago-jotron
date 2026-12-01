@@ -4,6 +4,12 @@ import { useId, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Controller, useForm, type Resolver } from 'react-hook-form';
 import { AdminFormDialog } from '@/components/admin/admin-form-dialog';
+import { AdminStatusToggle } from '@/components/admin/admin-status-toggle';
+import {
+    shippingStatusSteps,
+    useShippingStatusChange,
+} from '@/components/admin/shipping/shipping-status';
+import { Badge } from '@/components/ui/badge';
 import {
     Field,
     FieldControl,
@@ -12,7 +18,6 @@ import {
     FieldMessage,
 } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { toast } from '@/components/ui/toast';
 import { shippingStatusLabel } from '@/lib/admin/shipping-types';
@@ -59,8 +64,8 @@ const resolver: Resolver<ShippingFormValues> = async (values) => {
 /**
  * Modal de alta y edición de un tipo de envío (Figma: shipping-type-create-modal; CU13). Nombre,
  * precio (IVA incluido, opcional: vacío es envío gratis), plazos mínimo y máximo en días (opcionales)
- * y el interruptor de Estado, que es la única forma de desactivar un tipo (nunca se borran: los
- * pedidos los referencian). Guarda con `POST /api/admin/envios` o `PATCH /api/admin/envios/[id]` y
+ * y el interruptor de Estado, que abre un modal de confirmación y aplica el cambio en el acto (nunca
+ * se borran: los pedidos los referencian; en un tipo nuevo solo elige cómo nace). Guarda con `POST /api/admin/envios` o `PATCH /api/admin/envios/[id]` y
  * refresca el listado. Un nombre repetido (409) se pinta en el campo; no poder desactivar el último
  * activo, en el interruptor.
  *
@@ -76,6 +81,7 @@ export function ShippingTypeFormDialog({ shippingType, onClose }: ShippingTypeFo
         control,
         handleSubmit,
         setError,
+        setValue,
         formState: { errors },
     } = useForm<ShippingFormValues>({
         resolver,
@@ -89,6 +95,8 @@ export function ShippingTypeFormDialog({ shippingType, onClose }: ShippingTypeFo
               }
             : NEW_SHIPPING_TYPE,
     });
+
+    const changeStatus = useShippingStatusChange((isBlocked) => setValue('isActive', !isBlocked));
 
     const save = async (values: ShippingFormValues) => {
         if (saving) return;
@@ -210,28 +218,52 @@ export function ShippingTypeFormDialog({ shippingType, onClose }: ShippingTypeFo
                     )}
                 </Field>
                 <div className="flex flex-col gap-1.5 sm:col-span-2">
-                    <Label size="sm" htmlFor={switchId} className="text-muted-foreground">
-                        Estado
-                    </Label>
                     <Controller
                         control={control}
                         name="isActive"
-                        render={({ field }) => (
-                            <div className="flex min-h-6 max-w-80 items-center gap-gap-xs">
-                                <Switch
-                                    id={switchId}
-                                    size="md"
-                                    checked={field.value}
-                                    onCheckedChange={field.onChange}
-                                    aria-invalid={!!errors.isActive || undefined}
-                                />
-                                <Label size="sm" htmlFor={switchId}>
+                        render={({ field }) => {
+                            const badge = (
+                                <Badge tone={field.value ? 'success' : 'neutral'} variant="subtle">
+                                    {shippingStatusLabel(!field.value)}
+                                </Badge>
+                            );
+                            const hint = (
+                                <p className="text-xs text-muted-foreground">
                                     {field.value
-                                        ? `${shippingStatusLabel(false)}: se ofrece en el checkout`
-                                        : `${shippingStatusLabel(true)}: no se ofrece en el checkout`}
-                                </Label>
-                            </div>
-                        )}
+                                        ? 'Se ofrece en el checkout.'
+                                        : 'No se ofrece en el checkout.'}
+                                </p>
+                            );
+                            // Un tipo nuevo aún no existe: no hay nada que confirmar, solo se elige cómo nace.
+                            return shippingType ? (
+                                <>
+                                    <AdminStatusToggle
+                                        checked={field.value}
+                                        badge={badge}
+                                        steps={shippingStatusSteps(shippingType.name)}
+                                        onChange={(on) => changeStatus(shippingType, on)}
+                                    />
+                                    {hint}
+                                </>
+                            ) : (
+                                <>
+                                    <div className="flex h-6 items-center gap-gap-xs">
+                                        <span id={switchId} className="text-xs font-medium">
+                                            Estado
+                                        </span>
+                                        <Switch
+                                            size="md"
+                                            variant="outline"
+                                            aria-labelledby={switchId}
+                                            checked={field.value}
+                                            onCheckedChange={field.onChange}
+                                        />
+                                        {badge}
+                                    </div>
+                                    {hint}
+                                </>
+                            );
+                        }}
                     />
                     {errors.isActive && (
                         <p role="alert" className="text-xs text-destructive">

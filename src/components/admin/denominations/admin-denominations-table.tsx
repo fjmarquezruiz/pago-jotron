@@ -2,10 +2,16 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { AdminRowStatusMenu } from '@/components/admin/admin-row-menu';
+import { salesStatusSteps } from '@/components/admin/admin-sales-toggle';
 import { AdminConfirmDialog } from '@/components/admin/admin-confirm-dialog';
 import { Strong } from '@/components/admin/admin-dialog-frame';
 import { AdminValuesTable } from '@/components/admin/admin-values-table';
 import { denominationRequest } from '@/components/admin/denominations/denomination-requests';
+import {
+    denominationSalesProps,
+    useDenominationSalesChange,
+} from '@/components/admin/denominations/denomination-sales';
 import { SalesStatusBadge } from '@/components/admin/wineries/winery-status-badge';
 import { toast } from '@/components/ui/toast';
 import { denominationHref, denominationNumber } from '@/lib/admin/denominations';
@@ -20,10 +26,21 @@ type Row = AdminDenominationsPage['items'][number];
  * papelera solo sale en las denominaciones sin productos y, tras confirmar, borra la fila; una con
  * productos se da de baja bloqueando sus ventas. Sobre `AdminValuesTable`.
  *
+ * El menú ⋯ lleva «Bloquear ventas» o «Poner a la venta», con su modal de confirmación; solo para
+ * el administrador (`canBlock`).
+ *
  * @param props.rows - Las denominaciones de la página (`getAdminDenominationsPage`).
+ * @param props.canBlock - Puede bloquear ventas (solo el administrador).
  */
-export function AdminDenominationsTable({ rows }: { rows: readonly Row[] }) {
+export function AdminDenominationsTable({
+    rows,
+    canBlock = false,
+}: {
+    rows: readonly Row[];
+    canBlock?: boolean;
+}) {
     const router = useRouter();
+    const setBlocked = useDenominationSalesChange();
     const [toDelete, setToDelete] = useState<Row | null>(null);
     const [busy, setBusy] = useState(false);
 
@@ -51,6 +68,18 @@ export function AdminDenominationsTable({ rows }: { rows: readonly Row[] }) {
                 editHref={(row) => denominationHref(row.id)}
                 onDelete={setToDelete}
                 canDelete={(row) => row.productCount === 0}
+                menu={(row) =>
+                    canBlock ? (
+                        <AdminRowStatusMenu
+                            name={row.name}
+                            active={!row.isBlocked}
+                            onLabel="Poner a la venta"
+                            offLabel="Bloquear ventas"
+                            steps={salesStatusSteps(denominationSalesProps(row))}
+                            onChange={(on) => setBlocked(row.id, !on)}
+                        />
+                    ) : null
+                }
                 columns={[
                     {
                         key: 'id',

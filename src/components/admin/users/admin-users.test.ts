@@ -25,6 +25,7 @@ describe('AdminUsersTable', () => {
     const html = renderToStaticMarkup(
         createElement(AdminUsersTable, {
             rows: [row(1, 'Cliente'), row(2, 'Administrador', false)],
+            currentUserId: 1,
         }),
     );
     it('enseña id, nombre, correo, rol, fecha y estado', () => {
@@ -35,6 +36,10 @@ describe('AdminUsersTable', () => {
         expect(html).toContain('Activo');
         expect(html).toContain('Inactivo');
         expect(html).toContain('Administrador');
+    });
+    it('cada fila tiene su menú ⋯ con aria-label, fuera del enlace', () => {
+        expect(html).toContain('aria-label="Más acciones de Sophia Sterling"');
+        expect(html).not.toMatch(/<a[^>]*>(?:(?!<\/a>).)*Más acciones/);
     });
     it('el ojo lleva a la ficha; no hay editar, papelera ni exportar', () => {
         expect(html).toContain('href="/admin/usuarios/2"');
@@ -140,12 +145,15 @@ describe('AdminUserDetail', () => {
     it('sin Editar, Eliminar ni Añadir nuevo', () => {
         expect(html).not.toMatch(/Eliminar|Editar|Añadir nuevo/);
     });
-    it('botones: Cambiar rol y Desactivar; Reactivar si está desactivada', () => {
+    it('Cambiar rol y el interruptor de Estado, sin botones Desactivar ni Reactivar', () => {
         expect(html).toContain('Cambiar rol');
-        expect(html).toContain('Desactivar');
+        expect(html).toContain('aria-checked="true"');
+        expect(html).toContain('Activo');
+        expect(html).not.toMatch(/>(Desactivar|Reactivar)</);
         const inactive = render(data({ user: { ...data().user, isActive: false } }));
-        expect(inactive).toContain('Reactivar');
-        expect(inactive).toContain('Desactivado');
+        expect(inactive).toContain('aria-checked="false"');
+        expect(inactive).toContain('Inactivo');
+        expect(inactive).not.toMatch(/>(Desactivar|Reactivar|Desactivado)</);
     });
     it('sin pedidos ni direcciones: estados vacíos y sin bloque de gasto', () => {
         const empty = render(data({ orderCount: 0, orders: [], addresses: [], spent: '0.00' }));

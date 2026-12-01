@@ -62,7 +62,7 @@ describe('adminProductFilterChips', () => {
             { label: 'Tipo: tinto' },
             { label: 'D.O.: Sierras de Málaga' },
             { label: 'Bodega: Bodegas Pago de Jotrón' },
-            { label: 'Estado: activo' },
+            { label: 'Estado: a la venta' },
             { label: 'x', variant: 'outline' },
         ]);
     });

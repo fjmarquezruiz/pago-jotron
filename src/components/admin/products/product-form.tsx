@@ -7,7 +7,10 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { AdminBox } from '@/components/admin/admin-box';
 import { AdminFormPage } from '@/components/admin/admin-form-page';
 import { AdminSalesToggle } from '@/components/admin/admin-sales-toggle';
-import { SalesBlockOrders } from '@/components/admin/sales-block-orders';
+import {
+    productSalesProps,
+    useProductSalesChange,
+} from '@/components/admin/products/product-sales';
 import { Field, FieldControl, FieldLabel, FieldMessage } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import {
@@ -34,7 +37,7 @@ import { ProductImageField } from './product-image-field';
 import { ProductKeyDataBox, ProductTechnicalBox } from './product-spec-boxes';
 import { ProductStepsBox } from './product-steps-box';
 import { ProductValuesField } from './product-values-field';
-import { saveProductRequest, setProductBlockedRequest } from './product-requests';
+import { saveProductRequest } from './product-requests';
 import { ProductVariantsBox } from './product-variants-box';
 
 /** Relleno de los controles de 36 px del diseño (12 px a cada lado). */
@@ -117,21 +120,7 @@ export function ProductForm({ options, product }: ProductFormProps) {
         }
     }
 
-    async function setBlocked(isBlocked: boolean): Promise<boolean> {
-        if (!product) return false;
-        const outcome = await setProductBlockedRequest(product.id, isBlocked);
-        if (outcome.kind === 'saved') {
-            toast.success(isBlocked ? 'Ventas bloqueadas' : 'Producto a la venta');
-            router.refresh();
-            return true;
-        }
-        toast.error(
-            outcome.kind === 'rejected'
-                ? outcome.message
-                : 'No se ha podido cambiar el estado. Inténtalo de nuevo.',
-        );
-        return false;
-    }
+    const setBlocked = useProductSalesChange();
 
     const title = product ? product.name : 'Añadir un nuevo producto';
 
@@ -151,17 +140,8 @@ export function ProductForm({ options, product }: ProductFormProps) {
                 product && (
                     <AdminSalesToggle
                         isBlocked={product.isBlocked}
-                        noun="producto"
-                        article="El"
-                        name={product.name}
-                        context={`de ${product.wineryName}`}
-                        onChange={setBlocked}
-                        blockExtra={
-                            <SalesBlockOrders
-                                url={`/api/admin/productos/${product.id}/estado`}
-                                scope="product"
-                            />
-                        }
+                        {...productSalesProps({ ...product, winery: product.wineryName })}
+                        onChange={(isBlocked) => setBlocked(product.id, isBlocked)}
                     />
                 )
             }

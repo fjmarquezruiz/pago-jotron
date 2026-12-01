@@ -3,7 +3,6 @@ import { Eye, ReceiptText, ShoppingBag } from 'lucide-react';
 import { AdminOrderBox } from '@/components/admin/orders/admin-order-box';
 import { AdminPage } from '@/components/admin/admin-page';
 import { OrderStatusBadge } from '@/components/orders/order-status-badge';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
     Table,
@@ -49,7 +48,7 @@ function streetLine(a: AdminUser['addresses'][number]): string {
 
 /**
  * Ficha de un usuario en el panel (Figma: user-detail y user-detail (2); CU12), en solo lectura:
- * migas, nombre con su rol y los botones de cambiar rol y desactivar o reactivar; debajo, la
+ * migas, nombre con su rol y los controles de cambiar rol y de Estado (interruptor con modal); debajo, la
  * información personal (con el total de pedidos y el gasto si los hay), las direcciones guardadas y
  * el historial de pedidos. Sin "Editar", "Eliminar" ni "Añadir nuevo": el perfil y las direcciones
  * los edita cada cliente y las cuentas no se borran.
@@ -74,16 +73,7 @@ export function AdminUserDetail({
         <AdminPage
             breadcrumb={[{ label: 'Usuarios', href: '/admin/usuarios' }, { label: name }]}
             title={name}
-            titleBadges={
-                <>
-                    <UserRoleBadge role={user.role} />
-                    {!user.isActive && (
-                        <Badge tone="neutral" variant="subtle">
-                            Desactivado
-                        </Badge>
-                    )}
-                </>
-            }
+            titleBadges={<UserRoleBadge role={user.role} />}
             actions={
                 <AdminUserActions
                     userId={user.id}

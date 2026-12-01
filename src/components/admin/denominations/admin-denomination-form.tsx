@@ -11,7 +11,10 @@ import { AdminConfirmDialog } from '@/components/admin/admin-confirm-dialog';
 import { Strong } from '@/components/admin/admin-dialog-frame';
 import { AdminFormPage } from '@/components/admin/admin-form-page';
 import { AdminSalesToggle } from '@/components/admin/admin-sales-toggle';
-import { SalesBlockOrders } from '@/components/admin/sales-block-orders';
+import {
+    denominationSalesProps,
+    useDenominationSalesChange,
+} from '@/components/admin/denominations/denomination-sales';
 import { AdminValuesTable } from '@/components/admin/admin-values-table';
 import { denominationRequest } from '@/components/admin/denominations/denomination-requests';
 import { OrderHistoryPagination } from '@/components/orders/order-history-pagination';
@@ -144,26 +147,7 @@ export function AdminDenominationForm({
         }
     }
 
-    /** Pide el cambio de estado de venta; `true` si se guardó. */
-    async function setBlocked(isBlocked: boolean): Promise<boolean> {
-        if (!denomination) return false;
-        const outcome = await denominationRequest(
-            `/api/admin/denominaciones/${denomination.id}/ventas`,
-            'PATCH',
-            { isBlocked },
-        );
-        if (outcome.kind === 'ok') {
-            toast.success(isBlocked ? 'Ventas bloqueadas' : 'Denominación a la venta');
-            router.refresh();
-            return true;
-        }
-        toast.error(
-            outcome.kind === 'rejected'
-                ? outcome.message
-                : 'No se ha podido guardar el cambio. Inténtalo de nuevo.',
-        );
-        return false;
-    }
+    const setBlocked = useDenominationSalesChange();
 
     async function remove() {
         if (!denomination || deleting) return;
@@ -207,31 +191,8 @@ export function AdminDenominationForm({
                     denomination && canBlock ? (
                         <AdminSalesToggle
                             isBlocked={denomination.isBlocked}
-                            noun="denominación de origen"
-                            article="La"
-                            name={denomination.name}
-                            onChange={setBlocked}
-                            blockTitle="¿Bloquear las ventas de la denominación?"
-                            blockConfirmLabel="Bloquear ventas"
-                            blockBody={
-                                <>
-                                    <p>
-                                        Vas a bloquear las ventas de la{' '}
-                                        <Strong>D.O. {denomination.name}</Strong>. Sus vinos y pasas
-                                        dejarán de venderse en la tienda de inmediato.
-                                    </p>
-                                    <p>
-                                        Las bodegas no se bloquean: sus productos de otras
-                                        denominaciones se siguen vendiendo.
-                                    </p>
-                                </>
-                            }
-                            blockExtra={
-                                <SalesBlockOrders
-                                    url={`/api/admin/denominaciones/${denomination.id}/ventas`}
-                                    scope="denomination"
-                                />
-                            }
+                            {...denominationSalesProps(denomination)}
+                            onChange={(isBlocked) => setBlocked(denomination.id, isBlocked)}
                         />
                     ) : undefined
                 }
