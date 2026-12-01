@@ -289,7 +289,9 @@ export async function productVariant(): Promise<{
 
 /**
  * Como anónimo: añade el vino de pruebas, abre el carrito, pulsa "Continuar", inicia sesión con el
- * formulario y llega a `/checkout` (Datos).
+ * formulario y llega a `/checkout` (Datos). Antes calienta `/api/pedidos/[id]`: en desarrollo su
+ * primera compilación puede pasar de los 8 s que espera la confirmación y mostraría "No hemos
+ * podido cargar tu pedido" aunque el pedido esté bien.
  */
 export async function reachCheckout(page: Page): Promise<void> {
     await page.goto(`/productos/${PRODUCT.slug}`);
@@ -300,19 +302,27 @@ export async function reachCheckout(page: Page): Promise<void> {
     await expect(page).toHaveURL(/\/auth\/login\?callbackUrl=%2Fcheckout$/);
     await signInWithForm(page);
     await expect(page).toHaveURL(/\/checkout$/);
+    // Un id que no existe basta para compilar la ruta: responde 404 y no toca ningún pedido.
+    await page.request.get('/api/pedidos/1', { timeout: 60_000 });
 }
 
 /**
- * Rellena Datos (el cliente de prueba no tiene dirección: se añade una en el modal "Nueva
- * dirección", que queda elegida) y pulsa "Continuar pago".
+ * Rellena Datos y pulsa "Continuar pago". Siempre añade una dirección nueva en el modal "Nueva
+ * dirección", tenga o no el cliente de prueba direcciones guardadas: sin ellas el botón es
+ * "Añadir dirección" (estado vacío) y con ellas la tarjeta "Añadir nueva dirección". Después
+ * comprueba que la tarjeta nueva (calle Larios) queda elegida; se identifica por la calle porque
+ * todas las tarjetas llevan el nombre del destinatario.
  */
 export async function fillDatosAndContinue(page: Page): Promise<void> {
     await expect(page.getByRole('heading', { name: 'Información de contacto' })).toBeVisible();
     // Contacto: nombre y correo vienen de la cuenta; el teléfono, no.
     await page.getByLabel('Teléfono').first().fill('600123456');
 
-    // Sin direcciones guardadas sale el estado vacío: "Añadir dirección" abre el modal.
-    await page.getByRole('button', { name: 'Añadir dirección' }).click();
+    // Estado vacío ("Añadir dirección") o tarjeta "Añadir nueva dirección": las dos abren el modal.
+    await page
+        .getByRole('button', { name: /^Añadir (nueva )?dirección$/ })
+        .first()
+        .click();
     const dialog = page.getByRole('dialog', { name: 'Nueva dirección' });
     await dialog.getByRole('combobox', { name: 'Tipo de vía' }).click();
     await page.getByRole('option', { name: 'Calle', exact: true }).click();
@@ -325,7 +335,7 @@ export async function fillDatosAndContinue(page: Page): Promise<void> {
     await dialog.getByRole('radio', { name: 'Envío' }).check();
     await dialog.getByRole('button', { name: 'Guardar dirección' }).click();
     // La tarjeta nueva queda en la lista y elegida.
-    await expect(page.getByRole('radio', { name: /./ }).first()).toBeChecked();
+    await expect(page.locator('[data-selected]').filter({ hasText: /Larios/ })).toBeVisible();
 
     await page.getByRole('button', { name: 'Continuar pago' }).click();
     // En desarrollo, la primera visita compila la página de Pago (con Stripe): tarda.
