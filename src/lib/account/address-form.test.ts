@@ -87,6 +87,30 @@ describe('saveAddressRequest / deleteAddressRequest', () => {
         expect((await deleteAddressRequest(3, reply(status))).kind).toBe(kind);
     });
 
+    it('201 devuelve la dirección creada si la respuesta la trae bien formada', async () => {
+        const address = {
+            id: 31,
+            recipientName: 'Juan Moreno',
+            phone: '600123456',
+            streetType: 'Calle',
+            streetName: 'Larios',
+            number: '12',
+            floor: null,
+            postalCode: '29005',
+            city: 'Málaga',
+            province: 'Málaga',
+            country: 'España',
+            addressType: 'Facturación',
+        };
+        expect(await saveAddressRequest({} as never, reply(201, { address }))).toEqual({
+            kind: 'ok',
+            address,
+        });
+        expect(await saveAddressRequest({} as never, reply(201, { address: 5 }))).toEqual({
+            kind: 'ok',
+        });
+    });
+
     it('400 devuelve los errores por campo, con phone como addressPhone', async () => {
         const outcome = await saveAddressRequest(
             {} as never,

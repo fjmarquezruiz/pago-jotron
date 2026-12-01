@@ -562,6 +562,15 @@ describe('createOrder: validaciones comunes', () => {
         expect(getUserAddress).toHaveBeenCalledWith(USER, 3);
     });
 
+    it('dirección de envío de tipo Facturación: se rechaza aunque sea del cliente', async () => {
+        getUserAddress.mockImplementation(async (_u, id) => ({ id, addressType: 'Facturación' }));
+        expect(await createOrder(USER, transfer)).toMatchObject({
+            ok: false,
+            code: 'address_not_found',
+        });
+        expect(insertOrderQuery).not.toHaveBeenCalled();
+    });
+
     it('facturación igual a envío guarda el id del envío y no la consulta aparte', async () => {
         await createOrder(USER, { ...transfer, billingAddressId: 3 });
         expect(insertOrderQuery).toHaveBeenCalledWith(
@@ -586,7 +595,9 @@ describe('createOrder: validaciones comunes', () => {
             ok: false,
             code: 'billing_not_found',
         });
-        getUserAddress.mockImplementation(async (_u, id) => (id === 3 ? { id } : null));
+        getUserAddress.mockImplementation(async (_u, id) =>
+            id === 3 ? { id, addressType: 'Envío' } : null,
+        );
         expect(await createOrder(USER, { ...transfer, billingAddressId: 9 })).toMatchObject({
             code: 'billing_not_found',
         });

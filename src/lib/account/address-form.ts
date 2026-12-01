@@ -8,6 +8,7 @@ import {
     type DatosFormValues,
 } from '@/lib/validations/checkout-form';
 import type { AddressInput } from '@/lib/validations/address';
+import { addressesResponseSchema } from '@/lib/validations/checkout-state';
 
 /** Campos de la dirección en el formulario (los de `DatosFormValues` que no son de contacto). */
 export type AddressFormValues = Pick<
@@ -138,7 +139,8 @@ export function provinceForPostalCode(postalCode: string): string {
 
 /** Resultado de guardar o eliminar una dirección. */
 export type AddressRequestOutcome =
-    | { kind: 'ok' }
+    /** 2xx. Al crear o editar, `address` es la dirección creada (`201 { address }`); si no se pudo leer, no viene. */
+    | { kind: 'ok'; address?: UserAddress }
     /** 400: errores por campo del formulario (puede venir vacío con un mensaje general). */
     | { kind: 'invalid'; errors: DatosFormErrors }
     /** 401: la sesión ha caducado. */
@@ -150,7 +152,13 @@ export type AddressRequestOutcome =
 
 /** Traduce la respuesta de la API al resultado que entiende la interfaz. */
 async function toOutcome(response: Response): Promise<AddressRequestOutcome> {
-    if (response.ok) return { kind: 'ok' };
+    if (response.ok) {
+        const body: unknown = await response.json().catch(() => null);
+        const parsed = addressesResponseSchema.safeParse({
+            addresses: [(body as { address?: unknown } | null)?.address],
+        });
+        return parsed.success ? { kind: 'ok', address: parsed.data.addresses[0] } : { kind: 'ok' };
+    }
     if (response.status === 401) return { kind: 'unauthorized' };
     if (response.status === 404) return { kind: 'missing' };
     if (response.status === 400) {

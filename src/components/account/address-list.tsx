@@ -26,6 +26,8 @@ interface AddressListProps {
     addresses: readonly UserAddress[];
     /** Nombre y apellidos de la cuenta, destinatario de las direcciones nuevas. */
     recipientName: string;
+    /** Teléfono de Datos personales, el que traen las direcciones nuevas; `null` si no hay. */
+    defaultPhone: string | null;
 }
 
 /**
@@ -35,9 +37,9 @@ interface AddressListProps {
  * dirección (los pedidos antiguos conservan la suya).
  *
  * @example
- * <AddressList addresses={addresses} recipientName="Juan Moreno" />
+ * <AddressList addresses={addresses} recipientName="Juan Moreno" defaultPhone="600123456" />
  */
-export function AddressList({ addresses, recipientName }: AddressListProps) {
+export function AddressList({ addresses, recipientName, defaultPhone }: AddressListProps) {
     const router = useRouter();
     const [editing, setEditing] = useState<UserAddress | null>(null);
     const [dialogOpen, setDialogOpen] = useState(false);
@@ -137,6 +139,7 @@ export function AddressList({ addresses, recipientName }: AddressListProps) {
                 onOpenChange={setDialogOpen}
                 address={editing}
                 recipientName={recipientName}
+                defaultPhone={defaultPhone}
             />
 
             <AlertDialog

@@ -303,24 +303,29 @@ export async function reachCheckout(page: Page): Promise<void> {
 }
 
 /**
- * Rellena Datos (el cliente de prueba no tiene dirección: se abre el formulario de nueva dirección)
- * y pulsa "Continuar pago".
+ * Rellena Datos (el cliente de prueba no tiene dirección: se añade una en el modal "Nueva
+ * dirección", que queda elegida) y pulsa "Continuar pago".
  */
 export async function fillDatosAndContinue(page: Page): Promise<void> {
     await expect(page.getByRole('heading', { name: 'Información de contacto' })).toBeVisible();
     // Contacto: nombre y correo vienen de la cuenta; el teléfono, no.
     await page.getByLabel('Teléfono').first().fill('600123456');
 
-    const address = page.getByRole('group', { name: 'Nueva dirección' });
-    await address.getByRole('combobox', { name: 'Tipo de vía' }).click();
+    // Sin direcciones guardadas sale el estado vacío: "Añadir dirección" abre el modal.
+    await page.getByRole('button', { name: 'Añadir dirección' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Nueva dirección' });
+    await dialog.getByRole('combobox', { name: 'Tipo de vía' }).click();
     await page.getByRole('option', { name: 'Calle', exact: true }).click();
-    await address.getByLabel('Nombre de la vía').fill('Larios');
-    await address.getByLabel('Número').fill('12');
-    await address.getByLabel('Código postal').fill('28014');
-    await address.getByLabel('Ciudad').fill('Madrid');
-    await expect(address.getByLabel('Provincia')).not.toHaveValue('');
-    await address.getByLabel('Teléfono').fill('600123456');
-    await address.getByRole('radio', { name: 'Envío' }).check();
+    await dialog.getByLabel('Nombre de la vía').fill('Larios');
+    await dialog.getByLabel('Número').fill('12');
+    await dialog.getByLabel('Código postal').fill('28014');
+    await dialog.getByLabel('Ciudad').fill('Madrid');
+    await expect(dialog.getByLabel('Provincia')).not.toHaveValue('');
+    await dialog.getByLabel('Teléfono').fill('600123456');
+    await dialog.getByRole('radio', { name: 'Envío' }).check();
+    await dialog.getByRole('button', { name: 'Guardar dirección' }).click();
+    // La tarjeta nueva queda en la lista y elegida.
+    await expect(page.getByRole('radio', { name: /./ }).first()).toBeChecked();
 
     await page.getByRole('button', { name: 'Continuar pago' }).click();
     // En desarrollo, la primera visita compila la página de Pago (con Stripe): tarda.

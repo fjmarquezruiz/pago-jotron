@@ -223,6 +223,8 @@ async function settlePayment(input: SettleInput): Promise<'captured' | 'undone'>
  * 4. La transacción (ver arriba). Una colisión por `orders.payment_intent_id` único (dos
  *    peticiones a la vez) devuelve el pedido ya creado por la otra.
  *
+ * Envío: `shippingAddressId` debe ser una dirección vigente del cliente de tipo 'Envío'; una de
+ * tipo 'Facturación' se rechaza con `address_not_found`.
  * Facturación: si falta `billingAddressId` o es la de envío, `billing_address_id` guarda la
  * dirección de envío; si es otra, debe ser una dirección vigente del cliente de tipo 'Facturación'.
  * Transferencia: estado 'Pendiente de pago', sin cobro, con el stock ya descontado (reservado).
@@ -285,7 +287,9 @@ export async function createOrder(
         getCartLines(items.map(({ variantId }) => variantId)),
     ]);
     if (!shipping) return reject('shipping_not_found', 'El tipo de envío no está disponible');
-    if (!address) return reject('address_not_found', 'La dirección de envío no existe');
+    // Una dirección de Facturación no sirve para recibir el pedido (aunque sea de este cliente).
+    if (address?.addressType !== 'Envío')
+        return reject('address_not_found', 'La dirección de envío no existe');
     if (billingId !== shippingAddressId && billing?.addressType !== 'Facturación')
         return reject('billing_not_found', 'La dirección de facturación no existe');
 

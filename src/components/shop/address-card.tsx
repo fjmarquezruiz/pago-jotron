@@ -79,7 +79,10 @@ export function AddressCard({ address, selected = false }: AddressCardProps) {
 }
 
 interface AddAddressCardProps {
-    /** `true` si el formulario de nueva dirección está abierto: borde sólido de 2 px `ring`. */
+    /**
+     * `true` si el formulario de nueva dirección está abierto: borde sólido de 2 px `ring`. Si no se
+     * pasa (el botón abre un modal y no alterna nada), no lleva `aria-pressed`.
+     */
     active?: boolean;
     /** Se llama al pulsar la tarjeta. */
     onClick: () => void;
@@ -93,7 +96,7 @@ interface AddAddressCardProps {
  * @example
  * <AddAddressCard active={adding} onClick={() => setAdding((value) => !value)} />
  */
-export function AddAddressCard({ active = false, onClick }: AddAddressCardProps) {
+export function AddAddressCard({ active, onClick }: AddAddressCardProps) {
     return (
         <div
             className={cn(
@@ -129,7 +132,7 @@ interface AddressCardGroupProps {
     onValueChange: (id: number) => void;
     /** Si se pasa, añade al final la tarjeta "Añadir nueva dirección". */
     onAdd?: () => void;
-    /** `true` si el formulario de nueva dirección está abierto (marca la tarjeta de añadir). */
+    /** `true` si el formulario de nueva dirección está abierto (marca la tarjeta de añadir); omitido si abre un modal. */
     adding?: boolean;
     /** Nombre accesible del grupo, por ejemplo "Dirección de envío". */
     'aria-label': string;
@@ -159,7 +162,7 @@ export function AddressCardGroup({
     value,
     onValueChange,
     onAdd,
-    adding = false,
+    adding,
     className,
     ...props
 }: AddressCardGroupProps) {

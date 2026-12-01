@@ -29,9 +29,10 @@ export function resolveShippingTypeId<T extends ShippingOptionInput & { id: numb
 }
 
 /**
- * Dirección de envío que debe quedar elegida: la guardada si sigue existiendo y, si no, la primera
- * de tipo Envío. Si no hay ninguna de ese tipo no se elige nada (el usuario debe decidir o añadir
- * una): una dirección de Facturación no se preselecciona como envío.
+ * Dirección de envío que debe quedar elegida: la guardada si sigue existiendo **y es de tipo Envío**
+ * y, si no, la primera de tipo Envío. Si no hay ninguna de ese tipo no se elige nada (el usuario debe
+ * decidir o añadir una): una dirección de Facturación no vale como envío, ni elegida antes ni
+ * preseleccionada. Es la misma regla que aplica `createOrder` en el servidor.
  *
  * @param addresses - Las direcciones vigentes de la cuenta.
  * @param stored - La elegida antes, o `null`.
@@ -44,8 +45,9 @@ export function resolveShippingAddressId(
     addresses: readonly AddressRef[],
     stored: number | null,
 ): number | null {
-    if (stored !== null && addresses.some((address) => address.id === stored)) return stored;
-    return addresses.find((address) => address.addressType === 'Envío')?.id ?? null;
+    const shipping = addresses.filter((address) => address.addressType === 'Envío');
+    if (stored !== null && shipping.some((address) => address.id === stored)) return stored;
+    return shipping[0]?.id ?? null;
 }
 
 /**
@@ -71,10 +73,6 @@ export function resolveBillingAddressId(
 
 /** Lo que se comprueba al continuar, además de los campos del formulario. */
 export interface SelectionInput {
-    /** `true` si el formulario de nueva dirección está abierto. */
-    adding: boolean;
-    /** Tipo elegido en el formulario de nueva dirección. */
-    newAddressType: string;
     addresses: readonly AddressRef[];
     shippingTypeId: number | null;
     /** `true` si hay alguna modalidad de envío que ofrecer. */
@@ -92,9 +90,9 @@ export interface SelectionProblems {
 }
 
 /**
- * Comprueba las elecciones que no son campos de texto: modalidad de envío, dirección de envío y,
- * con la casilla desmarcada, dirección de facturación. La dirección nueva del formulario abierto
- * cuenta como la elegida de su tipo (Envío: envío; Facturación: facturación).
+ * Comprueba las elecciones que no son campos de texto: modalidad de envío, dirección de envío (debe
+ * ser de tipo Envío) y, con la casilla desmarcada, dirección de facturación. Las direcciones nuevas
+ * ya están guardadas (se crean en el modal), así que cuentan como cualquier otra.
  *
  * @param input - Las elecciones actuales.
  * @returns Los problemas, con su mensaje en español; objeto vacío si todo está bien.
@@ -105,8 +103,6 @@ export interface SelectionProblems {
  */
 export function selectionProblems(input: SelectionInput): SelectionProblems {
     const problems: SelectionProblems = {};
-    const newIsShipping = input.adding && input.newAddressType === 'Envío';
-    const newIsBilling = input.adding && input.newAddressType === 'Facturación';
 
     if (input.shippingTypeId === null) {
         problems.shippingType = input.hasShippingOptions
@@ -116,12 +112,14 @@ export function selectionProblems(input: SelectionInput): SelectionProblems {
 
     const hasShipping =
         input.shippingAddressId !== null &&
-        input.addresses.some((address) => address.id === input.shippingAddressId);
-    if (!hasShipping && !newIsShipping) {
+        input.addresses.some(
+            (address) => address.id === input.shippingAddressId && address.addressType === 'Envío',
+        );
+    if (!hasShipping) {
         problems.shippingAddress = 'Elige una dirección de envío o añade una nueva.';
     }
 
-    if (!input.billingSameAsShipping && !newIsBilling) {
+    if (!input.billingSameAsShipping) {
         const billing = input.addresses.filter((address) => address.addressType === 'Facturación');
         if (billing.length === 0) {
             problems.billingAddress =

@@ -47,8 +47,12 @@ describe('resolveShippingTypeId', () => {
 });
 
 describe('resolveShippingAddressId', () => {
-    it('conserva la guardada aunque sea de Facturación', () => {
-        expect(resolveShippingAddressId([ship, bill], 20)).toBe(20);
+    it('conserva la guardada si es de Envío', () => {
+        expect(resolveShippingAddressId([ship, ship2, bill], 11)).toBe(11);
+    });
+    it('no acepta una guardada de Facturación: cae en la primera de Envío', () => {
+        expect(resolveShippingAddressId([ship, bill], 20)).toBe(10);
+        expect(resolveShippingAddressId([bill], 20)).toBeNull();
     });
     it('elige la primera de Envío', () => {
         expect(resolveShippingAddressId([bill, ship, ship2], null)).toBe(10);
@@ -73,8 +77,6 @@ describe('resolveBillingAddressId', () => {
 
 describe('selectionProblems', () => {
     const ok: SelectionInput = {
-        adding: false,
-        newAddressType: 'Envío',
         addresses: [ship, bill],
         shippingTypeId: 1,
         hasShippingOptions: true,
@@ -99,21 +101,8 @@ describe('selectionProblems', () => {
         expect(selectionProblems({ ...ok, shippingAddressId: null }).shippingAddress).toBeDefined();
         expect(selectionProblems({ ...ok, shippingAddressId: 99 }).shippingAddress).toBeDefined();
     });
-    it('la dirección nueva de Envío vale como dirección de envío', () => {
-        expect(
-            selectionProblems({ ...ok, addresses: [], shippingAddressId: null, adding: true }),
-        ).toEqual({});
-    });
-    it('una dirección nueva de Facturación no vale como envío', () => {
-        expect(
-            selectionProblems({
-                ...ok,
-                addresses: [],
-                shippingAddressId: null,
-                adding: true,
-                newAddressType: 'Facturación',
-            }).shippingAddress,
-        ).toBeDefined();
+    it('una dirección de Facturación elegida como envío no vale', () => {
+        expect(selectionProblems({ ...ok, shippingAddressId: 20 }).shippingAddress).toBeDefined();
     });
     it('sin direcciones de Facturación y casilla desmarcada, explica que hay que añadir una', () => {
         expect(
@@ -128,17 +117,6 @@ describe('selectionProblems', () => {
             selectionProblems({ ...ok, billingSameAsShipping: false, billingAddressId: null })
                 .billingAddress,
         ).toBe('Elige una dirección de facturación.');
-    });
-    it('la facturación nueva del formulario cubre la casilla desmarcada', () => {
-        expect(
-            selectionProblems({
-                ...ok,
-                addresses: [ship],
-                billingSameAsShipping: false,
-                adding: true,
-                newAddressType: 'Facturación',
-            }),
-        ).toEqual({});
     });
     it('con la casilla marcada no pide facturación', () => {
         expect(selectionProblems({ ...ok, addresses: [ship] })).toEqual({});
