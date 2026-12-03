@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import {
     cheapestDelivery,
     deliveryOptions,
+    isPickup,
+    needsShippingAddress,
     formatBusinessDeliveryTime,
     formatDeliveryTime,
     formatShippingChoice,
@@ -200,17 +202,36 @@ describe('cheapestDelivery', () => {
 });
 
 describe('deliveryOptions', () => {
-    const standard = { name: 'Estándar', cost: '4.95', minDeliveryDays: 3, maxDeliveryDays: 5 };
-    const pickup = { name: 'Recogida', cost: '0.00', minDeliveryDays: null, maxDeliveryDays: null };
-    const oneEnd = { name: 'Solo máximo', cost: '6.00', minDeliveryDays: null, maxDeliveryDays: 2 };
+    const standard = { id: 1, minDeliveryDays: 3, isBlocked: false };
+    const pickup = { id: 3, minDeliveryDays: null, isBlocked: false };
+    const blocked = { id: 4, minDeliveryDays: 7, isBlocked: true };
 
-    it('deja fuera lo que no tiene plazo y conserva el orden', () => {
-        expect(deliveryOptions([pickup, standard, oneEnd])).toEqual([standard, oneEnd]);
+    it('ofrece todas las activas, también la recogida, y conserva el orden', () => {
+        expect(deliveryOptions([pickup, blocked, standard])).toEqual([pickup, standard]);
     });
 
-    it('devuelve una lista vacía si ninguna tiene plazo o no hay ninguna', () => {
-        expect(deliveryOptions([pickup])).toEqual([]);
-        expect(deliveryOptions([])).toEqual([]);
+    it('devuelve una lista vacía si no hay ninguna activa', () => {
+        expect(deliveryOptions([blocked])).toEqual([]);
+    });
+});
+
+describe('needsShippingAddress', () => {
+    it('no pide dirección de envío con recogida (sin plazo)', () => {
+        const pickup = { minDeliveryDays: null, maxDeliveryDays: null };
+        expect(isPickup(pickup)).toBe(true);
+        expect(needsShippingAddress(pickup)).toBe(false);
+    });
+
+    it.each([
+        [3, 5],
+        [null, 2],
+        [2, null],
+    ])('la pide con algún extremo de plazo (%s, %s)', (minDeliveryDays, maxDeliveryDays) => {
+        expect(needsShippingAddress({ minDeliveryDays, maxDeliveryDays })).toBe(true);
+    });
+
+    it('la pide mientras no hay modalidad elegida', () => {
+        expect(needsShippingAddress(undefined)).toBe(true);
     });
 });
 
