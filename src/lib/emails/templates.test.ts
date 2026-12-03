@@ -14,6 +14,7 @@ const order: OrderEmailData = {
     total: '33.45',
     shippingCost: '4.95',
     paymentMethod: 'Tarjeta',
+    pickup: false,
     createdAt: '2026-11-01 10:00:00',
     lines: [
         { name: 'Pago de Jotrón', vintage: 2020, quantity: 2, unitPrice: '11.50' },
@@ -82,5 +83,25 @@ describe('orderCancelledEmail', () => {
 
     it('sin cobro: no hay cargo', () => {
         expect(orderCancelledEmail(order, 'none').text).toContain('No se ha hecho ningún cargo');
+    });
+});
+
+describe('correos de un pedido de recogida', () => {
+    const pickup = { ...order, pickup: true, shippingCost: '0.00' };
+
+    it.each([orderConfirmedEmail, transferReceivedEmail])(
+        'dicen dónde y cuándo recoger, sin línea de envío',
+        (build) => {
+            const mail = build(pickup);
+            for (const body of [mail.text, mail.html]) {
+                expect(body).toContain('Camino de los Montes, km 5');
+                expect(body).toContain('Sábado 10:00 - 14:00');
+                expect(body).not.toContain('Envío');
+            }
+        },
+    );
+
+    it('a domicilio no mencionan la recogida', () => {
+        expect(orderConfirmedEmail(order).text).not.toContain('Recoger en');
     });
 });

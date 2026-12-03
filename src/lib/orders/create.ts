@@ -25,6 +25,7 @@
  * Stripe (segundos); quien reaccione a los pedidos 'Confirmado' (A10: correos, preparación)
  * debe saber que, si el cobro falla, pasan a 'Anulado'.
  */
+import { needsShippingAddress } from '@/lib/catalog/shipping';
 import { notifyOrderConfirmed } from '@/lib/emails/order-emails';
 import { db } from '@/db';
 import { cartFingerprint } from '@/lib/orders/fingerprint';
@@ -223,7 +224,9 @@ async function settlePayment(input: SettleInput): Promise<'captured' | 'undone'>
  * 4. La transacción (ver arriba). Una colisión por `orders.payment_intent_id` único (dos
  *    peticiones a la vez) devuelve el pedido ya creado por la otra.
  *
- * Envío: `shippingAddressId` debe ser una dirección vigente del cliente de tipo 'Envío'; una de
+ * Recogida en bodega (modalidad sin plazo): no se guarda dirección de envío y `billingAddressId` es
+ * obligatoria y de tipo 'Facturación'.
+ * Envío a domicilio: `shippingAddressId` debe ser una dirección vigente del cliente de tipo 'Envío'; una de
  * tipo 'Facturación' se rechaza con `address_not_found`.
  * Facturación: si falta `billingAddressId` o es la de envío, `billing_address_id` guarda la
  * dirección de envío; si es otra, debe ser una dirección vigente del cliente de tipo 'Facturación'.
@@ -279,18 +282,23 @@ export async function createOrder(
     const items = await getUserCart(userId);
     if (items.length === 0) return reject('empty_cart', 'Tu carrito está vacío');
 
-    const billingId = input.billingAddressId ?? shippingAddressId;
-    const [shipping, address, billing, lines] = await Promise.all([
+    const [shipping, lines] = await Promise.all([
         getShippingTypeById(shippingTypeId),
-        getUserAddress(userId, shippingAddressId),
-        billingId === shippingAddressId ? null : getUserAddress(userId, billingId),
         getCartLines(items.map(({ variantId }) => variantId)),
     ]);
     if (!shipping) return reject('shipping_not_found', 'El tipo de envío no está disponible');
+
+    // Con recogida no hay dirección de envío (la que llegue se ignora) y la facturación no se hereda.
+    const shipTo = needsShippingAddress(shipping) ? (shippingAddressId ?? null) : null;
+    const billingId = input.billingAddressId ?? shipTo;
+    const [address, billing] = await Promise.all([
+        shipTo === null ? null : getUserAddress(userId, shipTo),
+        billingId === null || billingId === shipTo ? null : getUserAddress(userId, billingId),
+    ]);
     // Una dirección de Facturación no sirve para recibir el pedido (aunque sea de este cliente).
-    if (address?.addressType !== 'Envío')
+    if (needsShippingAddress(shipping) && address?.addressType !== 'Envío')
         return reject('address_not_found', 'La dirección de envío no existe');
-    if (billingId !== shippingAddressId && billing?.addressType !== 'Facturación')
+    if (billingId === null || (billingId !== shipTo && billing?.addressType !== 'Facturación'))
         return reject('billing_not_found', 'La dirección de facturación no existe');
 
     const problems = findStockProblems(items, lines);
@@ -348,7 +356,7 @@ export async function createOrder(
             }
             const [{ insertId }] = await insertOrderQuery(tx, {
                 userId,
-                shippingAddressId,
+                shippingAddressId: shipTo,
                 billingAddressId: billingId,
                 paymentMethod,
                 shippingTypeId,

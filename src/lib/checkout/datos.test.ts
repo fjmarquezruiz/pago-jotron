@@ -41,6 +41,10 @@ describe('resolveShippingTypeId', () => {
     it('vuelve a la más barata si lo guardado ya no existe', () => {
         expect(resolveShippingTypeId([standard, express], 99)).toBe(1);
     });
+    it('si solo hay recogida, la elige', () => {
+        const pickup = { ...standard, id: 3, minDeliveryDays: null, maxDeliveryDays: null };
+        expect(resolveShippingTypeId([pickup], null)).toBe(3);
+    });
     it('devuelve null sin modalidades', () => {
         expect(resolveShippingTypeId([], 1)).toBeNull();
     });
@@ -81,6 +85,7 @@ describe('selectionProblems', () => {
         shippingTypeId: 1,
         hasShippingOptions: true,
         shippingAddressId: 10,
+        needsShippingAddress: true,
         billingSameAsShipping: true,
         billingAddressId: null,
     };
@@ -117,6 +122,13 @@ describe('selectionProblems', () => {
             selectionProblems({ ...ok, billingSameAsShipping: false, billingAddressId: null })
                 .billingAddress,
         ).toBe('Elige una dirección de facturación.');
+    });
+    it('con recogida no pide envío, pero sí facturación aunque la casilla esté marcada', () => {
+        const pickup = { ...ok, needsShippingAddress: false, shippingAddressId: null };
+        expect(selectionProblems(pickup)).toEqual({
+            billingAddress: 'Elige una dirección de facturación.',
+        });
+        expect(selectionProblems({ ...pickup, billingAddressId: 20 })).toEqual({});
     });
     it('con la casilla marcada no pide facturación', () => {
         expect(selectionProblems({ ...ok, addresses: [ship] })).toEqual({});

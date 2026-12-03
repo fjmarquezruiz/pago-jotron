@@ -46,7 +46,8 @@ export const orderResponseSchema = z.object({
         status: z.string(),
         paymentMethod: z.string(),
         createdAt: z.string(),
-        shippingAddress: orderAddressSchema,
+        /** `null` si el pedido se recoge en la bodega. */
+        shippingAddress: orderAddressSchema.nullable(),
         shippingType: z.object({
             name: z.string(),
             cost: z.string(),

@@ -7,6 +7,7 @@ import {
     closeDb,
     fillCard,
     fillDatosAndContinue,
+    fillPickupDatosAndContinue,
     newDevice,
     productVariant,
     reachCheckout,
@@ -122,6 +123,42 @@ test.describe('RF7: compra', () => {
         // Stripe: el cobro está capturado.
         const intent = await stripe().paymentIntents.retrieve(order.payment_intent_id as string);
         expect(intent.status).toBe('succeeded');
+
+        await device.close();
+    });
+
+    test('recogida en bodega: sin dirección de envío ni coste, con dónde recoger', async ({
+        browser,
+    }) => {
+        test.setTimeout(240_000);
+        const device = await newDevice(browser);
+        const page = await device.newPage();
+
+        await reachCheckout(page);
+        await fillPickupDatosAndContinue(page);
+        await fillCard(page, '4242 4242 4242 4242');
+        await placeOrder(page);
+
+        await expect(page).toHaveURL(/\/checkout\/confirmacion\?pedido=\d+$/, { timeout: 60_000 });
+        const id = Number(new URL(page.url()).searchParams.get('pedido'));
+        await expect(page.getByText('Recoger en')).toBeVisible();
+        await expect(page.getByText('Camino de los Montes, km 5')).toBeVisible();
+        await expect(page.getByText('Entrega estimada')).toHaveCount(0);
+
+        const [row] = await sql<{
+            shipping_address_id: number | null;
+            billing_address_id: number | null;
+            shipping_cost: string;
+        }>(
+            'SELECT shipping_address_id, billing_address_id, shipping_cost FROM orders WHERE order_id = ?',
+            [id],
+        );
+        expect(row.shipping_address_id).toBeNull();
+        expect(row.billing_address_id).not.toBeNull();
+        expect(Number(row.shipping_cost)).toBe(0);
+
+        await page.goto(`/pedidos/${id}`);
+        await expect(page.getByRole('heading', { name: 'Punto de recogida' })).toBeVisible();
 
         await device.close();
     });

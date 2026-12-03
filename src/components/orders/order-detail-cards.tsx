@@ -1,3 +1,4 @@
+import { PickupInfo } from '@/components/shop/pickup-info';
 import { Separator } from '@/components/ui/separator';
 import { formatCents } from '@/lib/cart/totals';
 import type { OrderDetail } from '@/lib/orders/detail';
@@ -83,22 +84,32 @@ export function OrderSummaryRows({ quote }: { quote: OrderDetail['quote'] }) {
 export function OrderDetailCards({ detail }: { detail: OrderDetail }) {
     const { quote, shippingAddress: address, shippingType } = detail;
     // Mismas líneas que `formatStreetLine` y `formatCityLine`; aquí los tipos llegan como texto de la BD.
-    const street = [`${address.streetType} ${address.streetName}`, address.number, address.floor]
-        .filter(Boolean)
-        .join(', ');
-    const city = `${address.city}, ${address.postalCode}`;
+    const street =
+        address &&
+        [`${address.streetType} ${address.streetName}`, address.number, address.floor]
+            .filter(Boolean)
+            .join(', ');
     return (
         <div className="flex w-full flex-col gap-gap-lg lg:max-w-95">
             <DetailCard title="Resumen del pedido" titleId="order-summary-title">
                 <OrderSummaryRows quote={quote} />
             </DetailCard>
-            <DetailCard title="Dirección de envío" titleId="order-address-title">
-                <div className="flex flex-col gap-1">
-                    <p className="text-sm font-medium">{address.recipientName}</p>
-                    <p className="text-xs text-muted-foreground">{street}</p>
-                    <p className="text-xs text-muted-foreground">{city}</p>
-                    <p className="text-xs text-muted-foreground">{address.country}</p>
-                </div>
+            <DetailCard
+                title={address ? 'Dirección de envío' : 'Punto de recogida'}
+                titleId="order-address-title"
+            >
+                {address ? (
+                    <div className="flex flex-col gap-1">
+                        <p className="text-sm font-medium">{address.recipientName}</p>
+                        <p className="text-xs text-muted-foreground">{street}</p>
+                        <p className="text-xs text-muted-foreground">
+                            {address.city}, {address.postalCode}
+                        </p>
+                        <p className="text-xs text-muted-foreground">{address.country}</p>
+                    </div>
+                ) : (
+                    <PickupInfo size="sm" />
+                )}
                 <div className="flex flex-col gap-1">
                     <p className="text-sm font-medium">Método de entrega</p>
                     <p className="text-xs text-muted-foreground">{shippingLabel(shippingType)}</p>

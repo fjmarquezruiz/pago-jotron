@@ -159,7 +159,8 @@ export function transferParagraphs(number: string, details: TransferDetails | nu
 
 /** Lo que `OrderSummary` necesita, calculado en céntimos enteros. */
 export interface ConfirmationSummary {
-    address: AddressLike;
+    /** `null` si el pedido se recoge en la bodega. */
+    address: AddressLike | null;
     /** Fecha ya formateada ("Jue, 18 oct"), o `null` si no hay plazo. */
     estimatedDelivery: string | null;
     items: OrderSummaryItem[];
@@ -251,7 +252,7 @@ export interface CartLineInput extends LineLabelInput {
  * @param input.cart - El carrito local.
  * @param input.lines - Precio y datos de las líneas, del servidor.
  * @param input.shippingType - Modalidad elegida: nombre, coste (`'4.95'`) y plazo máximo.
- * @param input.address - Dirección de envío elegida.
+ * @param input.address - Dirección de envío elegida, o `null` con recogida en bodega.
  * @param input.today - Día de partida, por su día en UTC (ver `calendarDate`).
  * @returns El resumen, o `null` si el carrito no tiene ninguna línea que enseñar.
  *
@@ -262,7 +263,7 @@ export function rejectedSummary(input: {
     cart: Cart;
     lines: readonly CartLineInput[];
     shippingType: { name: string; cost: string; maxDeliveryDays: number | null };
-    address: AddressLike;
+    address: AddressLike | null;
     today: Date;
 }): ConfirmationSummary | null {
     const { cart, lines, shippingType, address, today } = input;

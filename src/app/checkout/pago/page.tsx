@@ -21,7 +21,7 @@ export const metadata: Metadata = { title: 'Pago | Pago de Jotrón' };
  *
  * Es privada: el middleware manda a `/auth/login?callbackUrl=/checkout/pago` a quien no tiene sesión.
  *
- * Del servidor salen las modalidades de envío con plazo y, si están configurados
+ * Del servidor salen las modalidades de envío activas y, si están configurados
  * (`BANK_TRANSFER_HOLDER` y `BANK_TRANSFER_IBAN`), el titular y el IBAN de la transferencia; sin
  * ellos esa pestaña no se ofrece. Se pasan ya serializados (solo los campos que usa el cliente).
  */

@@ -96,25 +96,52 @@ export function cheapestDelivery<T extends ShippingOptionInput>(options: readonl
 }
 
 /**
- * Las modalidades de envío que se ofrecen en el checkout: las que tienen plazo de entrega. Deja
- * fuera la recogida en bodega (`minDeliveryDays` y `maxDeliveryDays` nulos), igual que
- * `cheapestDelivery`. Conserva el orden recibido.
+ * Si la modalidad es de recogida en bodega: no tiene plazo de entrega (`minDeliveryDays` y
+ * `maxDeliveryDays` nulos). No hay otra marca en `shipping_types`.
  *
- * @param options - Las modalidades de envío, tal como salen de la BD.
- * @returns Las que tienen plazo; vacío si ninguna.
+ * @param option - La modalidad de envío.
+ * @returns `true` si se recoge en la bodega.
  *
  * @example
- * deliveryOptions([
- *     { name: 'Envío estándar', cost: '4.95', minDeliveryDays: 3, maxDeliveryDays: 5 },
- *     { name: 'Recogida en bodega', cost: '0.00', minDeliveryDays: null, maxDeliveryDays: null },
- * ]);
- * // solo el envío estándar
+ * isPickup({ minDeliveryDays: null, maxDeliveryDays: null }); // true
  */
-export function deliveryOptions<T extends ShippingOptionInput>(options: readonly T[]): T[] {
-    return options.filter(
-        ({ minDeliveryDays, maxDeliveryDays }) =>
-            minDeliveryDays !== null || maxDeliveryDays !== null,
-    );
+export function isPickup({
+    minDeliveryDays,
+    maxDeliveryDays,
+}: Pick<ShippingOptionInput, 'minDeliveryDays' | 'maxDeliveryDays'>): boolean {
+    return minDeliveryDays === null && maxDeliveryDays === null;
+}
+
+/**
+ * Si hay que pedir dirección de envío: siempre que haya una modalidad elegida que no sea de
+ * recogida. Sin modalidad elegida también se pide (es lo normal en la tienda).
+ *
+ * @param option - La modalidad elegida, o `null`/`undefined` si no hay ninguna.
+ * @returns `false` solo con recogida en bodega.
+ *
+ * @example
+ * needsShippingAddress({ minDeliveryDays: 3, maxDeliveryDays: 5 }); // true
+ */
+export function needsShippingAddress(
+    option: Pick<ShippingOptionInput, 'minDeliveryDays' | 'maxDeliveryDays'> | null | undefined,
+): boolean {
+    return !option || !isPickup(option);
+}
+
+/**
+ * Las modalidades que se ofrecen en el checkout: todas las activas, tengan plazo o no (la recogida
+ * en bodega incluida). Conserva el orden recibido.
+ *
+ * @param options - Las modalidades de envío, tal como salen de la BD.
+ * @returns Las no bloqueadas.
+ *
+ * @example
+ * deliveryOptions([{ id: 1, isBlocked: false }, { id: 4, isBlocked: true }]); // solo la 1
+ */
+export function deliveryOptions<T extends { isBlocked?: boolean | null }>(
+    options: readonly T[],
+): T[] {
+    return options.filter(({ isBlocked }) => !isBlocked);
 }
 
 /**

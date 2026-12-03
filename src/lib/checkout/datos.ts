@@ -11,9 +11,10 @@ export interface AddressRef {
 
 /**
  * Modalidad de envío que debe quedar elegida: la guardada en el almacén si sigue ofreciéndose y,
- * si no (primera visita, o la modalidad ya no existe), la más barata con plazo (`cheapestDelivery`).
+ * si no (primera visita, o la modalidad ya no existe), la más barata con plazo (`cheapestDelivery`)
+ * y, si solo hay recogida, la primera.
  *
- * @param options - Las modalidades con plazo (`deliveryOptions`).
+ * @param options - Las modalidades que se ofrecen (`deliveryOptions`).
  * @param stored - La elegida antes (`checkoutStore`), o `null`.
  * @returns El id que debe quedar elegido, o `null` si no hay ninguna modalidad.
  *
@@ -25,7 +26,7 @@ export function resolveShippingTypeId<T extends ShippingOptionInput & { id: numb
     stored: number | null,
 ): number | null {
     if (stored !== null && options.some((option) => option.id === stored)) return stored;
-    return cheapestDelivery(options)?.id ?? null;
+    return cheapestDelivery(options)?.id ?? options[0]?.id ?? null;
 }
 
 /**
@@ -78,6 +79,8 @@ export interface SelectionInput {
     /** `true` si hay alguna modalidad de envío que ofrecer. */
     hasShippingOptions: boolean;
     shippingAddressId: number | null;
+    /** `false` con recogida en bodega: no se pide envío y la facturación es obligatoria. */
+    needsShippingAddress: boolean;
     billingSameAsShipping: boolean;
     billingAddressId: number | null;
 }
@@ -91,7 +94,7 @@ export interface SelectionProblems {
 
 /**
  * Comprueba las elecciones que no son campos de texto: modalidad de envío, dirección de envío (debe
- * ser de tipo Envío) y, con la casilla desmarcada, dirección de facturación. Las direcciones nuevas
+ * ser de tipo Envío; no con recogida) y, con la casilla desmarcada o recogida, dirección de facturación. Las direcciones nuevas
  * ya están guardadas (se crean en el modal), así que cuentan como cualquier otra.
  *
  * @param input - Las elecciones actuales.
@@ -115,11 +118,11 @@ export function selectionProblems(input: SelectionInput): SelectionProblems {
         input.addresses.some(
             (address) => address.id === input.shippingAddressId && address.addressType === 'Envío',
         );
-    if (!hasShipping) {
+    if (input.needsShippingAddress && !hasShipping) {
         problems.shippingAddress = 'Elige una dirección de envío o añade una nueva.';
     }
 
-    if (!input.billingSameAsShipping) {
+    if (!input.needsShippingAddress || !input.billingSameAsShipping) {
         const billing = input.addresses.filter((address) => address.addressType === 'Facturación');
         if (billing.length === 0) {
             problems.billingAddress =

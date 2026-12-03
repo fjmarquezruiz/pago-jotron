@@ -1235,7 +1235,8 @@ export function insertAuditLogQuery(
 /** Lo que se guarda de un pedido al crearlo: los importes ya van como texto decimal (`'33.45'`). */
 export interface NewOrder {
     userId: number;
-    shippingAddressId: number;
+    /** `null` en la recogida en bodega. */
+    shippingAddressId: number | null;
     billingAddressId: number;
     paymentMethod: 'Tarjeta' | 'Transferencia';
     shippingTypeId: number;
@@ -1661,6 +1662,8 @@ export interface OrderEmailData {
     /** Importe decimal (`'189.00'`). */
     total: string;
     shippingCost: string;
+    /** `true` si se recoge en la bodega (pedido sin dirección de envío). */
+    pickup: boolean;
     paymentMethod: 'Tarjeta' | 'PayPal' | 'Transferencia';
     /** `datetime` de la BD (UTC). */
     createdAt: string;
@@ -1683,14 +1686,17 @@ export async function getOrderEmailData(orderId: number): Promise<OrderEmailData
             shippingCost: orders.shippingCost,
             paymentMethod: orders.paymentMethod,
             createdAt: orders.createdAt,
+            shippingAddressId: orders.shippingAddressId,
         })
         .from(orders)
         .innerJoin(users, eq(users.id, orders.userId))
         .where(eq(orders.id, orderId));
     if (!row) return null;
     const lines = await orderLinesQuery(orderId);
+    const { shippingAddressId, ...order } = row;
     return {
-        ...row,
+        ...order,
+        pickup: shippingAddressId === null,
         lines: lines.map(({ name, vintage, quantity, unitPrice }) => ({
             name,
             vintage,

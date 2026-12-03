@@ -60,6 +60,8 @@ export interface CanPlaceOrderInput {
     shippingTypeId: number | null;
     shippingAddressId: number | null;
     /** Con la casilla de facturación desmarcada hace falta haber elegido una dirección de facturación. */
+    /** `false` con recogida en bodega. */
+    needsShippingAddress: boolean;
     billingSameAsShipping: boolean;
     billingAddressId: number | null;
     /** `true` si Stripe.js ya está cargado (`useStripe()` no es `null`). Solo cuenta con tarjeta. */
@@ -84,12 +86,13 @@ export interface CanPlaceOrderInput {
  *
  * @example
  * canPlaceOrder({ method: 'Transferencia', hasQuote: true, shippingTypeId: 1, shippingAddressId: 3,
- *     billingSameAsShipping: true, billingAddressId: null, stripeReady: false,
+ *     needsShippingAddress: true, billingSameAsShipping: true, billingAddressId: null, stripeReady: false,
  *     cardFields: EMPTY_CARD_FIELDS, holderName: '', submitting: false }); // true
  */
 export function canPlaceOrder(input: CanPlaceOrderInput): boolean {
     if (input.submitting || !input.hasQuote) return false;
-    if (input.shippingTypeId === null || input.shippingAddressId === null) return false;
+    if (input.shippingTypeId === null) return false;
+    if (input.needsShippingAddress && input.shippingAddressId === null) return false;
     if (!input.billingSameAsShipping && input.billingAddressId === null) return false;
     if (input.method === 'Transferencia') return true;
 
@@ -160,20 +163,27 @@ export function classifyCardResult(result: CardConfirmation | undefined): CardOu
 /** Las elecciones de Datos que viajan al servidor. */
 export interface OrderSelection {
     shippingTypeId: number;
-    shippingAddressId: number;
+    /** `null` con recogida en bodega: no viaja. */
+    shippingAddressId: number | null;
     /** `true` (casilla marcada): la facturación es la dirección de envío y no se manda `billingAddressId`. */
     billingSameAsShipping: boolean;
     billingAddressId: number | null;
 }
 
 /**
- * Cuerpo de `POST /api/checkout/pago`: solo el envío y la dirección; los importes los calcula el servidor.
+ * Cuerpo de `POST /api/checkout/pago`: solo el envío y la dirección (con recogida, la de
+ * facturación); los importes los calcula el servidor.
  *
  * @param selection - Las elecciones.
- * @returns `{ shippingTypeId, shippingAddressId }`.
+ * @returns `{ shippingTypeId, shippingAddressId }` o `{ shippingTypeId, billingAddressId }`.
  */
-export function buildPaymentBody({ shippingTypeId, shippingAddressId }: OrderSelection) {
-    return { shippingTypeId, shippingAddressId };
+export function buildPaymentBody({
+    shippingTypeId,
+    shippingAddressId,
+    billingAddressId,
+}: OrderSelection) {
+    if (shippingAddressId !== null) return { shippingTypeId, shippingAddressId };
+    return { shippingTypeId, ...(billingAddressId !== null && { billingAddressId }) };
 }
 
 /**
@@ -200,7 +210,7 @@ export function buildOrderBody(
     return {
         paymentMethod: method,
         shippingTypeId,
-        shippingAddressId,
+        ...(shippingAddressId !== null && { shippingAddressId }),
         ...(!billingSameAsShipping && billingAddressId !== null && { billingAddressId }),
         ...(method === 'Tarjeta' && paymentIntentId !== undefined && { paymentIntentId }),
     };

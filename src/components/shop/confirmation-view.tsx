@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { needsShippingAddress } from '@/lib/catalog/shipping';
 import { useEffect, useMemo } from 'react';
 import { CheckoutHydrator } from '@/components/shop/checkout-hydrator';
 import { CheckoutSteps } from '@/components/shop/checkout-steps';
@@ -40,6 +41,7 @@ export interface ConfirmationShippingType {
     id: number;
     name: string;
     cost: string;
+    minDeliveryDays: number | null;
     maxDeliveryDays: number | null;
 }
 
@@ -163,8 +165,14 @@ function RejectedPayment({
         if (!ready || account.status !== 'ready' || status !== 'ready') return null;
         const address = account.addresses.find((candidate) => candidate.id === shippingAddressId);
         const shippingType = shippingTypes.find((candidate) => candidate.id === shippingTypeId);
-        if (!address || !shippingType) return null;
-        return rejectedSummary({ cart, lines, shippingType, address, today: today() });
+        if (!shippingType || (needsShippingAddress(shippingType) && !address)) return null;
+        return rejectedSummary({
+            cart,
+            lines,
+            shippingType,
+            address: needsShippingAddress(shippingType) ? (address ?? null) : null,
+            today: today(),
+        });
     }, [ready, account, status, shippingAddressId, shippingTypeId, shippingTypes, cart, lines]);
 
     // Con el carrito vacío `useCartLines` no pide nada y se queda en 'loading': no hay que esperarlo.

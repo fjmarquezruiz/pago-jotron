@@ -38,6 +38,7 @@ export interface OrderDetail {
     cancelledBy: 'Cliente' | 'Administrador' | null;
     /** Si el cliente puede cancelarlo ahora (`canCustomerCancel`, comprobado en el servidor). */
     canCancel: boolean;
+    /** `null` si el pedido se recoge en la bodega. */
     shippingAddress: {
         recipientName: string | null;
         streetType: string | null;
@@ -49,7 +50,7 @@ export interface OrderDetail {
         province: string | null;
         country: string | null;
         phone: string | null;
-    };
+    } | null;
     shippingType: {
         name: string;
         cost: string;
@@ -101,18 +102,21 @@ export function buildOrderDetail(found: UserOrder, now: Date = new Date()): Orde
             { status, createdAt: order.createdAt, statusUpdatedAt: order.statusUpdatedAt },
             now,
         ),
-        shippingAddress: {
-            recipientName: order.recipientName,
-            streetType: order.streetType,
-            streetName: order.streetName,
-            number: order.number,
-            floor: order.floor,
-            postalCode: order.postalCode,
-            city: order.city,
-            province: order.province,
-            country: order.country,
-            phone: order.phone,
-        },
+        shippingAddress:
+            order.streetName === null
+                ? null
+                : {
+                      recipientName: order.recipientName,
+                      streetType: order.streetType,
+                      streetName: order.streetName,
+                      number: order.number,
+                      floor: order.floor,
+                      postalCode: order.postalCode,
+                      city: order.city,
+                      province: order.province,
+                      country: order.country,
+                      phone: order.phone,
+                  },
         shippingType: {
             name: order.shippingTypeName,
             cost: order.shippingCost,

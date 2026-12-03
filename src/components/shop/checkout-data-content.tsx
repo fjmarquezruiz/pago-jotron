@@ -25,6 +25,7 @@ import {
     resolveShippingTypeId,
     selectionProblems,
 } from '@/lib/checkout/datos';
+import { needsShippingAddress } from '@/lib/catalog/shipping';
 import { formatDeliveryDate, estimatedDeliveryDate } from '@/lib/orders/delivery';
 import { quoteOrder, type QuoteLineInput } from '@/lib/orders/quote';
 import type { UserAddress } from '@/lib/db/queries';
@@ -82,7 +83,7 @@ interface CheckoutDataContentProps {
     profile: CheckoutProfile;
     /** Direcciones vigentes de la cuenta. */
     addresses: readonly UserAddress[];
-    /** Modalidades de envío con plazo (`deliveryOptions`). */
+    /** Modalidades de envío activas (`deliveryOptions`). */
     shippingOptions: readonly ShippingChoice[];
     /** Líneas del carrito con el precio y el IVA que da el servidor, para el presupuesto. */
     quoteLines: readonly QuoteLineInput[];
@@ -106,6 +107,9 @@ interface CheckoutDataContentProps {
  *   entrega estimada del plazo máximo de ese envío.
  * - **Errores**: banner "Corrige los errores…" con el paso Datos en rojo, mensaje bajo cada campo
  *   (`aria-invalid`/`aria-describedby` los pone `Field`) y foco en el primer error.
+ *
+ * - **Recogida en bodega**: la sección pasa a ser "Dirección de facturación" (solo ese tipo, con la
+ *   tarjeta de añadir) y no hay entrega estimada.
  *
  * Si todo es válido: guarda el perfil si ha cambiado y va a `/checkout/pago`. Continuar no crea
  * direcciones.
@@ -143,17 +147,21 @@ export function CheckoutDataContent({
     const shippingTypeId = resolveShippingTypeId(shippingOptions, storedShippingType);
     const shippingAddressId = resolveShippingAddressId(allAddresses, storedShippingAddress);
     const billingAddressId = resolveBillingAddressId(allAddresses, storedBillingAddress);
+    const shippingOption = shippingOptions.find((option) => option.id === shippingTypeId);
+    // Con recogida no hay envío y la facturación se elige siempre; la casilla guardada no se toca.
+    const needsShipping = needsShippingAddress(shippingOption);
+    const sameBilling = needsShipping && billingSame;
     useEffect(() => {
         if (shippingTypeId !== storedShippingType) setShippingType(shippingTypeId);
         if (shippingAddressId !== storedShippingAddress) selectShippingAddress(shippingAddressId);
         // La de facturación solo cuenta con la casilla desmarcada: marcada se deja como está.
-        if (!billingSame && billingAddressId !== storedBillingAddress)
+        if (!sameBilling && billingAddressId !== storedBillingAddress)
             selectBillingAddress(billingAddressId);
     }, [
         shippingTypeId,
         shippingAddressId,
         billingAddressId,
-        billingSame,
+        sameBilling,
         storedShippingType,
         storedShippingAddress,
         storedBillingAddress,
@@ -185,6 +193,7 @@ export function CheckoutDataContent({
         shippingTypeId,
         hasShippingOptions: shippingOptions.length > 0,
         shippingAddressId,
+        needsShippingAddress: needsShipping,
         billingSameAsShipping: billingSame,
         billingAddressId,
     });
@@ -193,19 +202,15 @@ export function CheckoutDataContent({
         attempted && (Object.keys(errors).length > 0 || Object.keys(problems).length > 0);
     const bannerTitle = serverError ?? (hasErrors ? VALIDATION_BANNER : null);
 
-    const shippingOption = shippingOptions.find((option) => option.id === shippingTypeId);
     const quote = useMemo(
         () => quoteOrder(quoteLines, shippingOption?.cost ?? '0'),
         [quoteLines, shippingOption],
     );
-    const estimatedDelivery = shippingOption
-        ? formatDeliveryDate(
-              estimatedDeliveryDate(
-                  new Date(),
-                  shippingOption.maxDeliveryDays ?? shippingOption.minDeliveryDays ?? 0,
-              ),
-          )
-        : null;
+    const deliveryDays = shippingOption?.maxDeliveryDays ?? shippingOption?.minDeliveryDays ?? null;
+    const estimatedDelivery =
+        deliveryDays === null
+            ? null
+            : formatDeliveryDate(estimatedDeliveryDate(new Date(), deliveryDays));
 
     const shippingAddresses = allAddresses.filter((address) => address.addressType === 'Envío');
     const billingAddresses = allAddresses.filter(
@@ -217,7 +222,7 @@ export function CheckoutDataContent({
         setCreated((current) => [...current, address]);
         if (address.addressType === 'Facturación') {
             // Es de facturación: se usa para facturar, y la casilla "misma" ya no aplica.
-            setBillingSame(false);
+            if (needsShipping) setBillingSame(false);
             selectBillingAddress(address.id);
         } else {
             selectShippingAddress(address.id);
@@ -282,7 +287,7 @@ export function CheckoutDataContent({
         let navigating = false;
         try {
             if (!(await saveProfile(result.contact))) return;
-            if (billingSame) {
+            if (sameBilling) {
                 // La facturación es la dirección de envío: no se guarda otra distinta.
                 selectBillingAddress(null);
             }
@@ -327,73 +332,98 @@ export function CheckoutDataContent({
                             <ContactFields email={profile.email} />
                         </CheckoutSection>
 
-                        <CheckoutSection title="Dirección de envío">
-                            <div className="flex min-h-6 items-center gap-2.5">
-                                <Checkbox
-                                    size="lg"
-                                    id="checkout-billing-same"
-                                    checked={billingSame}
-                                    onCheckedChange={(checked) => setBillingSame(checked === true)}
-                                />
-                                <Label
-                                    htmlFor="checkout-billing-same"
-                                    className="text-sm font-medium"
-                                >
-                                    La dirección de facturación es la misma que la de envío
-                                </Label>
-                            </div>
+                        <CheckoutSection
+                            title={
+                                needsShipping ? 'Dirección de envío' : 'Dirección de facturación'
+                            }
+                        >
+                            {needsShipping && (
+                                <>
+                                    <div className="flex min-h-6 items-center gap-2.5">
+                                        <Checkbox
+                                            size="lg"
+                                            id="checkout-billing-same"
+                                            checked={billingSame}
+                                            onCheckedChange={(checked) =>
+                                                setBillingSame(checked === true)
+                                            }
+                                        />
+                                        <Label
+                                            htmlFor="checkout-billing-same"
+                                            className="text-sm font-medium"
+                                        >
+                                            La dirección de facturación es la misma que la de envío
+                                        </Label>
+                                    </div>
 
-                            <div id="checkout-shipping-addresses" className="flex flex-col gap-4">
-                                {allAddresses.length === 0 ? (
-                                    <EmptyState
-                                        icon={<MapPin />}
-                                        title="Aún no tienes direcciones guardadas"
-                                        description="Añade una dirección para continuar con tu compra."
-                                        // Dentro de la sección: sin el alto de 640 px de la página entera.
-                                        className="min-h-0 py-12"
-                                        action={
-                                            <Button
-                                                type="button"
-                                                variant="outline"
-                                                onClick={() => setDialogOpen(true)}
+                                    <div
+                                        id="checkout-shipping-addresses"
+                                        className="flex flex-col gap-4"
+                                    >
+                                        {allAddresses.length === 0 ? (
+                                            <EmptyState
+                                                icon={<MapPin />}
+                                                title="Aún no tienes direcciones guardadas"
+                                                description="Añade una dirección para continuar con tu compra."
+                                                // Dentro de la sección: sin el alto de 640 px de la página entera.
+                                                className="min-h-0 py-12"
+                                                action={
+                                                    <Button
+                                                        type="button"
+                                                        variant="outline"
+                                                        onClick={() => setDialogOpen(true)}
+                                                    >
+                                                        Añadir dirección
+                                                    </Button>
+                                                }
+                                            />
+                                        ) : (
+                                            <AddressCardGroup
+                                                aria-label="Dirección de envío"
+                                                addresses={shippingAddresses}
+                                                value={shippingAddressId}
+                                                onValueChange={selectShippingAddress}
+                                                onAdd={() => setDialogOpen(true)}
+                                            />
+                                        )}
+                                        {shownProblems.shippingAddress && (
+                                            <HelperText
+                                                type="error"
+                                                size="md"
+                                                showIcon
+                                                role="alert"
                                             >
-                                                Añadir dirección
-                                            </Button>
-                                        }
-                                    />
-                                ) : (
-                                    <AddressCardGroup
-                                        aria-label="Dirección de envío"
-                                        addresses={shippingAddresses}
-                                        value={shippingAddressId}
-                                        onValueChange={selectShippingAddress}
-                                        onAdd={() => setDialogOpen(true)}
-                                    />
-                                )}
-                                {shownProblems.shippingAddress && (
-                                    <HelperText type="error" size="md" showIcon role="alert">
-                                        {shownProblems.shippingAddress}
-                                    </HelperText>
-                                )}
-                            </div>
+                                                {shownProblems.shippingAddress}
+                                            </HelperText>
+                                        )}
+                                    </div>
+                                </>
+                            )}
 
-                            {!billingSame && (
+                            {!sameBilling && (
                                 <div
                                     id="checkout-billing-addresses"
                                     className="flex flex-col gap-4"
                                 >
-                                    <p
-                                        id="checkout-billing-label"
-                                        className="text-sm font-medium text-muted-foreground"
-                                    >
-                                        Dirección de facturación
-                                    </p>
-                                    {billingAddresses.length > 0 && (
+                                    {needsShipping && (
+                                        <p
+                                            id="checkout-billing-label"
+                                            className="text-sm font-medium text-muted-foreground"
+                                        >
+                                            Dirección de facturación
+                                        </p>
+                                    )}
+                                    {(billingAddresses.length > 0 || !needsShipping) && (
                                         <AddressCardGroup
                                             aria-label="Dirección de facturación"
                                             addresses={billingAddresses}
                                             value={billingAddressId}
                                             onValueChange={selectBillingAddress}
+                                            onAdd={
+                                                needsShipping
+                                                    ? undefined
+                                                    : () => setDialogOpen(true)
+                                            }
                                         />
                                     )}
                                     {shownProblems.billingAddress ? (
@@ -450,6 +480,7 @@ export function CheckoutDataContent({
                 address={null}
                 recipientName={`${profile.name} ${profile.lastName}`.trim()}
                 defaultPhone={profile.phone}
+                defaultType={needsShipping ? undefined : 'Facturación'}
                 onSaved={onAddressSaved}
                 loginCallbackPath="/checkout"
             />

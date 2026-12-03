@@ -1,3 +1,4 @@
+import { PickupInfo } from '@/components/shop/pickup-info';
 import {
     SummaryPanel,
     SummaryRow,
@@ -23,8 +24,8 @@ export interface OrderSummaryItem {
 }
 
 interface OrderSummaryProps {
-    /** Dirección de entrega: nombre de quien recibe, calle, código postal, localidad y país. */
-    address: AddressLike;
+    /** Dirección de entrega, o `null` con recogida en bodega (se enseña dónde recoger). */
+    address: AddressLike | null;
     /** Fecha de entrega estimada ya formateada (`formatDeliveryDate`); sin ella no se pinta la fila. */
     estimatedDelivery?: string | null;
     /** Líneas del pedido. */
@@ -61,16 +62,22 @@ export function OrderSummary({
     totalCents,
     className,
 }: OrderSummaryProps) {
-    const { street, locality } = formatDeliveryAddress(address);
+    const delivery = address && formatDeliveryAddress(address);
     return (
         <SummaryPanel titleId="order-summary-title" className={className}>
             <div className="flex flex-col gap-3">
-                <p className="text-sm font-medium text-muted-foreground">Entrega a</p>
-                <div className="flex flex-col gap-1">
-                    <p className="text-base font-medium">{address.recipientName}</p>
-                    <p className="text-sm text-muted-foreground">{street}</p>
-                    <p className="text-sm text-muted-foreground">{locality}</p>
-                </div>
+                <p className="text-sm font-medium text-muted-foreground">
+                    {address ? 'Entrega a' : 'Recoger en'}
+                </p>
+                {address && delivery ? (
+                    <div className="flex flex-col gap-1">
+                        <p className="text-base font-medium">{address.recipientName}</p>
+                        <p className="text-sm text-muted-foreground">{delivery.street}</p>
+                        <p className="text-sm text-muted-foreground">{delivery.locality}</p>
+                    </div>
+                ) : (
+                    <PickupInfo />
+                )}
             </div>
             {estimatedDelivery && (
                 <>

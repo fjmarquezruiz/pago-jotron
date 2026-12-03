@@ -29,6 +29,7 @@ const READY: CanPlaceOrderInput = {
     hasQuote: true,
     shippingTypeId: 2,
     shippingAddressId: 5,
+    needsShippingAddress: true,
     billingSameAsShipping: true,
     billingAddressId: null,
     stripeReady: true,
@@ -451,5 +452,29 @@ describe('placeOrder con transferencia', () => {
             },
         });
         expect(result).toEqual({ kind: 'error', reason: 'failed' });
+    });
+});
+
+describe('recogida en bodega', () => {
+    const pickup: OrderSelection = {
+        shippingTypeId: 3,
+        shippingAddressId: null,
+        billingSameAsShipping: false,
+        billingAddressId: 8,
+    };
+
+    it('se puede pagar sin dirección de envío si hay facturación', () => {
+        const input = { ...READY, ...pickup, needsShippingAddress: false };
+        expect(canPlaceOrder(input)).toBe(true);
+        expect(canPlaceOrder({ ...input, billingAddressId: null })).toBe(false);
+    });
+
+    it('los cuerpos no llevan dirección de envío', () => {
+        expect(buildPaymentBody(pickup)).toEqual({ shippingTypeId: 3, billingAddressId: 8 });
+        expect(buildOrderBody('Transferencia', pickup)).toEqual({
+            paymentMethod: 'Transferencia',
+            shippingTypeId: 3,
+            billingAddressId: 8,
+        });
     });
 });
