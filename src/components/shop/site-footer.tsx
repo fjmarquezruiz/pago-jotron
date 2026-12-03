@@ -1,5 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import { CookieSettingsButton } from '@/components/legal/cookie-settings-button';
 import { Button } from '@/components/ui/button';
 
 interface FooterLink {
@@ -64,9 +65,8 @@ const socialIcons = [
     { label: 'Facebook', href: 'https://www.facebook.com/', icon: '/images/brand/facebook.svg' },
 ];
 
-/** Enlaces legales. Privacidad, cookies y condiciones ya son rutas públicas. */
+/** Enlaces legales: rutas públicas, sin verificación de edad. */
 const legalLinks: FooterLink[] = [
-    // TODO: ruta pendiente (slug ficticio)
     { label: 'Aviso legal', href: '/aviso-legal' },
     { label: 'Privacidad', href: '/privacidad' },
     { label: 'Cookies', href: '/cookies' },
@@ -167,6 +167,9 @@ export function SiteFooter() {
                                 </Link>
                             </li>
                         ))}
+                        <li>
+                            <CookieSettingsButton className="cursor-pointer opacity-40 hover:opacity-100" />
+                        </li>
                     </ul>
                 </div>
             </div>

@@ -4,6 +4,7 @@ import { expect, type Browser, type BrowserContext, type Page } from '@playwrigh
 import mysql from 'mysql2/promise';
 import Stripe from 'stripe';
 import { AGE_VERIFIED_COOKIE } from '@/lib/auth/age';
+import { CONSENT_COOKIE, serializeConsent } from '@/lib/cookies/consent';
 
 /** Dónde corre la app. Coincide con `NEXTAUTH_URL` de `.env.local`, que next-auth usa en el login. */
 export const BASE_URL = process.env.E2E_BASE_URL ?? 'http://localhost:3000';
@@ -19,7 +20,8 @@ export const PRODUCT = { slug: 'jotron-tinto-roble-2023', name: 'Jotrón Tinto R
 
 /**
  * Un "dispositivo": un navegador nuevo, sin `localStorage` ni cookies de sesión, con la
- * verificación de edad ya hecha (si no, todas las páginas redirigen a `/verificar-edad`).
+ * verificación de edad ya hecha (si no, todas las páginas redirigen a `/verificar-edad`) y las
+ * cookies rechazadas (si no, el banner tapa botones).
  *
  * @param browser - El navegador de la prueba.
  * @returns Un contexto limpio con la edad verificada.
@@ -29,7 +31,10 @@ export async function newDevice(browser: Browser): Promise<BrowserContext> {
         baseURL: BASE_URL,
         viewport: { width: 1440, height: 900 },
     });
-    await context.addCookies([{ name: AGE_VERIFIED_COOKIE, value: '1', url: BASE_URL }]);
+    await context.addCookies([
+        { name: AGE_VERIFIED_COOKIE, value: '1', url: BASE_URL },
+        { name: CONSENT_COOKIE, value: serializeConsent({ analytics: false }), url: BASE_URL },
+    ]);
     return context;
 }
 

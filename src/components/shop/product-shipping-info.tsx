@@ -11,7 +11,7 @@ import { formatShippingOption, type ShippingOptionInput } from '@/lib/catalog/sh
 
 // Texto del diseño de Figma que no sale de la BD: confirmar con la bodega.
 const SHIPPING_NOTES = [
-    'Solo enviamos dentro de España peninsular.',
+    'Solo enviamos a la Península y Baleares.',
     'Todos los pedidos se embalan con cuidado en cajas de protección para vino.',
 ];
 
@@ -63,7 +63,6 @@ export function ProductShippingInfo({ shippingTypes }: ProductShippingInfoProps)
                             <PolicySection title="Devoluciones">
                                 <p className="text-muted-foreground">
                                     Consulta el plazo y las condiciones de devolución en nuestras{' '}
-                                    {/* TODO(A7): la página /condiciones aún no existe. */}
                                     <TextLink asChild>
                                         <Link href="/condiciones">condiciones de compra</Link>
                                     </TextLink>

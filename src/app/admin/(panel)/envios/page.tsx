@@ -25,7 +25,7 @@ export default async function AdminShippingTypesPageRoute() {
         <AdminPage
             breadcrumb={[{ label: 'Tipos de envío' }]}
             title="Tipos de envío"
-            description="Opciones de envío que ve el cliente en el checkout. Solo enviamos dentro de España peninsular."
+            description="Opciones de envío que ve el cliente en el checkout. Solo enviamos a la Península y Baleares."
         >
             {children}
         </AdminPage>
