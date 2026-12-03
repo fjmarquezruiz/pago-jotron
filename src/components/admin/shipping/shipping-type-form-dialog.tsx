@@ -192,7 +192,7 @@ export function ShippingTypeFormDialog({ shippingType, onClose }: ShippingTypeFo
                     {errors.minDeliveryDays ? (
                         <FieldMessage>{errors.minDeliveryDays.message}</FieldMessage>
                     ) : (
-                        <FieldDescription>Vacío si no hay envío.</FieldDescription>
+                        <FieldDescription>Sin plazo = recogida en bodega.</FieldDescription>
                     )}
                 </Field>
                 <Field size="sm" invalid={!!errors.maxDeliveryDays}>

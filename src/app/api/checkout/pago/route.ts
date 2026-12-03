@@ -29,7 +29,7 @@ function respond(body: unknown, status = 200) {
  * paymentIntentId, quote }` (el secreto para que el Payment Element confirme la tarjeta, y el
  * presupuesto en céntimos para el resumen); 400 cuerpo no válido o carrito vacío; 401 sin sesión
  * (antes de leer el cuerpo); 404 envío bloqueado o inexistente, o dirección que no es de este
- * cliente (o, con recogida, facturación que falta o no es de tipo Facturación); 409 falta stock (`{ problems: [{ variantId, available }] }`, no se autoriza nada);
+ * cliente o no es de tipo Envío (o, con recogida, facturación que falta o no es de tipo Facturación); 409 falta stock (`{ problems: [{ variantId, available }] }`, no se autoriza nada);
  * 502 la pasarela falla; 500 error interno.
  */
 export async function POST(request: Request) {
@@ -66,7 +66,9 @@ export async function POST(request: Request) {
                 shippingAddressId === undefined
                     ? null
                     : await getUserAddress(userId, shippingAddressId);
-            if (!address) return respond({ message: 'La dirección de envío no existe' }, 404);
+            // Como en `createOrder`: se rechaza antes de autorizar, para no tener que anular la reserva.
+            if (address?.addressType !== 'Envío')
+                return respond({ message: 'La dirección de envío no existe' }, 404);
         } else {
             const billing =
                 billingAddressId === undefined

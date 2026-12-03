@@ -39,7 +39,7 @@ const lines = [
     { variantId: 9, price: '5.50', taxRate: '10.00', stock: 1 },
 ];
 const shipping = { id: 2, name: 'Envío estándar', cost: '4.95' };
-const address = { id: 5 };
+const address = { id: 5, addressType: 'Envío' };
 
 let consoleError: ReturnType<typeof vi.spyOn>;
 
@@ -152,6 +152,12 @@ describe('POST /api/checkout/pago', () => {
 
     it('una dirección que no es de la cuenta (o inexistente) da 404', async () => {
         getUserAddress.mockResolvedValue(null);
+        expect((await postJson(request)).status).toBe(404);
+        expect(createAuthorization).not.toHaveBeenCalled();
+    });
+
+    it('una dirección de Facturación como envío da 404 y no autoriza nada', async () => {
+        getUserAddress.mockResolvedValue({ ...address, addressType: 'Facturación' });
         expect((await postJson(request)).status).toBe(404);
         expect(createAuthorization).not.toHaveBeenCalled();
     });
