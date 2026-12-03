@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getSessionUserId } from '@/lib/auth/session';
+import { needsShippingAddress } from '@/lib/catalog/shipping';
 import { getCartLines, getShippingTypeById, getUserAddress, getUserCart } from '@/lib/db/queries';
 import { cartFingerprint } from '@/lib/orders/fingerprint';
 import { quoteOrder } from '@/lib/orders/quote';
@@ -23,11 +24,12 @@ function respond(body: unknown, status = 200) {
  * importe y la huella del carrito. El navegador solo dice el envío y la dirección elegidos. El
  * cobro y el pedido vienen después: capturar, descontar el stock y vaciar el carrito.
  *
- * Cuerpo: `{ shippingTypeId, shippingAddressId }`. Respuestas: 200 `{ clientSecret,
+ * Cuerpo: `{ shippingTypeId, shippingAddressId }` o, con recogida en bodega,
+ * `{ shippingTypeId, billingAddressId }`. Respuestas: 200 `{ clientSecret,
  * paymentIntentId, quote }` (el secreto para que el Payment Element confirme la tarjeta, y el
  * presupuesto en céntimos para el resumen); 400 cuerpo no válido o carrito vacío; 401 sin sesión
  * (antes de leer el cuerpo); 404 envío bloqueado o inexistente, o dirección que no es de este
- * cliente; 409 falta stock (`{ problems: [{ variantId, available }] }`, no se autoriza nada);
+ * cliente (o, con recogida, facturación que falta o no es de tipo Facturación); 409 falta stock (`{ problems: [{ variantId, available }] }`, no se autoriza nada);
  * 502 la pasarela falla; 500 error interno.
  */
 export async function POST(request: Request) {
@@ -49,18 +51,30 @@ export async function POST(request: Request) {
                 400,
             );
         }
-        const { shippingTypeId, shippingAddressId } = parsed.data;
+        const { shippingTypeId, shippingAddressId, billingAddressId } = parsed.data;
 
         const items = await getUserCart(userId);
         if (items.length === 0) return respond({ message: 'Tu carrito está vacío' }, 400);
 
-        const [shipping, address, lines] = await Promise.all([
+        const [shipping, lines] = await Promise.all([
             getShippingTypeById(shippingTypeId),
-            getUserAddress(userId, shippingAddressId),
             getCartLines(items.map(({ variantId }) => variantId)),
         ]);
         if (!shipping) return respond({ message: 'El tipo de envío no está disponible' }, 404);
-        if (!address) return respond({ message: 'La dirección de envío no existe' }, 404);
+        if (needsShippingAddress(shipping)) {
+            const address =
+                shippingAddressId === undefined
+                    ? null
+                    : await getUserAddress(userId, shippingAddressId);
+            if (!address) return respond({ message: 'La dirección de envío no existe' }, 404);
+        } else {
+            const billing =
+                billingAddressId === undefined
+                    ? null
+                    : await getUserAddress(userId, billingAddressId);
+            if (billing?.addressType !== 'Facturación')
+                return respond({ message: 'La dirección de facturación no existe' }, 404);
+        }
 
         const problems = findStockProblems(items, lines);
         if (problems.length > 0) {

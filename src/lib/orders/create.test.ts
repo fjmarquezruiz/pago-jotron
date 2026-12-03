@@ -98,7 +98,9 @@ beforeEach(() => {
     transaction.mockReset().mockImplementation((run) => run(tx));
     getUserCart.mockReset().mockResolvedValue(items);
     getCartLines.mockReset().mockResolvedValue(lines);
-    getShippingTypeById.mockReset().mockResolvedValue({ id: 1, cost: '4.95' });
+    getShippingTypeById
+        .mockReset()
+        .mockResolvedValue({ id: 1, cost: '4.95', minDeliveryDays: 3, maxDeliveryDays: 5 });
     getUserAddress
         .mockReset()
         .mockImplementation(async (_user, id) =>
@@ -600,6 +602,49 @@ describe('createOrder: validaciones comunes', () => {
         );
         expect(await createOrder(USER, { ...transfer, billingAddressId: 9 })).toMatchObject({
             code: 'billing_not_found',
+        });
+    });
+});
+
+describe('createOrder: recogida en bodega', () => {
+    const pickup = { id: 3, cost: '0.00', minDeliveryDays: null, maxDeliveryDays: null };
+
+    beforeEach(() => {
+        getShippingTypeById.mockResolvedValue(pickup);
+        getUserAddress.mockImplementation(async (_u, id) => ({ id, addressType: 'Facturación' }));
+    });
+
+    it('guarda el pedido sin dirección de envío, aunque llegue una', async () => {
+        await createOrder(USER, { ...transfer, billingAddressId: 8 });
+        expect(insertOrderQuery).toHaveBeenCalledWith(
+            tx,
+            expect.objectContaining({ shippingAddressId: null, billingAddressId: 8 }),
+        );
+        expect(getUserAddress).toHaveBeenCalledTimes(1);
+    });
+
+    it('sin facturación se rechaza', async () => {
+        expect(await createOrder(USER, transfer)).toMatchObject({
+            ok: false,
+            code: 'billing_not_found',
+        });
+        expect(insertOrderQuery).not.toHaveBeenCalled();
+    });
+
+    it('una facturación de tipo Envío no vale', async () => {
+        getUserAddress.mockImplementation(async (_u, id) => ({ id, addressType: 'Envío' }));
+        expect(await createOrder(USER, { ...transfer, billingAddressId: 8 })).toMatchObject({
+            code: 'billing_not_found',
+        });
+    });
+
+    it('a domicilio sin dirección de envío sigue dando error', async () => {
+        getShippingTypeById.mockResolvedValue({ ...pickup, minDeliveryDays: 1 });
+        expect(
+            await createOrder(USER, { ...transfer, shippingAddressId: undefined }),
+        ).toMatchObject({
+            ok: false,
+            code: 'address_not_found',
         });
     });
 });

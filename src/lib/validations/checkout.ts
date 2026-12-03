@@ -4,16 +4,26 @@ import { MAX_ID } from '@/lib/validations/ids';
 
 const idSchema = z.number().int().min(1).max(MAX_ID);
 
+/** Sin ninguna de las dos direcciones no hay pedido posible, ni a domicilio ni de recogida. */
+const hasSomeAddress = (body: { shippingAddressId?: number; billingAddressId?: number }) =>
+    body.shippingAddressId !== undefined || body.billingAddressId !== undefined;
+const missingAddress = { path: ['shippingAddressId'], error: 'Elige una dirección' };
+
 /**
- * Cuerpo de `POST /api/checkout/pago` (RF7): el tipo de envío y la dirección de envío elegidos.
+ * Cuerpo de `POST /api/checkout/pago` (RF7): el tipo de envío y las direcciones elegidas.
  * Nada más: el carrito sale de la BD (`cart_products`) y los importes del servidor, así que el
  * navegador no puede decir qué cuesta ni qué lleva. Si trae más campos, como un `amount` o un
  * `items`, se ignoran.
  */
-export const checkoutPaymentRequestSchema = z.object({
-    shippingTypeId: idSchema,
-    shippingAddressId: idSchema,
-});
+export const checkoutPaymentRequestSchema = z
+    .object({
+        shippingTypeId: idSchema,
+        // Falta en la recogida en bodega; el servidor la exige para el envío a domicilio.
+        shippingAddressId: idSchema.optional(),
+        // Solo se comprueba en la recogida en bodega, donde es obligatoria.
+        billingAddressId: idSchema.optional(),
+    })
+    .refine(hasSomeAddress, missingAddress);
 
 export type CheckoutPaymentRequest = z.infer<typeof checkoutPaymentRequestSchema>;
 
@@ -28,8 +38,9 @@ const paymentIntentIdSchema = z
 /** Campos comunes a los dos métodos de pago. */
 const orderFields = {
     shippingTypeId: idSchema,
-    shippingAddressId: idSchema,
-    // Si falta, la facturación es la dirección de envío; si viene, debe ser una dirección de tipo Facturación.
+    // Falta en la recogida en bodega; `createOrder` la exige para el envío a domicilio.
+    shippingAddressId: idSchema.optional(),
+    // Obligatoria en la recogida. Si falta, la facturación es la dirección de envío; si viene, debe ser una dirección de tipo Facturación.
     billingAddressId: idSchema.optional(),
 };
 
@@ -39,21 +50,25 @@ const orderFields = {
  * `Transferencia` no hay pago que referenciar y mandarlo es un error. Como en `/pago`, el carrito
  * y los importes salen del servidor: lo demás que llegue (un `amount`, un `items`) se ignora.
  */
-export const checkoutOrderRequestSchema = z.discriminatedUnion(
-    'paymentMethod',
-    [
-        z.object({
-            paymentMethod: z.literal('Tarjeta'),
-            ...orderFields,
-            paymentIntentId: paymentIntentIdSchema,
-        }),
-        z.object({
-            paymentMethod: z.literal('Transferencia'),
-            ...orderFields,
-            paymentIntentId: z.never('Una transferencia no lleva identificador de pago').optional(),
-        }),
-    ],
-    { error: 'Elige un método de pago válido: Tarjeta o Transferencia' },
-);
+export const checkoutOrderRequestSchema = z
+    .discriminatedUnion(
+        'paymentMethod',
+        [
+            z.object({
+                paymentMethod: z.literal('Tarjeta'),
+                ...orderFields,
+                paymentIntentId: paymentIntentIdSchema,
+            }),
+            z.object({
+                paymentMethod: z.literal('Transferencia'),
+                ...orderFields,
+                paymentIntentId: z
+                    .never('Una transferencia no lleva identificador de pago')
+                    .optional(),
+            }),
+        ],
+        { error: 'Elige un método de pago válido: Tarjeta o Transferencia' },
+    )
+    .refine(hasSomeAddress, missingAddress);
 
 export type CheckoutOrderRequest = z.infer<typeof checkoutOrderRequestSchema>;

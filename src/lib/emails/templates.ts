@@ -1,6 +1,7 @@
 import { formatCents, lineTotalCents, priceToCents } from '@/lib/cart/totals';
 import { formatOrderMoment } from '@/lib/orders/dates';
 import { orderNumber } from '@/lib/orders/format';
+import { PICKUP_POINT } from '@/lib/pickup';
 import type { OrderEmailData } from '@/lib/db/queries';
 import type { EmailMessage } from './send';
 
@@ -52,15 +53,26 @@ ${rows
             `<tr><td style="padding:8px 0;border-bottom:1px solid #e7e5e4">${escapeHtml(r.label)}<br><span style="color:#78716c;font-size:12px">${r.detail}</span></td><td align="right" style="padding:8px 0;border-bottom:1px solid #e7e5e4">${r.amount}</td></tr>`,
     )
     .join('\n')}
-<tr><td style="padding:8px 0">Envío</td><td align="right" style="padding:8px 0">${shipping}</td></tr>
+${order.pickup ? '' : `<tr><td style="padding:8px 0">Envío</td><td align="right" style="padding:8px 0">${shipping}</td></tr>`}
 <tr><td style="padding:8px 0;font-weight:bold">Total (IVA incluido)</td><td align="right" style="padding:8px 0;font-weight:bold">${total}</td></tr>
 </table>`;
     const text = [
         ...rows.map((r) => `- ${r.label}: ${r.detail} = ${r.amount}`),
-        `Envío: ${shipping}`,
+        ...(order.pickup ? [] : [`Envío: ${shipping}`]),
         `Total (IVA incluido): ${total}`,
     ].join('\n');
     return { html, text };
+}
+
+/** Dónde y cuándo recoger, para los correos de un pedido de recogida; vacío si va a domicilio. */
+function pickupInfo({ pickup }: OrderEmailData): { html: string; text: string[] } {
+    if (!pickup) return { html: '', text: [] };
+    const { name, street, locality, hours } = PICKUP_POINT;
+    const lines = ['Recoger en:', name, street, locality, 'Horario:', ...hours];
+    return {
+        html: `<p style="margin:0 0 12px;font-size:14px;line-height:1.5">${lines.map(escapeHtml).join('<br>')}</p>`,
+        text: [lines.join('\n')],
+    };
 }
 
 /** `Hola Ana,` o, si la cuenta no tiene nombre, `Hola,`. */
@@ -79,6 +91,7 @@ export function orderConfirmedEmail(order: OrderEmailData): Content {
     const number = orderNumber(order.orderId);
     const { date } = formatOrderMoment(order.createdAt);
     const { html, text } = summary(order);
+    const pickup = pickupInfo(order);
     const intro = `${greeting(order)} hemos recibido tu pedido ${number} del ${date} y ya lo estamos preparando.`;
     const outro = 'Te avisaremos cuando cambie su estado. Puedes verlo en «Mi cuenta» → «Pedidos».';
     return {
@@ -86,9 +99,9 @@ export function orderConfirmedEmail(order: OrderEmailData): Content {
         html: layout(
             `Pedido ${number} confirmado`,
             [escapeHtml(intro)],
-            `${html}<p style="margin:0;font-size:14px">${escapeHtml(outro)}</p>`,
+            `${html}${pickup.html}<p style="margin:0;font-size:14px">${escapeHtml(outro)}</p>`,
         ),
-        text: plain(intro, text, outro),
+        text: plain(intro, text, ...pickup.text, outro),
     };
 }
 
@@ -101,11 +114,12 @@ export function orderConfirmedEmail(order: OrderEmailData): Content {
 export function transferReceivedEmail(order: OrderEmailData): Content {
     const number = orderNumber(order.orderId);
     const { html, text } = summary(order);
+    const pickup = pickupInfo(order);
     const intro = `${greeting(order)} hemos recibido la transferencia de tu pedido ${number}. Ya está confirmado y lo estamos preparando.`;
     return {
         subject: `Transferencia recibida: pedido ${number}`,
-        html: layout(`Transferencia recibida`, [escapeHtml(intro)], html),
-        text: plain(intro, text),
+        html: layout(`Transferencia recibida`, [escapeHtml(intro)], `${html}${pickup.html}`),
+        text: plain(intro, text, ...pickup.text),
     };
 }
 
