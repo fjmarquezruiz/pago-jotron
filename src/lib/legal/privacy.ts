@@ -64,7 +64,6 @@ export const PRIVACY_POLICY: LegalDocument = {
                     list: [
                         'Stripe: cobro con tarjeta.',
                         'Proveedores de alojamiento web, base de datos y correo electrónico.',
-                        'Cloudinary: imágenes de la tienda.',
                         'La empresa de transporte que entrega tu pedido.',
                     ],
                 },

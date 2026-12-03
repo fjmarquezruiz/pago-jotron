@@ -36,7 +36,7 @@ export const PURCHASE_TERMS: LegalDocument = {
             id: 'envios',
             title: 'Envíos y recogida',
             blocks: [
-                'Enviamos solo dentro de España peninsular. El plazo y el precio de cada modalidad se muestran en la ficha del producto y durante la compra.',
+                'Enviamos solo a la Península y Baleares. El plazo y el precio de cada modalidad se muestran en la ficha del producto y durante la compra.',
                 'También puedes recoger tu pedido en la bodega sin coste.',
             ],
         },

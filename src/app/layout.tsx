@@ -22,7 +22,7 @@ export const metadata: Metadata = {
 
 /**
  * Layout raíz: carga las tres familias tipográficas del sistema de diseño, recupera el carrito
- * guardado en el navegador (`CartHydrator`) monta el contenedor de toasts y el banner
+ * guardado en el navegador (`CartHydrator`), monta el contenedor de toasts y el banner
  * de cookies.
  */
 export default function RootLayout({
