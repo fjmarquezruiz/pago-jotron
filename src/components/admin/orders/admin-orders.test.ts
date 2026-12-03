@@ -34,10 +34,10 @@ describe('AdminOrdersTable', () => {
         expect(html).toContain('15 oct 2026');
         expect(html).toContain('Entregado');
     });
-    it('el ojo lleva al detalle y la factura solo sale en un Entregado con factura', () => {
+    it('el número lleva al detalle y solo un Entregado con factura tiene menú', () => {
         expect(html).toContain('href="/admin/pedidos/4520"');
-        expect(html).toContain('/api/admin/pedidos/4521/factura');
-        expect(html).not.toContain('/api/admin/pedidos/4520/factura');
+        expect(html).toContain('aria-label="Acciones de PJ-4521"');
+        expect(html).not.toContain('aria-label="Acciones de PJ-4520"');
     });
     it('no hay papelera ni exportación', () => {
         expect(html).not.toMatch(/Eliminar|Exportar|trash/i);

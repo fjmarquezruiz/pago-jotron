@@ -38,10 +38,10 @@ describe('AdminUsersTable', () => {
         expect(html).toContain('Administrador');
     });
     it('cada fila tiene su menú ⋯ con aria-label, fuera del enlace', () => {
-        expect(html).toContain('aria-label="Más acciones de Sophia Sterling"');
-        expect(html).not.toMatch(/<a[^>]*>(?:(?!<\/a>).)*Más acciones/);
+        expect(html).toContain('aria-label="Acciones de Sophia Sterling"');
+        expect(html).not.toMatch(/<a[^>]*>(?:(?!<\/a>).)*Acciones de/);
     });
-    it('el ojo lleva a la ficha; no hay editar, papelera ni exportar', () => {
+    it('el nombre lleva a la ficha; no hay editar, papelera ni exportar', () => {
         expect(html).toContain('href="/admin/usuarios/2"');
         expect(html).not.toMatch(/Eliminar|Editar|Exportar|Nuevo usuario/);
     });

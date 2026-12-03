@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Strong } from '@/components/admin/admin-dialog-frame';
-import { AdminRowStatusMenu } from '@/components/admin/admin-row-menu';
+import { AdminRowMenu, type AdminRowAction } from '@/components/admin/admin-row-menu';
 import type { AdminStatusSteps } from '@/components/admin/admin-status-dialog';
 import { AdminStatusToggle } from '@/components/admin/admin-status-toggle';
 import { DialogFrame } from '@/components/admin/admin-dialog-frame';
@@ -30,6 +30,8 @@ export interface UserStatusControlProps {
     isLastAdmin?: boolean;
     /** Es la cuenta de quien mira: al desactivarla pierde el acceso al panel. */
     isSelf?: boolean;
+    /** Primera acción del menú de la tabla («Ver»); obligatoria con `variant="menu"`. */
+    primary?: AdminRowAction;
     /** `switch` en la ficha (Estado + interruptor + insignia) y `menu` en la tabla (⋯). */
     variant: 'switch' | 'menu';
 }
@@ -49,6 +51,7 @@ export function UserStatusControl({
     isLastAdmin = false,
     isSelf = false,
     variant,
+    primary,
 }: UserStatusControlProps) {
     const router = useRouter();
     const [lastAdminNotice, setLastAdminNotice] = useState(false);
@@ -115,14 +118,19 @@ export function UserStatusControl({
                     }}
                 />
             ) : (
-                <AdminRowStatusMenu
-                    name={name}
-                    active={isActive}
-                    onLabel="Reactivar"
-                    offLabel="Desactivar"
-                    steps={steps}
-                    onChange={change}
-                />
+                primary && (
+                    <AdminRowMenu
+                        name={name}
+                        primary={primary}
+                        status={{
+                            active: isActive,
+                            onLabel: 'Reactivar',
+                            offLabel: 'Desactivar',
+                            steps,
+                            onChange: change,
+                        }}
+                    />
+                )
             )}
             <AlertDialog open={lastAdminNotice} onOpenChange={setLastAdminNotice}>
                 {lastAdminNotice && (

@@ -28,8 +28,9 @@ type Dialog =
 
 /**
  * Contenido del listado de tipologías (Figma: typologies-list; CU9): la barra de filtros, la tabla
- * (ID, nombre, tipo de producto, nº de productos, orden en filtros e IVA) con el lápiz que abre el
- * modal de edición y la papelera solo en las tipologías que ningún producto usa, y el pie. Los
+ * (ID, nombre, tipo de producto, nº de productos, orden en filtros e IVA) con el nombre, que abre
+ * el modal de edición; en las tipologías que ningún producto usa, el menú ⋯ con «Editar» y
+ * «Eliminar», y en las demás un botón con el icono de Editar; y el pie. Los
  * modales de alta, edición y baja viven aquí.
  *
  * El diseño no tiene estado vacío ni modal propios: se usan el estado vacío común del panel y el
@@ -161,6 +162,7 @@ export function TypologiesView({
                             {
                                 key: 'name',
                                 header: 'Nombre de la tipología',
+                                isName: true,
                                 cell: (typology) => typology.name,
                             },
                             {

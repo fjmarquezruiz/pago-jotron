@@ -66,8 +66,15 @@ const DropdownMenuItem = React.forwardRef<
         )}
         {...props}
     >
-        {children}
-        {selected && <Check aria-hidden="true" className="absolute right-inset-sm text-brand" />}
+        {/* Sin check, un solo hijo: con `asChild` (un enlace como acción) Radix no admite más. */}
+        {selected ? (
+            <>
+                {children}
+                <Check aria-hidden="true" className="absolute right-inset-sm text-brand" />
+            </>
+        ) : (
+            children
+        )}
     </MenuPrimitive.Item>
 ));
 DropdownMenuItem.displayName = 'DropdownMenuItem';
