@@ -41,6 +41,8 @@ interface AddressDialogProps {
      * conserva el suyo). Se puede cambiar o borrar en el formulario. `null` si la cuenta no tiene.
      */
     defaultPhone?: string | null;
+    /** Tipo con el que parte una dirección **nueva**; sin él, el del formulario. */
+    defaultType?: AddressFormValues['addressType'];
     /**
      * Si se pasa, al guardar se llama con la dirección creada en lugar de refrescar la página
      * (el checkout la añade a su lista y la deja elegida).
@@ -86,6 +88,7 @@ export function AddressDialog({
     address,
     recipientName,
     defaultPhone = null,
+    defaultType,
     onSaved,
     loginCallbackPath = '/cuenta/direcciones',
 }: AddressDialogProps) {
@@ -103,10 +106,14 @@ export function AddressDialog({
         if (!open) return;
         const values: AddressFormValues = address
             ? addressToFormValues(address)
-            : { ...ADDRESS_FORM_DEFAULTS, addressPhone: defaultPhone ?? '' };
+            : {
+                  ...ADDRESS_FORM_DEFAULTS,
+                  addressPhone: defaultPhone ?? '',
+                  ...(defaultType && { addressType: defaultType }),
+              };
         reset(values as DatosFormValues);
         setServerError(null);
-    }, [open, address, defaultPhone, reset]);
+    }, [open, address, defaultPhone, defaultType, reset]);
 
     // La provincia se rellena sola con el código postal mientras no se toque; la API la recalcula.
     const postalCode = watch('postalCode');

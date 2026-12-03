@@ -8,6 +8,8 @@ import { Label } from '@/components/ui/label';
 import type { UserAddress } from '@/lib/db/queries';
 
 interface PaymentAddressSectionProps {
+    /** `false` con recogida en bodega: solo se elige la dirección de facturación. */
+    needsShippingAddress: boolean;
     /** Direcciones vigentes de la cuenta. */
     addresses: readonly UserAddress[];
     /** Dirección de envío elegida en Datos. */
@@ -31,6 +33,8 @@ interface PaymentAddressSectionProps {
  * servidor exige ese tipo para la facturación, `createOrder`). Si no hay ninguna, se avisa y se
  * remite a Datos, donde se pueden añadir.
  *
+ * Con recogida en bodega el bloque es "Dirección de facturación", sin casilla ni envío.
+ *
  * La tarjeta "Añadir nueva dirección" del diseño no se pinta aquí: crear direcciones es cosa del
  * paso Datos (su formulario es suyo) y en Pago no hay dónde abrirlo.
  *
@@ -39,6 +43,7 @@ interface PaymentAddressSectionProps {
  *     billingSameAsShipping onBillingSameChange={setSame} billingAddressId={null} onBillingChange={selectBilling} />
  */
 export function PaymentAddressSection({
+    needsShippingAddress,
     addresses,
     shippingAddressId,
     onShippingChange,
@@ -48,6 +53,27 @@ export function PaymentAddressSection({
     onBillingChange,
 }: PaymentAddressSectionProps) {
     const billingAddresses = addresses.filter(({ addressType }) => addressType === 'Facturación');
+    const shippingAddresses = addresses.filter(({ addressType }) => addressType === 'Envío');
+    const billing =
+        billingAddresses.length > 0 ? (
+            <AddressCardGroup
+                aria-label="Dirección de facturación"
+                addresses={billingAddresses}
+                value={billingAddressId}
+                onValueChange={onBillingChange}
+            />
+        ) : (
+            <p className="text-sm text-muted-foreground">
+                No tienes ninguna dirección de facturación guardada. Puedes añadirla en{' '}
+                <Link href="/checkout" className="font-medium text-foreground underline">
+                    Datos
+                </Link>
+                .
+            </p>
+        );
+    if (!needsShippingAddress) {
+        return <CheckoutSection title="Dirección de facturación">{billing}</CheckoutSection>;
+    }
     return (
         <CheckoutSection title="Dirección de envío">
             <div className="flex min-h-6 items-center gap-2.5">
@@ -63,32 +89,14 @@ export function PaymentAddressSection({
             </div>
             <AddressCardGroup
                 aria-label="Dirección de envío"
-                addresses={addresses}
+                addresses={shippingAddresses}
                 value={shippingAddressId}
                 onValueChange={onShippingChange}
             />
             {!billingSameAsShipping && (
                 <div className="flex flex-col gap-6">
                     <h3 className="text-base font-medium">Dirección de facturación</h3>
-                    {billingAddresses.length > 0 ? (
-                        <AddressCardGroup
-                            aria-label="Dirección de facturación"
-                            addresses={billingAddresses}
-                            value={billingAddressId}
-                            onValueChange={onBillingChange}
-                        />
-                    ) : (
-                        <p className="text-sm text-muted-foreground">
-                            No tienes ninguna dirección de facturación guardada. Puedes añadirla en{' '}
-                            <Link
-                                href="/checkout"
-                                className="font-medium text-foreground underline"
-                            >
-                                Datos
-                            </Link>
-                            .
-                        </p>
-                    )}
+                    {billing}
                 </div>
             )}
         </CheckoutSection>

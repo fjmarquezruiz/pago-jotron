@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { PickupInfo } from '@/components/shop/pickup-info';
 import {
     SummaryPanel,
     SummaryRow,
@@ -13,11 +14,12 @@ import { formatCents } from '@/lib/cart/totals';
 import {
     formatBusinessDeliveryTime,
     formatShippingChoice,
+    isPickup,
     type ShippingOptionInput,
 } from '@/lib/catalog/shipping';
 import type { OrderQuote } from '@/lib/orders/quote';
 
-/** Una modalidad de envío del selector: una fila de `shipping_types` con plazo (`deliveryOptions`). */
+/** Una modalidad de envío del selector: una fila de `shipping_types` activa (`deliveryOptions`). */
 export type ShippingChoice = ShippingOptionInput & { id: number };
 
 interface CheckoutSummaryProps {
@@ -43,7 +45,8 @@ interface CheckoutSummaryProps {
  * total, nota opcional, botón y sellos de confianza.
  *
  * Los importes salen del presupuesto del servidor (`quote`, en céntimos); aquí no se calcula nada.
- * Si no hay modalidades con plazo, no se pinta el bloque de envío.
+ * Si no hay modalidades, no se pinta el bloque de envío. Con la recogida en bodega elegida se enseña
+ * dónde y cuándo recoger.
  *
  * @example
  * <CheckoutSummary
@@ -65,6 +68,7 @@ export function CheckoutSummary({
     cta,
 }: CheckoutSummaryProps) {
     const money = (cents: number | undefined) => (cents === undefined ? '—' : formatCents(cents));
+    const selected = shippingOptions.find((option) => option.id === shippingTypeId);
     return (
         <SummaryPanel titleId="checkout-summary-title">
             <SummaryRow label="Subtotal" value={money(quote?.subtotalCents)} />
@@ -110,6 +114,12 @@ export function CheckoutSummary({
                             );
                         })}
                     </RadioGroup>
+                </div>
+            )}
+            {selected && isPickup(selected) && (
+                <div className="flex flex-col gap-3">
+                    <p className="text-sm font-medium text-muted-foreground">Recoger en</p>
+                    <PickupInfo />
                 </div>
             )}
             {estimatedDelivery && (

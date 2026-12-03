@@ -24,6 +24,7 @@ import { useCheckoutData } from '@/components/shop/use-checkout-data';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import type { Cart } from '@/lib/cart/cart';
+import { needsShippingAddress } from '@/lib/catalog/shipping';
 import {
     LOGIN_URL,
     PAYMENT_ERROR_MESSAGE,
@@ -47,7 +48,7 @@ export interface PaymentTransfer {
 }
 
 interface PaymentViewProps {
-    /** Modalidades de envío con plazo (`deliveryOptions(await getShippingTypes())`). */
+    /** Modalidades de envío activas (`deliveryOptions(await getShippingTypes())`). */
     shippingOptions: ShippingChoice[];
     /** Titular e IBAN, o `null` si el servidor no los tiene: entonces la transferencia no se ofrece. */
     transfer: PaymentTransfer | null;
@@ -162,9 +163,12 @@ function PaymentBody({
             ? serverQuote.quote
             : calculated;
 
+    const needsShipping = needsShippingAddress(shipping);
+    const sameBilling = needsShipping && billingSameAsShipping;
+
     // La facturación elegida solo vale si sigue siendo una dirección de tipo Facturación.
     const billingAddressId =
-        !billingSameAsShipping &&
+        !sameBilling &&
         addresses.some(
             ({ id, addressType }) => id === storedBillingId && addressType === 'Facturación',
         )
@@ -185,7 +189,8 @@ function PaymentBody({
         hasQuote: quote !== null,
         shippingTypeId,
         shippingAddressId,
-        billingSameAsShipping,
+        needsShippingAddress: needsShipping,
+        billingSameAsShipping: sameBilling,
         billingAddressId,
         stripeReady: stripe !== null && elements !== null,
         cardFields: cardState.complete,
@@ -201,7 +206,7 @@ function PaymentBody({
     async function handleSubmit(event: React.FormEvent) {
         event.preventDefault();
         if (!canPlace || submittingRef.current || !quote) return;
-        if (shippingTypeId === null || shippingAddressId === null) return;
+        if (shippingTypeId === null || (needsShipping && shippingAddressId === null)) return;
 
         submittingRef.current = true;
         setSubmitting(true);
@@ -211,8 +216,8 @@ function PaymentBody({
             method,
             selection: {
                 shippingTypeId,
-                shippingAddressId,
-                billingSameAsShipping,
+                shippingAddressId: needsShipping ? shippingAddressId : null,
+                billingSameAsShipping: sameBilling,
                 billingAddressId,
             },
             expectedTotalCents: quote.totalCents,
@@ -283,6 +288,7 @@ function PaymentBody({
                         <TransferDetails holder={transfer.holder} iban={transfer.iban} />
                     )}
                     <PaymentAddressSection
+                        needsShippingAddress={needsShipping}
                         addresses={addresses}
                         shippingAddressId={shippingAddressId}
                         onShippingChange={selectShippingAddress}
@@ -370,16 +376,15 @@ export function PaymentView({ shippingOptions, transfer }: PaymentViewProps) {
 
     // A dónde mandar al cliente si falta algo para pagar; `null` si todo está.
     let redirectTo: string | null = null;
+    const chosen = shippingOptions.find(({ id }) => id === shippingTypeId);
+    const needsShipping = needsShippingAddress(chosen);
     if (ready) {
         if (items.length === 0) redirectTo = '/carrito';
-        else if (
-            !shippingOptions.some(({ id }) => id === shippingTypeId) ||
-            shippingAddressId === null
-        )
-            redirectTo = '/checkout';
+        else if (!chosen || (needsShipping && shippingAddressId === null)) redirectTo = '/checkout';
         else if (data.status === 'error' && data.reason === 'unauthorized') redirectTo = LOGIN_URL;
         else if (
             data.status === 'ready' &&
+            needsShipping &&
             !data.addresses.some(({ id }) => id === shippingAddressId)
         )
             redirectTo = '/checkout';

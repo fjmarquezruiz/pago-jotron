@@ -18,7 +18,7 @@ export const metadata: Metadata = { title: 'Datos | Pago de Jotrón' };
  * porque el carrito y las elecciones viven en el navegador) y "También te puede gustar".
  *
  * Es privada: el middleware manda a `/auth/login?callbackUrl=/checkout` a quien no tiene sesión.
- * Del servidor salen las modalidades de envío con plazo; el resto lo carga el cliente (cuenta,
+ * Del servidor salen las modalidades de envío activas; el resto lo carga el cliente (cuenta,
  * direcciones y líneas del carrito). "También te puede gustar" va en un `Suspense`: carga aparte.
  */
 export default async function CheckoutPage() {
