@@ -38,12 +38,15 @@ export default async function ConfirmationPage({
 
     const shippingTypes =
         target.kind === 'rejected'
-            ? (await getShippingTypes()).map(({ id, name, cost, maxDeliveryDays }) => ({
-                  id,
-                  name,
-                  cost,
-                  maxDeliveryDays,
-              }))
+            ? (await getShippingTypes()).map(
+                  ({ id, name, cost, minDeliveryDays, maxDeliveryDays }) => ({
+                      id,
+                      name,
+                      cost,
+                      minDeliveryDays,
+                      maxDeliveryDays,
+                  }),
+              )
             : [];
 
     return (

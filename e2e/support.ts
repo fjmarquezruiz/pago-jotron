@@ -343,6 +343,35 @@ export async function fillDatosAndContinue(page: Page): Promise<void> {
 }
 
 /**
+ * Datos con recogida en bodega: elige la modalidad, añade una dirección de facturación en el modal
+ * (que ya parte con ese tipo) y pulsa "Continuar pago".
+ */
+export async function fillPickupDatosAndContinue(page: Page): Promise<void> {
+    await expect(page.getByRole('heading', { name: 'Información de contacto' })).toBeVisible();
+    await page.getByLabel('Teléfono').first().fill('600123456');
+    await page.getByRole('radio', { name: /Recogida en bodega/ }).check();
+    await expect(page.getByRole('heading', { name: 'Dirección de envío' })).toHaveCount(0);
+    await expect(page.getByText('Camino de los Montes, km 5')).toBeVisible();
+
+    await page.getByRole('button', { name: 'Añadir nueva dirección' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Nueva dirección' });
+    await dialog.getByRole('combobox', { name: 'Tipo de vía' }).click();
+    await page.getByRole('option', { name: 'Calle', exact: true }).click();
+    await dialog.getByLabel('Nombre de la vía').fill('Alcazabilla');
+    await dialog.getByLabel('Número').fill('3');
+    await dialog.getByLabel('Código postal').fill('29015');
+    await dialog.getByLabel('Ciudad').fill('Málaga');
+    await expect(dialog.getByLabel('Provincia')).not.toHaveValue('');
+    await dialog.getByLabel('Teléfono').fill('600123456');
+    await expect(dialog.getByRole('radio', { name: 'Facturación' })).toBeChecked();
+    await dialog.getByRole('button', { name: 'Guardar dirección' }).click();
+    await expect(page.locator('[data-selected]').filter({ hasText: /Alcazabilla/ })).toBeVisible();
+
+    await page.getByRole('button', { name: 'Continuar pago' }).click();
+    await expect(page).toHaveURL(/\/checkout\/pago$/, { timeout: 90_000 });
+}
+
+/**
  * Rellena los tres iframes de Stripe (uno por campo) y el titular.
  *
  * @param page - Pago, ya cargada.

@@ -1,5 +1,6 @@
 import { AdminPage } from '@/components/admin/admin-page';
 import { OrderStepper } from '@/components/orders/order-stepper';
+import { PickupInfo } from '@/components/shop/pickup-info';
 import { Separator } from '@/components/ui/separator';
 import { formatCents } from '@/lib/cart/totals';
 import { adminOrderDescription } from '@/lib/admin/orders';
@@ -44,9 +45,11 @@ export function AdminOrderDetail({
     actions: AdminOrderActionsProps;
 }) {
     const { shippingAddress: address, shippingType, quote } = detail;
-    const street = [`${address.streetType} ${address.streetName}`, address.number, address.floor]
-        .filter(Boolean)
-        .join(', ');
+    const street =
+        address &&
+        [`${address.streetType} ${address.streetName}`, address.number, address.floor]
+            .filter(Boolean)
+            .join(', ');
     const units = detail.lines.reduce((sum, line) => sum + line.quantity, 0);
     const pendingTransfer =
         detail.status === 'Pendiente de pago' && detail.paymentMethod === 'Transferencia';
@@ -96,15 +99,22 @@ export function AdminOrderDetail({
                             )}
                         </div>
                     </AdminOrderBox>
-                    <AdminOrderBox title="Dirección de envío" titleId="admin-order-address-title">
-                        <div className="flex flex-col gap-1">
-                            <p className="text-sm font-medium">{address.recipientName}</p>
-                            <p className="text-xs text-muted-foreground">{street}</p>
-                            <p className="text-xs text-muted-foreground">
-                                {address.postalCode} {address.city}
-                            </p>
-                            <p className="text-xs text-muted-foreground">{address.country}</p>
-                        </div>
+                    <AdminOrderBox
+                        title={address ? 'Dirección de envío' : 'Punto de recogida'}
+                        titleId="admin-order-address-title"
+                    >
+                        {address ? (
+                            <div className="flex flex-col gap-1">
+                                <p className="text-sm font-medium">{address.recipientName}</p>
+                                <p className="text-xs text-muted-foreground">{street}</p>
+                                <p className="text-xs text-muted-foreground">
+                                    {address.postalCode} {address.city}
+                                </p>
+                                <p className="text-xs text-muted-foreground">{address.country}</p>
+                            </div>
+                        ) : (
+                            <PickupInfo size="sm" />
+                        )}
                         <div className="flex flex-col gap-1">
                             <p className="text-sm font-medium">Método de entrega</p>
                             <p className="text-xs text-muted-foreground">
