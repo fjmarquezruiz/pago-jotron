@@ -63,7 +63,6 @@ export function ProductShippingInfo({ shippingTypes }: ProductShippingInfoProps)
                             <PolicySection title="Devoluciones">
                                 <p className="text-muted-foreground">
                                     Consulta el plazo y las condiciones de devolución en nuestras{' '}
-                                    {/* TODO(A7): la página /condiciones aún no existe. */}
                                     <TextLink asChild>
                                         <Link href="/condiciones">condiciones de compra</Link>
                                     </TextLink>

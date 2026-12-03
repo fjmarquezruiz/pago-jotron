@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import localFont from 'next/font/local';
 import { GeistSans } from 'geist/font/sans';
 import { GeistMono } from 'geist/font/mono';
+import { CookieBanner } from '@/components/legal/cookie-banner';
 import { CartHydrator } from '@/components/shop/cart-hydrator';
 import { Toaster } from '@/components/ui/toast';
 import './globals.css';
@@ -21,7 +22,8 @@ export const metadata: Metadata = {
 
 /**
  * Layout raíz: carga las tres familias tipográficas del sistema de diseño, recupera el carrito
- * guardado en el navegador (`CartHydrator`) y monta el contenedor de toasts.
+ * guardado en el navegador (`CartHydrator`) monta el contenedor de toasts y el banner
+ * de cookies.
  */
 export default function RootLayout({
     children,
@@ -34,6 +36,7 @@ export default function RootLayout({
             className={`${GeistSans.variable} ${GeistMono.variable} ${funnelDisplay.variable}`}
         >
             <body className={`${GeistSans.variable} ${GeistMono.variable} antialiased`}>
+                <CookieBanner />
                 {children}
                 <CartHydrator />
                 <Toaster />
