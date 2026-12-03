@@ -24,10 +24,10 @@ describe('AdminWineriesTable', () => {
         expect(html).toContain('A la venta');
         expect(html).toContain('Ventas bloqueadas');
     });
-    it('el lápiz lleva a la ficha y la papelera solo sale sin productos', () => {
+    it('el nombre lleva a la ficha y solo las filas sin productos llevan menú', () => {
         expect(html).toContain('href="/admin/bodegas/2"');
-        expect(html).not.toContain('Eliminar Pago de Jotrón');
-        expect(html).toContain('Eliminar Bodega vacía');
+        expect(html).not.toContain('Acciones de Pago de Jotrón');
+        expect(html).toContain('Acciones de Bodega vacía');
     });
 });
 

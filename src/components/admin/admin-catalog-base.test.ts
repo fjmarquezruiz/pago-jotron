@@ -7,7 +7,7 @@ vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn(), refresh: 
 import { AdminBox } from './admin-box';
 import { AdminFormPage } from './admin-form-page';
 import { AdminListFilters } from './admin-list-filters';
-import { AdminRowStatusMenu } from './admin-row-menu';
+import { rowMenuEntries } from './admin-row-menu';
 import { AdminSalesToggle, salesStatusSteps } from './admin-sales-toggle';
 import { AdminValuesTable } from './admin-values-table';
 
@@ -103,27 +103,62 @@ describe('salesStatusSteps', () => {
     });
 });
 
-describe('AdminValuesTable: menú ⋯', () => {
-    it('suma el menú a las acciones de la fila', () => {
-        const html = renderToStaticMarkup(
-            createElement(AdminValuesTable<{ id: number; name: string }>, {
+describe('rowMenuEntries', () => {
+    it('Editar primero, luego el separador y después el resto', () => {
+        const edit = { label: 'Editar' };
+        const block = { label: 'Bloquear ventas' };
+        expect(rowMenuEntries(edit, [block])).toEqual([edit, 'separator', block]);
+        expect(rowMenuEntries(edit, [])).toEqual([edit]);
+    });
+});
+
+describe('AdminValuesTable: patrón de acciones', () => {
+    type Row = { id: number; name: string };
+    const render = (props: Record<string, unknown>) =>
+        renderToStaticMarkup(
+            createElement(AdminValuesTable<Row>, {
                 rows: [{ id: 1, name: 'Lustau' }],
                 getRowKey: (r) => r.id,
                 getRowName: (r) => r.name,
-                menu: (r) =>
-                    createElement(AdminRowStatusMenu, {
-                        name: r.name,
-                        active: true,
-                        onLabel: 'Poner a la venta',
-                        offLabel: 'Bloquear ventas',
-                        steps: salesStatusSteps({ noun: 'bodega', article: 'La', name: r.name }),
-                        onChange: async () => true,
-                    }),
-                columns: [{ key: 'name', header: 'Bodega', cell: (r) => r.name }],
+                columns: [{ key: 'name', header: 'Bodega', isName: true, cell: (r) => r.name }],
+                ...props,
             }),
         );
-        expect(html).toContain('Acciones');
-        expect(html).toContain('aria-label="Más acciones de Lustau"');
+    const editHref = () => '/admin/bodegas/1';
+
+    it('con dos acciones: menú ⋯ y el nombre enlazado, sin iconos sueltos', () => {
+        const html = render({
+            editHref,
+            status: () => ({
+                active: true,
+                onLabel: 'Poner a la venta',
+                offLabel: 'Bloquear ventas',
+                steps: salesStatusSteps({ noun: 'bodega', article: 'La', name: 'Lustau' }),
+                onChange: async () => true,
+            }),
+        });
+        expect(html).toContain('aria-label="Acciones de Lustau"');
+        expect(html).toMatch(/<a[^>]*href="\/admin\/bodegas\/1"[^>]*>Lustau<\/a>/);
+        expect(html).not.toContain('Editar');
+    });
+
+    it('con solo Editar: sin menú ni columna, basta el nombre', () => {
+        const html = render({ editHref });
+        expect(html).toContain('href="/admin/bodegas/1"');
+        expect(html).not.toContain('Acciones');
+    });
+
+    it('si se edita en un modal y es la única acción, botón con el icono de Editar', () => {
+        const html = render({ onEdit: () => undefined });
+        expect(html).toContain('aria-label="Editar Lustau"');
+        expect(html).not.toContain('Acciones de');
+    });
+
+    it('si el nombre lleva a otra ficha, Editar queda como botón de icono', () => {
+        const html = render({ onEdit: () => undefined, nameHref: () => '/admin/uvas/1' });
+        expect(html).toContain('href="/admin/uvas/1"');
+        expect(html).toContain('aria-label="Editar Lustau"');
+        expect(html).not.toContain('Acciones de');
     });
 });
 
@@ -167,7 +202,7 @@ describe('AdminValuesTable', () => {
             canDelete: (r) => !r.inUse,
             columns: [
                 { key: 'id', header: 'ID', strong: true, cell: (r) => `GRA-${r.id}` },
-                { key: 'name', header: 'Uva', cell: (r) => r.name },
+                { key: 'name', header: 'Uva', isName: true, cell: (r) => r.name },
             ],
         }),
     );
@@ -177,9 +212,9 @@ describe('AdminValuesTable', () => {
         expect(html).toContain('Acciones');
         expect(html).toContain('href="/admin/uvas/1"');
     });
-    it('la papelera solo sale en los valores sin uso', () => {
-        expect(html).not.toContain('Eliminar Tempranillo');
-        expect(html).toContain('Eliminar Garnacha');
+    it('solo los valores sin uso, que además se pueden eliminar, llevan menú', () => {
+        expect(html).not.toContain('Acciones de Tempranillo');
+        expect(html).toContain('Acciones de Garnacha');
     });
 });
 

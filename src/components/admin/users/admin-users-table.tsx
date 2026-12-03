@@ -1,6 +1,4 @@
 import Link from 'next/link';
-import { Eye } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 import {
     Table,
     TableBody,
@@ -17,9 +15,9 @@ import { UserStatusControl } from './user-status-control';
 
 /**
  * Tabla de usuarios del panel (Figma: users-list): ID, Nombre, Correo electrónico, Rol, Registrado,
- * Estado y Acciones, con las columnas de 110 / resto / 280 / 150 / 130 / 110 / 140 px. El ojo lleva
- * a la ficha, donde se cambia el rol, y el menú ⋯ activa o desactiva la cuenta con su modal (el lápiz
- * de editar y la papelera del diseño no existen: el perfil lo edita cada cliente y las cuentas se
+ * Estado y Acciones, con las columnas de 110 / resto / 280 / 150 / 130 / 110 / 140 px. El nombre lleva
+ * a la ficha, donde se cambia el rol, y el menú ⋯ ofrece «Ver» y activar o desactivar la cuenta con
+ * su modal (editar y eliminar no existen: el perfil lo edita cada cliente y las cuentas se
  * desactivan, no se borran). El menú va fuera del enlace de la fila. En pantallas
  * pequeñas cada usuario es una fila de lista.
  *
@@ -57,6 +55,7 @@ export function AdminUsersTable({
                         <span className="p-inset-xs">
                             <UserStatusControl
                                 variant="menu"
+                                primary={{ label: 'Ver', href: `/admin/usuarios/${row.id}` }}
                                 userId={row.id}
                                 name={userFullName(row)}
                                 isActive={row.isActive}
@@ -94,7 +93,14 @@ export function AdminUsersTable({
                                 <TableCell className="font-semibold">
                                     {userNumber(row.id)}
                                 </TableCell>
-                                <TableCell className="truncate">{userFullName(row)}</TableCell>
+                                <TableCell className="truncate">
+                                    <Link
+                                        href={`/admin/usuarios/${row.id}`}
+                                        className="hover:underline"
+                                    >
+                                        {userFullName(row)}
+                                    </Link>
+                                </TableCell>
                                 <TableCell className="truncate">{row.email}</TableCell>
                                 <TableCell align="center">
                                     <UserRoleBadge role={row.role} />
@@ -105,16 +111,12 @@ export function AdminUsersTable({
                                 </TableCell>
                                 <TableCell align="right">
                                     <div className="flex items-center justify-end gap-gap-2xs">
-                                        <Button asChild variant="ghost" size="icon-xxs">
-                                            <Link
-                                                href={`/admin/usuarios/${row.id}`}
-                                                aria-label={`Ver usuario ${userNumber(row.id)}`}
-                                            >
-                                                <Eye className="size-3.5" />
-                                            </Link>
-                                        </Button>
                                         <UserStatusControl
                                             variant="menu"
+                                            primary={{
+                                                label: 'Ver',
+                                                href: `/admin/usuarios/${row.id}`,
+                                            }}
                                             userId={row.id}
                                             name={userFullName(row)}
                                             isActive={row.isActive}

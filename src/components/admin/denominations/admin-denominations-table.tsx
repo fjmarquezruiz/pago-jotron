@@ -2,7 +2,6 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { AdminRowStatusMenu } from '@/components/admin/admin-row-menu';
 import { salesStatusSteps } from '@/components/admin/admin-sales-toggle';
 import { AdminConfirmDialog } from '@/components/admin/admin-confirm-dialog';
 import { Strong } from '@/components/admin/admin-dialog-frame';
@@ -22,12 +21,13 @@ type Row = AdminDenominationsPage['items'][number];
 /**
  * Tabla del listado de denominaciones (Figma: denominations-table de denominations-list): ID,
  * Nombre de la denominación, Clasificación, Región geográfica, Número de vinos, Estado y Acciones,
- * con las columnas de 110 / 372 / 130 / 372 / 140 / 120 / 100 px. El lápiz lleva a la ficha. La
- * papelera solo sale en las denominaciones sin productos y, tras confirmar, borra la fila; una con
- * productos se da de baja bloqueando sus ventas. Sobre `AdminValuesTable`.
+ * con las columnas de 110 / 372 / 130 / 372 / 140 / 120 / 100 px. El nombre lleva a la ficha.
+ * Sobre `AdminValuesTable`.
  *
- * El menú ⋯ lleva «Bloquear ventas» o «Poner a la venta», con su modal de confirmación; solo para
- * el administrador (`canBlock`).
+ * El menú ⋯ lleva Editar, «Bloquear ventas» o «Poner a la venta» (solo para el administrador,
+ * `canBlock`, con su modal) y «Eliminar» en las filas sin productos, que tras confirmar borra la
+ * fila; una con productos se da de baja bloqueando sus ventas. Una fila que solo se puede editar
+ * no lleva menú.
  *
  * @param props.rows - Las denominaciones de la página (`getAdminDenominationsPage`).
  * @param props.canBlock - Puede bloquear ventas (solo el administrador).
@@ -68,17 +68,16 @@ export function AdminDenominationsTable({
                 editHref={(row) => denominationHref(row.id)}
                 onDelete={setToDelete}
                 canDelete={(row) => row.productCount === 0}
-                menu={(row) =>
-                    canBlock ? (
-                        <AdminRowStatusMenu
-                            name={row.name}
-                            active={!row.isBlocked}
-                            onLabel="Poner a la venta"
-                            offLabel="Bloquear ventas"
-                            steps={salesStatusSteps(denominationSalesProps(row))}
-                            onChange={(on) => setBlocked(row.id, !on)}
-                        />
-                    ) : null
+                status={(row) =>
+                    canBlock
+                        ? {
+                              active: !row.isBlocked,
+                              onLabel: 'Poner a la venta',
+                              offLabel: 'Bloquear ventas',
+                              steps: salesStatusSteps(denominationSalesProps(row)),
+                              onChange: (on) => setBlocked(row.id, !on),
+                          }
+                        : null
                 }
                 columns={[
                     {
@@ -91,6 +90,7 @@ export function AdminDenominationsTable({
                     {
                         key: 'name',
                         header: 'Nombre de la denominación',
+                        isName: true,
                         width: 'w-93',
                         cell: (row) => row.name,
                     },

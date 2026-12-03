@@ -1,6 +1,7 @@
 import Link from 'next/link';
-import { SquarePen, Trash2 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { SquarePen } from 'lucide-react';
+import { AdminRowMenu, type AdminRowStatus } from '@/components/admin/admin-row-menu';
+import { IconButton } from '@/components/ui/button';
 import {
     Table,
     TableBody,
@@ -24,6 +25,8 @@ export interface AdminValuesColumn<Row> {
     cell: (row: Row) => React.ReactNode;
     /** Texto de la celda en negrita (el ID, en Figma). */
     strong?: boolean;
+    /** Es el nombre de la fila: enlaza a `nameHref` o, sin él, hace lo mismo que Editar. */
+    isName?: boolean;
 }
 
 export interface AdminValuesTableProps<Row> {
@@ -31,32 +34,33 @@ export interface AdminValuesTableProps<Row> {
     columns: readonly AdminValuesColumn<Row>[];
     /** Clave única de la fila (su id). */
     getRowKey: (row: Row) => string | number;
-    /** Nombre de la fila para los `aria-label` de los botones («Editar Bodegas Lustau»). */
+    /** Nombre de la fila para el `aria-label` del menú («Acciones de Bodegas Lustau»). */
     getRowName: (row: Row) => string;
-    /** Adónde lleva el lápiz; sin él no hay botón de editar (los valores con modal usan `onEdit`). */
+    /** Adónde lleva Editar. Los valores que se editan en un modal usan `onEdit`. */
     editHref?: (row: Row) => string;
-    /** Abre el modal de edición (uvas y tipologías), en vez de ir a una página. */
+    /** Abre el modal de edición (uvas, tipologías y envíos), en vez de ir a una página. */
     onEdit?: (row: Row) => void;
-    /** Pide borrar la fila (papelera). Solo para valores sin uso; sin esto no hay papelera. */
+    /** Ficha a la que lleva el nombre cuando no es donde se edita (uvas). */
+    nameHref?: (row: Row) => string;
+    /** Pide borrar la fila. Solo para valores sin uso; sin esto no hay «Eliminar». */
     onDelete?: (row: Row) => void;
-    /** Para ocultar la papelera de una fila concreta (el valor está en uso): no se borra. */
+    /** Para ocultar «Eliminar» en una fila concreta (el valor está en uso): no se borra. */
     canDelete?: (row: Row) => boolean;
-    /**
-     * Menú ⋯ de la fila (`AdminRowStatusMenu`), tras el lápiz y la papelera. Sin él no hay menú; devolver
-     * `null` lo oculta en una fila concreta (sin permiso).
-     */
-    menu?: (row: Row) => React.ReactNode;
-    /** Ancho de la columna «Acciones» como clase de Tailwind; por defecto `w-25` (100 px), o `w-32` con menú ⋯. */
+    /** Acción de estado de la fila; `null` si no la tiene (sin permiso). */
+    status?: (row: Row) => AdminRowStatus | null;
+    /** Ancho de la columna «Acciones» como clase de Tailwind; por defecto `w-25` (100 px). */
     actionsWidth?: string;
 }
 
 /**
- * Tabla genérica de los listados del catálogo: bodegas, denominaciones de origen, variedades de
- * uva y tipologías (Figma: wineries-table de wineries-list). Cabecera de 12 px sobre fondo
- * `muted`, filas de 40 px, ID en negrita, y una última columna «Acciones» de 100 px, a la derecha,
- * con el lápiz (`SquarePen`) y, si procede, la papelera (`Trash2`) y el menú ⋯ de estado (`menu`),
- * botones de 32 px con icono de 14 px. Cada listado pone sus columnas (el `Badge` de Estado, la cuenta de vinos…) y su
- * `columns` suma el ancho a las del diseño: 110 / resto / 240 / 140 / 120 / 100 px en bodegas.
+ * Tabla genérica de los listados del catálogo y de los envíos (Figma: wineries-table de
+ * wineries-list). Cabecera de 12 px sobre fondo `muted`, filas de 40 px, ID en negrita, el nombre
+ * (`isName`) enlazado y una última columna «Acciones» de 100 px, a la derecha.
+ *
+ * Patrón de acciones por fila: con dos o más, todas en el menú ⋯ (Editar, separador, estado y
+ * Eliminar); con una sola (Editar) no hay menú: basta el enlace del nombre a la ficha o, si se
+ * edita en un modal (`onEdit`), un botón con el icono de Editar. Si ninguna fila necesita menú ni
+ * botón, la columna «Acciones» no se pinta.
  *
  * En móvil cada fila pasa a una ficha de lista: la primera columna en negrita y las demás debajo
  * con su cabecera.
@@ -66,7 +70,7 @@ export interface AdminValuesTableProps<Row> {
  *     editHref={(w) => `/admin/bodegas/${w.id}`}
  *     columns={[
  *         { key: 'id', header: 'ID', width: 'w-27.5', strong: true, cell: (w) => entityNumber('WIN', w.id) },
- *         { key: 'name', header: 'Bodega', cell: (w) => w.name },
+ *         { key: 'name', header: 'Bodega', isName: true, cell: (w) => w.name },
  *     ]} />
  */
 export function AdminValuesTable<Row>({
@@ -76,50 +80,74 @@ export function AdminValuesTable<Row>({
     getRowName,
     editHref,
     onEdit,
+    nameHref,
     onDelete,
     canDelete = () => true,
-    menu,
-    actionsWidth = menu ? 'w-32' : 'w-25',
+    status,
+    actionsWidth = 'w-25',
 }: AdminValuesTableProps<Row>) {
-    const hasActions = Boolean(editHref || onEdit || onDelete || menu);
+    const linkClass = 'cursor-pointer text-left hover:underline';
 
-    const actions = (row: Row) => {
-        const name = getRowName(row);
-        return (
-            <>
-                {editHref && (
-                    <Button asChild variant="ghost" size="icon-xxs">
-                        <Link href={editHref(row)} aria-label={`Editar ${name}`}>
-                            <SquarePen className="size-3.5" />
-                        </Link>
-                    </Button>
-                )}
-                {onEdit && !editHref && (
-                    <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon-xxs"
-                        aria-label={`Editar ${name}`}
-                        onClick={() => onEdit(row)}
-                    >
-                        <SquarePen className="size-3.5" />
-                    </Button>
-                )}
-                {onDelete && canDelete(row) && (
-                    <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon-xxs"
-                        aria-label={`Eliminar ${name}`}
-                        onClick={() => onDelete(row)}
-                    >
-                        <Trash2 className="size-3.5" />
-                    </Button>
-                )}
-                {menu?.(row)}
-            </>
+    const content = (column: AdminValuesColumn<Row>, row: Row) => {
+        const cell = column.cell(row);
+        if (!column.isName) return cell;
+        const href = (nameHref ?? editHref)?.(row);
+        if (href)
+            return (
+                <Link href={href} className={linkClass}>
+                    {cell}
+                </Link>
+            );
+        return onEdit ? (
+            <button type="button" className={linkClass} onClick={() => onEdit(row)}>
+                {cell}
+            </button>
+        ) : (
+            cell
         );
     };
+
+    const actions = (row: Row) => {
+        const rowStatus = status?.(row) ?? undefined;
+        const deletable = onDelete && canDelete(row);
+        const edit = editHref
+            ? { label: 'Editar', href: editHref(row) }
+            : onEdit && { label: 'Editar', onSelect: () => onEdit(row) };
+        if (!edit) return null;
+        if (rowStatus || deletable)
+            return (
+                <AdminRowMenu
+                    name={getRowName(row)}
+                    primary={edit}
+                    status={rowStatus}
+                    extra={
+                        deletable
+                            ? [
+                                  {
+                                      label: 'Eliminar',
+                                      destructive: true,
+                                      onSelect: () => onDelete(row),
+                                  },
+                              ]
+                            : []
+                    }
+                />
+            );
+        // Una sola acción: la cubre el enlace del nombre. Si se edita en un modal (no hay enlace a la
+        // edición), queda además un botón de icono para que se vea.
+        return onEdit && !editHref ? (
+            <IconButton
+                type="button"
+                variant="ghost"
+                size="xxs"
+                aria-label={`Editar ${getRowName(row)}`}
+                onClick={() => onEdit(row)}
+            >
+                <SquarePen aria-hidden="true" className="size-3.5" />
+            </IconButton>
+        ) : null;
+    };
+    const hasActions = rows.some((row) => actions(row) !== null);
 
     const [first, ...others] = columns;
     return (
@@ -131,7 +159,7 @@ export function AdminValuesTable<Row>({
                         className="flex flex-col gap-gap-xs border-b p-inset-md text-xs last:border-b-0"
                     >
                         <span className="flex items-center justify-between gap-gap-sm">
-                            <span className="font-semibold">{first.cell(row)}</span>
+                            <span className="font-semibold">{content(first, row)}</span>
                             {hasActions && (
                                 <span className="flex items-center">{actions(row)}</span>
                             )}
@@ -142,7 +170,7 @@ export function AdminValuesTable<Row>({
                                 className="flex items-center justify-between gap-gap-sm"
                             >
                                 <span className="text-muted-foreground">{column.header}</span>
-                                <span>{column.cell(row)}</span>
+                                <span>{content(column, row)}</span>
                             </span>
                         ))}
                     </li>
@@ -175,7 +203,7 @@ export function AdminValuesTable<Row>({
                                         align={column.align}
                                         className={cn('truncate', column.strong && 'font-semibold')}
                                     >
-                                        {column.cell(row)}
+                                        {content(column, row)}
                                     </TableCell>
                                 ))}
                                 {hasActions && (

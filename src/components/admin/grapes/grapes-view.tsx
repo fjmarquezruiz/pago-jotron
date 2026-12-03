@@ -27,8 +27,9 @@ type Dialog = { kind: 'form'; grape?: AdminGrapeRow } | { kind: 'delete'; grape:
 
 /**
  * Contenido del listado de variedades de uva (Figma: grape-varieties-list y grape-varieties-empty;
- * CU9): la barra de filtros, la tabla (ID, nombre, color y número de vinos) con el lápiz que abre el
- * modal de edición y la papelera solo en las uvas que ningún producto usa, y el pie. Con la tabla
+ * CU9): la barra de filtros, la tabla (ID, nombre, color y número de vinos) con el nombre enlazado a la
+ * ficha; en las uvas que ningún producto usa, el menú ⋯ con «Editar» (abre el modal) y «Eliminar», y
+ * en las demás un botón con el icono de Editar; y el pie. Con la tabla
  * vacía, el estado vacío con «Añadir la primera variedad». Los modales de alta, edición y baja viven
  * aquí.
  *
@@ -133,6 +134,7 @@ export function GrapesView({
                         getRowKey={(grape) => grape.id}
                         getRowName={(grape) => grape.name}
                         onEdit={(grape) => setDialog({ kind: 'form', grape })}
+                        nameHref={(grape) => `${ADMIN_GRAPES_PATH}/${grape.id}`}
                         onDelete={(grape) => setDialog({ kind: 'delete', grape })}
                         canDelete={(grape) => canDeleteGrape(grape.wineCount)}
                         columns={[
@@ -146,14 +148,8 @@ export function GrapesView({
                             {
                                 key: 'name',
                                 header: 'Nombre de la variedad',
-                                cell: (grape) => (
-                                    <Link
-                                        href={`${ADMIN_GRAPES_PATH}/${grape.id}`}
-                                        className="hover:underline"
-                                    >
-                                        {grape.name}
-                                    </Link>
-                                ),
+                                isName: true,
+                                cell: (grape) => grape.name,
                             },
                             {
                                 key: 'color',

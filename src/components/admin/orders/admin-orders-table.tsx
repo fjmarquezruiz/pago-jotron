@@ -1,7 +1,6 @@
 import Link from 'next/link';
-import { Eye, ReceiptText } from 'lucide-react';
+import { AdminRowMenu } from '@/components/admin/admin-row-menu';
 import { OrderStatusBadge } from '@/components/orders/order-status-badge';
-import { Button } from '@/components/ui/button';
 import {
     Table,
     TableBody,
@@ -19,9 +18,9 @@ import { formatEuros } from '@/lib/utils';
 
 /**
  * Tabla de pedidos del panel (Figma: orders-list): ID, Cliente, Fecha, Total, Estado y Acciones, con
- * las columnas de 120 / resto / 160 / 140 / 200 / 100 px. El ojo lleva al detalle; el icono de
- * factura solo sale en un pedido Entregado con factura (la papelera del diseño no existe: un pedido
- * nunca se borra). En pantallas pequeñas cada pedido es una fila de lista.
+ * las columnas de 120 / resto / 160 / 140 / 200 / 100 px. El número de pedido lleva al detalle. Solo un pedido
+ * Entregado con factura tiene dos acciones y lleva menú ⋯ («Ver» y «Factura»); si ninguno de la
+ * página lo está, no hay columna «Acciones» (un pedido nunca se borra). En pantallas pequeñas cada pedido es una fila de lista.
  *
  * @param props.rows - Los pedidos de la página (`getAdminOrdersPage`).
  */
@@ -30,6 +29,7 @@ export function AdminOrdersTable({ rows }: { rows: AdminOrdersPage['items'] }) {
         customerLabel(row.customerName, row.customerLastName, row.customerEmail);
     const hasInvoice = (row: AdminOrdersPage['items'][number]) =>
         row.status === ORDER_STATUS.DELIVERED && row.invoiceNumber !== null;
+    const hasMenus = rows.some(hasInvoice);
     return (
         <>
             <ul className="flex flex-col rounded-sm border md:hidden">
@@ -66,7 +66,7 @@ export function AdminOrdersTable({ rows }: { rows: AdminOrdersPage['items'] }) {
                         <col className="w-40" />
                         <col className="w-35" />
                         <col className="w-50" />
-                        <col className="w-25" />
+                        {hasMenus && <col className="w-25" />}
                     </colgroup>
                     <TableHeader>
                         <TableRow className="bg-transparent hover:bg-transparent">
@@ -75,14 +75,20 @@ export function AdminOrdersTable({ rows }: { rows: AdminOrdersPage['items'] }) {
                             <TableHead>Fecha</TableHead>
                             <TableHead align="right">Total</TableHead>
                             <TableHead align="center">Estado</TableHead>
-                            <TableHead align="right">Acciones</TableHead>
+                            {hasMenus && <TableHead align="right">Acciones</TableHead>}
                         </TableRow>
                     </TableHeader>
                     <TableBody>
                         {rows.map((row) => (
                             <TableRow key={row.id}>
                                 <TableCell className="font-semibold">
-                                    #{orderNumber(row.id)}
+                                    <Link
+                                        href={`/admin/pedidos/${row.id}`}
+                                        aria-label={`Ver pedido ${orderNumber(row.id)}`}
+                                        className="hover:underline"
+                                    >
+                                        #{orderNumber(row.id)}
+                                    </Link>
                                 </TableCell>
                                 <TableCell className="truncate">{customer(row)}</TableCell>
                                 <TableCell>{formatShortDate(row.createdAt)}</TableCell>
@@ -93,28 +99,26 @@ export function AdminOrdersTable({ rows }: { rows: AdminOrdersPage['items'] }) {
                                         variant="subtle"
                                     />
                                 </TableCell>
-                                <TableCell align="right">
-                                    <div className="flex items-center justify-end gap-gap-2xs">
-                                        <Button asChild variant="ghost" size="icon-xxs">
-                                            <Link
-                                                href={`/admin/pedidos/${row.id}`}
-                                                aria-label={`Ver pedido ${orderNumber(row.id)}`}
-                                            >
-                                                <Eye className="size-3.5" />
-                                            </Link>
-                                        </Button>
+                                {hasMenus && (
+                                    <TableCell align="right">
                                         {hasInvoice(row) && (
-                                            <Button asChild variant="ghost" size="icon-xxs">
-                                                <a
-                                                    href={`/api/admin/pedidos/${row.id}/factura`}
-                                                    aria-label={`Factura del pedido ${orderNumber(row.id)}`}
-                                                >
-                                                    <ReceiptText className="size-3.5" />
-                                                </a>
-                                            </Button>
+                                            <AdminRowMenu
+                                                name={orderNumber(row.id)}
+                                                primary={{
+                                                    label: 'Ver',
+                                                    href: `/admin/pedidos/${row.id}`,
+                                                }}
+                                                extra={[
+                                                    {
+                                                        label: 'Factura',
+                                                        href: `/api/admin/pedidos/${row.id}/factura`,
+                                                        file: true,
+                                                    },
+                                                ]}
+                                            />
                                         )}
-                                    </div>
-                                </TableCell>
+                                    </TableCell>
+                                )}
                             </TableRow>
                         ))}
                     </TableBody>

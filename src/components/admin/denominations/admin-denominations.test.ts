@@ -37,10 +37,10 @@ describe('AdminDenominationsTable', () => {
         expect(html).toContain('A la venta');
         expect(html).toContain('Ventas bloqueadas');
     });
-    it('papelera solo sin productos y lápiz a la ficha', () => {
+    it('el nombre lleva a la ficha y solo las filas sin productos llevan menú', () => {
         expect(html).toContain('href="/admin/denominaciones/8"');
-        expect(html).not.toContain('Eliminar Málaga');
-        expect(html).toContain('Eliminar Norte de Almería');
+        expect(html).not.toContain('Acciones de Málaga');
+        expect(html).toContain('Acciones de Norte de Almería');
     });
 });
 
