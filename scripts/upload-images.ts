@@ -2,10 +2,11 @@
  * Sube a Cloudinary las imágenes de una subcarpeta de `public/`.
  *
  * Uso, desde la raíz del proyecto:
- *   pnpm db:images [carpeta]
+ *   pnpm db:images [carpeta] [carpeta-de-cloudinary]
  *
  * - Sin argumento recorre `public/images/productos` (solo ese nivel, sin entrar en subcarpetas).
- * - Cada archivo va a la carpeta `pago-jotron/productos` de Cloudinary. Su `public_id` es el
+ * - Cada archivo va a la carpeta `pago-jotron/productos` de Cloudinary, o a la del segundo
+ *   argumento (`pnpm db:images public/images/home pago-jotron/home`). Su `public_id` es el
  *   nombre sin extensión pasado por `slugify()` (`Tinto Roble 2022.JPG` → `tinto-roble-2022`),
  *   y se sube con `overwrite: false`. Si ese `public_id` ya existe, Cloudinary no vuelve a
  *   subirlo y lo devuelve marcado con `existing: true`, así que el script se puede relanzar
@@ -21,7 +22,7 @@ import path from 'node:path';
 import { v2 as cloudinary, type UploadApiResponse } from 'cloudinary';
 import { slugify } from '@/lib/utils';
 
-const CLOUDINARY_FOLDER = 'pago-jotron/productos';
+const DEFAULT_CLOUDINARY_FOLDER = 'pago-jotron/productos';
 const DEFAULT_SOURCE_DIR = 'public/images/productos';
 const IMAGE_EXTENSIONS = new Set(['.jpg', '.jpeg', '.png', '.webp', '.avif', '.gif']);
 const REQUIRED_ENV = [
@@ -100,6 +101,7 @@ async function main(): Promise<void> {
     configureCloudinary();
 
     const sourceDir = path.resolve(process.cwd(), process.argv[2] ?? DEFAULT_SOURCE_DIR);
+    const folder = process.argv[3] ?? DEFAULT_CLOUDINARY_FOLDER;
     let files: string[];
     try {
         files = await listImages(sourceDir);
@@ -115,7 +117,7 @@ async function main(): Promise<void> {
         return;
     }
 
-    console.log(`Imágenes a subir: ${files.length} (de ${sourceDir} a ${CLOUDINARY_FOLDER})\n`);
+    console.log(`Imágenes a subir: ${files.length} (de ${sourceDir} a ${folder})\n`);
 
     const uploaded: ImageResult[] = [];
     const skipped: ImageResult[] = [];
@@ -140,7 +142,7 @@ async function main(): Promise<void> {
             const result: UploadApiResponse = await cloudinary.uploader.upload(
                 path.join(sourceDir, file),
                 {
-                    folder: CLOUDINARY_FOLDER,
+                    folder,
                     public_id: publicId,
                     overwrite: false,
                 },
