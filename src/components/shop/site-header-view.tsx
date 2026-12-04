@@ -1,9 +1,10 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { CartCount } from '@/components/shop/cart-count';
+import { MobileMenu } from '@/components/shop/mobile-menu';
 import { SignOutButton } from '@/components/shop/sign-out-button';
 import { Navbar, NavbarItem } from '@/components/ui/navbar';
-import { ACCOUNT_ITEMS, type AccountSection } from '@/components/account/account-items';
+import type { AccountSection } from '@/components/account/account-items';
 import type { Role } from '@/types/auth';
 
 /**
@@ -22,7 +23,8 @@ const mainLinks = [
 
 /**
  * Cabecera de la tienda (Figma: Menu): enlaces a la izquierda, logo centrado y cuenta y carrito a
- * la derecha. Por debajo de `lg` los enlaces pasan al menú lateral y solo queda el carrito.
+ * la derecha. Por debajo de `lg` los enlaces pasan al menú móvil (`MobileMenu`) y solo queda el carrito.
+ * El logo apilado es el de debajo de `sm`.
  * "Carrito (n)" cuenta las unidades del carrito (`CartCount`). Con sesión, "Iniciar sesión" pasa a
  * ser "Mi cuenta" (Figma: Menu), que lleva al historial de pedidos, y "Cerrar sesión"
  * (`SignOutButton`; ese botón no está en Figma, pero permite cerrar sesión desde cualquier página).
@@ -33,11 +35,10 @@ const mainLinks = [
  * componente cliente (la página 500 del panel). `SiteHeader` la monta con la sesión del servidor.
  *
  * Con `overlay` se superpone al principio de la página (el hero del listado): se coloca en
- * absoluto arriba, en el tema oscuro del sistema (texto claro) y con el logo blanco. El menú
- * lateral del móvil sigue con el tema claro, porque se abre fuera de este bloque.
+ * absoluto arriba, en el tema oscuro del sistema (texto claro) y con el logo blanco.
  *
- * Con sesión, el drawer móvil añade la sección "Mi cuenta" (Datos personales, Historial de pedidos,
- * Direcciones y Cerrar sesión): en pantallas pequeñas no hay menú lateral de cuenta.
+ * Con sesión, el menú móvil añade "Mi cuenta" (Datos personales, Historial de pedidos y
+ * Direcciones) y "Cerrar sesión": en pantallas pequeñas no hay menú lateral de cuenta.
  *
  * @param props.signedIn - `true` si hay sesión.
  * @param props.role - Rol de la sesión; con `Editor` o `Administrador` sale el enlace "Panel".
@@ -65,6 +66,14 @@ export function SiteHeaderView({
             layout="centered"
             variant="transparent"
             className="border-b-0"
+            mobileMenu={
+                <MobileMenu
+                    links={mainLinks}
+                    signedIn={signedIn}
+                    canOpenPanel={canOpenPanel}
+                    accountCurrent={accountCurrent}
+                />
+            }
             brand={
                 <Link href="/" aria-label="Pago de Jotrón, ir a la portada" className="flex">
                     <Image
@@ -72,14 +81,14 @@ export function SiteHeaderView({
                         alt=""
                         width={201}
                         height={28}
-                        className="hidden lg:block"
+                        className="hidden sm:block"
                     />
                     <Image
                         src="/images/brand/logo-mobile.svg"
                         alt=""
                         width={87}
                         height={48}
-                        className={overlay ? 'invert lg:hidden' : 'lg:hidden'}
+                        className={overlay ? 'invert sm:hidden' : 'sm:hidden'}
                     />
                 </Link>
             }
@@ -119,32 +128,6 @@ export function SiteHeaderView({
                     <Link href={href}>{label}</Link>
                 </NavbarItem>
             ))}
-            {canOpenPanel && (
-                // Solo en el drawer móvil: en escritorio hay "Panel" arriba a la derecha.
-                <NavbarItem asChild className="lg:hidden">
-                    <Link href="/admin">Panel</Link>
-                </NavbarItem>
-            )}
-            {signedIn && (
-                <>
-                    {/* Solo en el drawer móvil: en escritorio hay "Mi cuenta" arriba a la derecha. */}
-                    <p className="mt-gap-md px-inset-sm text-xs font-medium text-muted-foreground lg:hidden">
-                        Mi cuenta
-                    </p>
-                    {ACCOUNT_ITEMS.map(({ section, label, href, icon: Icon }) => (
-                        <NavbarItem
-                            key={section}
-                            asChild
-                            icon={<Icon />}
-                            current={section === accountCurrent}
-                            className="lg:hidden"
-                        >
-                            <Link href={href}>{label}</Link>
-                        </NavbarItem>
-                    ))}
-                    <SignOutButton placement="drawer" />
-                </>
-            )}
         </Navbar>
     );
 
