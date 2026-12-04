@@ -1,7 +1,6 @@
-import Link from 'next/link';
 import { CategoryCard } from '@/components/shop/category-card';
 import { ShopCarousel } from '@/components/shop/shop-carousel';
-import { Button } from '@/components/ui/button';
+import { CarouselViewAll } from '@/components/shop/carousel-view-all';
 
 // MAQUETA: nombres y fotos de ejemplo del diseño de Figma (la 2.ª se llama "Generosos" y el resto
 // "Categoría"). Reemplazar por las categorías reales cuando exista el filtro por categoría.
@@ -30,17 +29,8 @@ export function CollectionsSection() {
     return (
         <ShopCarousel
             title="Nuestras colecciones"
-            action={
-                <Button
-                    asChild
-                    variant="outline"
-                    size="lg"
-                    className="hidden h-control-md border-transparent px-inset-lg text-sm sm:inline-flex xl:h-control-lg xl:border-input xl:px-inset-xl xl:text-base"
-                >
-                    {/* TODO: ruta pendiente (slug ficticio) */}
-                    <Link href="/colecciones">Ver todo</Link>
-                </Button>
-            }
+            // TODO: ruta pendiente (slug ficticio)
+            action={<CarouselViewAll href="/colecciones" />}
         >
             {COLLECTIONS.map(({ name, image }) => (
                 // TODO: enlazar a /productos?categoria=… cuando exista el filtro por categoría (punto 4)
