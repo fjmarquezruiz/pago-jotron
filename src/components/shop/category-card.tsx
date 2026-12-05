@@ -29,7 +29,7 @@ export interface CategoryCardProps {
  * lee hasta el hover.
  *
  * @example
- * <CategoryCard name="Generosos" image="/images/placeholders/colecciones/card-2.jpg" href="/productos" />
+ * <CategoryCard name="Generosos" image="pago-jotron/home/coleccion-copas" cloudinary href="/productos" />
  */
 export function CategoryCard({ name, image, cloudinary, href, className }: CategoryCardProps) {
     const Photo = cloudinary ? CloudinaryImage : Image;
