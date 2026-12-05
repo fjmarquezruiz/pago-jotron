@@ -30,6 +30,7 @@ import {
     userProfileQuery,
     userAddressesQuery,
     deleteMissingCartItemsQuery,
+    bestSellersQuery,
     featuredProductsQuery,
     getCartLines,
     getUserCart,
@@ -434,6 +435,22 @@ describe('featuredProductsQuery', () => {
         expect(sql).toContain('sum(`product_variants`.`stock`)');
         // el id de la presentación, para el botón "Añadir" de la tarjeta cuando solo hay una
         expect(sql).toContain('min(`product_variants`.`variant_id`)');
+    });
+});
+
+describe('bestSellersQuery', () => {
+    const { sql, params } = bestSellersQuery({ limit: 8 }).toSQL();
+
+    it('ordena por las unidades vendidas del producto de fuera, sin contar los anulados', () => {
+        expect(sql).toContain('sum(`order_products`.`quantity`)');
+        expect(sql).toContain('`product_variants`.`product_id` = `products`.`product_id`');
+        expect(sql).toContain('`order_statuses`.`name` <> ?');
+        expect(params).toContain('Anulado');
+    });
+
+    it('solo productos visibles y con límite', () => {
+        expect(sql).toContain('`products`.`is_blocked` = ?');
+        expect(params.at(-1)).toBe(8);
     });
 });
 

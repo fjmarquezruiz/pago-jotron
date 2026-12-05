@@ -1,13 +1,16 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
+import { CloudinaryImage } from '@/components/ui/cloudinary-image';
 import { cn } from '@/lib/utils';
 
 export interface CategoryCardProps {
     /** Nombre de la categoría: lo que se pinta abajo a la izquierda. */
     name: string;
-    /** Foto de fondo (ruta de `public/`). Es decorativa, el nombre ya dice lo que es. */
+    /** Foto de fondo (ruta de `public/` o `public_id`). Es decorativa, el nombre ya dice lo que es. */
     image: string;
+    /** `true` si `image` es un `public_id` de Cloudinary. */
+    cloudinary?: boolean;
     /** Destino del enlace. */
     href: string;
     className?: string;
@@ -26,9 +29,10 @@ export interface CategoryCardProps {
  * lee hasta el hover.
  *
  * @example
- * <CategoryCard name="Generosos" image="/images/placeholders/colecciones/card-2.jpg" href="/productos" />
+ * <CategoryCard name="Generosos" image="pago-jotron/home/coleccion-copas" cloudinary href="/productos" />
  */
-export function CategoryCard({ name, image, href, className }: CategoryCardProps) {
+export function CategoryCard({ name, image, cloudinary, href, className }: CategoryCardProps) {
+    const Photo = cloudinary ? CloudinaryImage : Image;
     return (
         <Link
             href={href}
@@ -37,7 +41,7 @@ export function CategoryCard({ name, image, href, className }: CategoryCardProps
                 className,
             )}
         >
-            <Image
+            <Photo
                 src={image}
                 alt=""
                 fill

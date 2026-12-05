@@ -133,8 +133,7 @@ export default async function CatalogPage({ searchParams }: CatalogPageProps) {
                         </section>
                     </CatalogPendingProvider>
 
-                    {/* Maqueta con datos del diseño: no sale en producción hasta que haya categorías reales. */}
-                    {process.env.VERCEL_ENV !== 'production' && <CollectionsSection />}
+                    <CollectionsSection />
                     {/* Su consulta es aparte y al azar: no retrasa los resultados de arriba. */}
                     <Suspense
                         fallback={<ShopCarouselSkeleton title="Nuestros favoritos" count={8} />}

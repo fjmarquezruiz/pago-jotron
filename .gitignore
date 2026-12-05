@@ -11,6 +11,7 @@
 /test-results/
 /playwright-report/
 /public/images/productos/
+/public/images/home/
 
 # next.js
 /.next/

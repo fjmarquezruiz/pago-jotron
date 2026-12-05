@@ -21,6 +21,8 @@ import {
 } from 'drizzle-orm';
 import { alias, type MySqlSelect } from 'drizzle-orm/mysql-core';
 import { db } from '@/db';
+import { outerColumn } from '@/lib/db/outer-column';
+import { ORDER_STATUS } from '@/lib/orders/status';
 import type { InvoiceSource } from '@/lib/invoices/build';
 import type { InvoiceDocument } from '@/lib/invoices/types';
 import type { Cart } from '@/lib/cart/cart';
@@ -532,10 +534,24 @@ export async function getCatalogFilterOptions(): Promise<CatalogFilterOptions> {
  * @param params.limit - Cuántos como máximo.
  * @returns La consulta, lista para ejecutar con `await`.
  */
-export function featuredProductsQuery({ onlyNew, limit }: { onlyNew: boolean; limit: number }) {
+export function featuredProductsQuery({
+    onlyNew,
+    limit,
+    excludeIds = [],
+}: {
+    onlyNew: boolean;
+    limit: number;
+    excludeIds?: number[];
+}) {
     const novelty = onlyNew ? isNewCondition() : not(isNewCondition());
     return catalogRowsQuery()
-        .where(and(visibleProductsCondition(), novelty) as SQL)
+        .where(
+            and(
+                visibleProductsCondition(),
+                novelty,
+                excludeIds.length > 0 ? notInArray(products.id, excludeIds) : undefined,
+            ) as SQL,
+        )
         .groupBy(...catalogGroupBy())
         .orderBy(sql`rand()`)
         .limit(toPositiveInt(limit));
@@ -546,17 +562,68 @@ export function featuredProductsQuery({ onlyNew, limit }: { onlyNew: boolean; li
  * completados al azar con el resto del catálogo. Los nuevos van primero. Cambia en cada llamada.
  *
  * @param params.limit - Cuántos como máximo (8 en la tienda).
+ * @param params.excludeIds - Productos que no deben salir (la portada quita los más vendidos).
  * @returns Hasta `limit` productos con el mismo formato que `getCatalogPage`.
  *
  * @example
  * const favorites = await getFeaturedProducts({ limit: 8 });
  */
-export async function getFeaturedProducts({ limit }: { limit: number }) {
+export async function getFeaturedProducts({
+    limit,
+    excludeIds,
+}: {
+    limit: number;
+    excludeIds?: number[];
+}) {
     const size = toPositiveInt(limit);
-    const fresh = await featuredProductsQuery({ onlyNew: true, limit: size });
+    const fresh = await featuredProductsQuery({ onlyNew: true, limit: size, excludeIds });
     if (fresh.length >= size) return fresh;
-    const others = await featuredProductsQuery({ onlyNew: false, limit: size - fresh.length });
+    const others = await featuredProductsQuery({
+        onlyNew: false,
+        limit: size - fresh.length,
+        excludeIds,
+    });
     return [...fresh, ...others];
+}
+
+/**
+ * Consulta de "Más vendidos" de la portada: los productos visibles y con alguna presentación a la
+ * venta, ordenados por las unidades vendidas en pedidos que no estén anulados. Las unidades salen de
+ * una subconsulta para no multiplicar los agregados de la tarjeta. A igualdad de unidades (y entre
+ * los que no se han vendido) van primero los más recientes, así la sección se completa aunque haya
+ * pocas ventas.
+ *
+ * @param params.limit - Cuántos como máximo.
+ * @returns La consulta, lista para ejecutar con `await`.
+ */
+export function bestSellersQuery({ limit }: { limit: number }) {
+    const unitsSold = sql`(select coalesce(sum(${orderProducts.quantity}), 0) from ${orderProducts} inner join ${productVariants} on ${productVariants.id} = ${orderProducts.variantId} inner join ${orders} on ${orders.id} = ${orderProducts.orderId} inner join ${orderStatuses} on ${orderStatuses.id} = ${orders.statusId} where ${productVariants.productId} = ${outerColumn(products.id)} and ${orderStatuses.name} <> ${ORDER_STATUS.CANCELLED})`;
+    return catalogRowsQuery()
+        .where(visibleProductsCondition())
+        .groupBy(...catalogGroupBy())
+        .orderBy(desc(unitsSold), desc(products.createdAt), desc(products.id))
+        .limit(toPositiveInt(limit));
+}
+
+/**
+ * Productos de "Más vendidos" (`bestSellersQuery`).
+ *
+ * @param params.limit - Cuántos como máximo.
+ * @returns Hasta `limit` productos con el mismo formato que `getCatalogPage`.
+ */
+export async function getBestSellers(params: { limit: number }) {
+    return bestSellersQuery(params);
+}
+
+/**
+ * Tipologías con algún producto visible y a la venta, en el orden de los filtros. Son las
+ * colecciones de la portada.
+ *
+ * @returns Cada tipología con su `id` y su `name`.
+ */
+export async function getHomeCollections() {
+    const rows = await catalogFilterOptionsQueries().typologies;
+    return rows.map(({ id, name }) => ({ id, name }));
 }
 
 /** Producto de la ficha respecto al que se buscan recomendados. */

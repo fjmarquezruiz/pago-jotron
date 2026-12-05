@@ -2,6 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { CookieSettingsButton } from '@/components/legal/cookie-settings-button';
 import { Button } from '@/components/ui/button';
+import { SOCIAL_LINKS } from '@/lib/social';
 
 interface FooterLink {
     label: string;
@@ -57,13 +58,6 @@ const socialColumn: { title: string; links: FooterLink[] } = {
         { label: 'facebook', href: 'https://www.facebook.com/', external: true },
     ],
 };
-
-/** Iconos de redes del footer de escritorio. TODO: URL del perfil de la bodega en cada red. */
-const socialIcons = [
-    { label: 'Instagram', href: 'https://www.instagram.com/', icon: '/images/brand/instagram.svg' },
-    { label: 'X', href: 'https://x.com/', icon: '/images/brand/x.svg' },
-    { label: 'Facebook', href: 'https://www.facebook.com/', icon: '/images/brand/facebook.svg' },
-];
 
 /** Enlaces legales: rutas públicas, sin verificación de edad. */
 const legalLinks: FooterLink[] = [
@@ -123,7 +117,7 @@ export function SiteFooter() {
                             Málaga para las próximas generaciones.
                         </p>
                         <ul className="hidden items-center gap-5 lg:flex">
-                            {socialIcons.map(({ label, href, icon }) => (
+                            {SOCIAL_LINKS.map(({ label, href, icon }) => (
                                 <li key={label}>
                                     <Button asChild variant="ghost" size="icon">
                                         <a

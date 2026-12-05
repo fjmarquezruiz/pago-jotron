@@ -52,6 +52,8 @@ export interface NavbarProps extends React.HTMLAttributes<HTMLElement> {
     sticky?: boolean;
     /** Título del panel móvil. */
     menuTitle?: string;
+    /** Menú móvil propio: sustituye al `Drawer` y a su botón. */
+    mobileMenu?: React.ReactNode;
 }
 
 /**
@@ -79,6 +81,7 @@ const Navbar = React.forwardRef<HTMLElement, NavbarProps>(
             actions,
             sticky,
             menuTitle = 'Menú',
+            mobileMenu,
             children,
             ...props
         },
@@ -86,35 +89,37 @@ const Navbar = React.forwardRef<HTMLElement, NavbarProps>(
     ) => {
         const centered = layout === 'centered';
 
-        const drawer = children && (
-            <Drawer>
-                <DrawerTrigger asChild>
-                    <IconButton
-                        variant="ghost"
-                        aria-label="Abrir menú"
-                        className={cn(
-                            centered ? 'lg:hidden' : '-ml-2 md:hidden',
-                            variant === 'inverse' &&
-                                'text-primary-foreground hover:bg-primary-foreground/10',
-                        )}
-                    >
-                        <Menu className={centered ? 'size-4' : undefined} />
-                    </IconButton>
-                </DrawerTrigger>
-                <NavbarContext.Provider value={{ inverse: false, plain: false }}>
-                    <DrawerContent position="left" size="sm">
-                        <DrawerHeader>
-                            <DrawerTitle>{menuTitle}</DrawerTitle>
-                        </DrawerHeader>
-                        <DrawerBody>
-                            <nav aria-label="Principal" className="flex flex-col gap-gap-2xs">
-                                {children}
-                            </nav>
-                        </DrawerBody>
-                    </DrawerContent>
-                </NavbarContext.Provider>
-            </Drawer>
-        );
+        const drawer =
+            mobileMenu ??
+            (children && (
+                <Drawer>
+                    <DrawerTrigger asChild>
+                        <IconButton
+                            variant="ghost"
+                            aria-label="Abrir menú"
+                            className={cn(
+                                centered ? 'lg:hidden' : '-ml-2 md:hidden',
+                                variant === 'inverse' &&
+                                    'text-primary-foreground hover:bg-primary-foreground/10',
+                            )}
+                        >
+                            <Menu className={centered ? 'size-4' : undefined} />
+                        </IconButton>
+                    </DrawerTrigger>
+                    <NavbarContext.Provider value={{ inverse: false, plain: false }}>
+                        <DrawerContent position="left" size="sm">
+                            <DrawerHeader>
+                                <DrawerTitle>{menuTitle}</DrawerTitle>
+                            </DrawerHeader>
+                            <DrawerBody>
+                                <nav aria-label="Principal" className="flex flex-col gap-gap-2xs">
+                                    {children}
+                                </nav>
+                            </DrawerBody>
+                        </DrawerContent>
+                    </NavbarContext.Provider>
+                </Drawer>
+            ));
 
         const nav = children && (
             <nav
