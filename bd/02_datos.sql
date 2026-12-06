@@ -63,6 +63,15 @@ INSERT INTO `categories` VALUES (7,'Amontillado'),(3,'Blanco seco'),(5,'Fino'),(
 UNLOCK TABLES;
 
 --
+-- Dumping data for table `contact_attempts`
+--
+
+LOCK TABLES `contact_attempts` WRITE;
+/*!40000 ALTER TABLE `contact_attempts` DISABLE KEYS */;
+/*!40000 ALTER TABLE `contact_attempts` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
 -- Dumping data for table `grapes`
 --
 
@@ -80,6 +89,15 @@ LOCK TABLES `guarantees_of_origin` WRITE;
 /*!40000 ALTER TABLE `guarantees_of_origin` DISABLE KEYS */;
 INSERT INTO `guarantees_of_origin` VALUES (1,'Jerez-Xérès-Sherry','DO','Marco de Jerez (Cádiz)','Consejo Regulador de Jerez-Xérès-Sherry y Manzanilla-Sanlúcar',1933,'https://www.sherry.wine','Vinos generosos criados en el Marco de Jerez por el sistema de criaderas y soleras.',0),(2,'Manzanilla-Sanlúcar de Barrameda','DO','Sanlúcar de Barrameda (Cádiz)','Consejo Regulador de Jerez-Xérès-Sherry y Manzanilla-Sanlúcar',NULL,'https://www.sherry.wine','Manzanilla criada bajo velo de flor en Sanlúcar de Barrameda.',0),(3,'Montilla-Moriles','DO','Sur de Córdoba','Consejo Regulador de Montilla-Moriles',NULL,NULL,'Finos, amontillados y dulces de pedro ximénez del sur de Córdoba, casi siempre sin encabezar.',0),(4,'Condado de Huelva','DO','Huelva','Consejo Regulador del Condado de Huelva',NULL,NULL,NULL,0),(5,'Málaga','DO','Málaga','Consejo Regulador de Málaga, Sierras de Málaga y Pasas de Málaga',1933,NULL,'Vinos dulces y licorosos de moscatel y pedro ximénez.',0),(6,'Sierras de Málaga','DO','Málaga','Consejo Regulador de Málaga, Sierras de Málaga y Pasas de Málaga',NULL,NULL,'Vinos tranquilos (blancos, rosados y tintos) de la provincia de Málaga.',0),(7,'Pasas de Málaga','DOP','Axarquía y Manilva (Málaga)','Consejo Regulador de Málaga, Sierras de Málaga y Pasas de Málaga',NULL,NULL,'Pasas de moscatel de Alejandría secadas al sol en paseros.',0),(8,'Granada','DO','Granada','Consejo Regulador de Granada',NULL,NULL,NULL,0),(9,'Lebrija','DO','Sevilla','Consejo Regulador de Lebrija',NULL,NULL,NULL,0),(10,'Cádiz','VT','Cádiz',NULL,NULL,NULL,NULL,0);
 /*!40000 ALTER TABLE `guarantees_of_origin` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Dumping data for table `invoice_series`
+--
+
+LOCK TABLES `invoice_series` WRITE;
+/*!40000 ALTER TABLE `invoice_series` DISABLE KEYS */;
+/*!40000 ALTER TABLE `invoice_series` ENABLE KEYS */;
 UNLOCK TABLES;
 
 --
@@ -214,7 +232,7 @@ UNLOCK TABLES;
 
 LOCK TABLES `users` WRITE;
 /*!40000 ALTER TABLE `users` DISABLE KEYS */;
-INSERT INTO `users` VALUES (1,'Administrador','Demo','1980-01-01','$2b$10$/K4Edz2UU3nTYQhXksGW5.k940m8qLmCruCs7mazPoK03nhJsRDs.',NULL,'admin@jotron.com',NULL,'Administrador',1,'2026-11-15 16:56:56'),(2,'Editor','Demo','1985-01-01','$2b$10$InPsKVPN6I3CGbTqYQch0OLds0Gb7cdpn0RaudsqfWbkGeCkOqgeO',NULL,'editor@jotron.com',NULL,'Editor',1,'2026-11-15 16:56:56'),(3,'Cliente','Demo','1990-01-01','$2b$10$daUy4RRxKxWduXveOrIEneO0.k8DaRNtjnqLa9cQsbHnwJOSbCXPC',NULL,'user@jotron.com',NULL,'Cliente',1,'2026-11-15 16:56:56'),(4,'Juan','Pérez Moreno','1985-05-15','$2b$12$np1ijVf7JBm67X2IIJmHl.AqGEd.YVbEmHB9tExZIo6.ljTgUaOmS','28764512E','juan.perez@example.com','600123456','Cliente',1,'2026-11-15 16:56:56'),(5,'Ana','Gómez Ruiz','1990-08-20','$2b$12$np1ijVf7JBm67X2IIJmHl.AqGEd.YVbEmHB9tExZIo6.ljTgUaOmS','74851236J','ana.gomez@example.com','600654321','Cliente',1,'2026-11-15 16:56:56'),(6,'Luis','Martínez Soto','1975-12-30','$2b$12$np1ijVf7JBm67X2IIJmHl.AqGEd.YVbEmHB9tExZIo6.ljTgUaOmS','25098734F','luis.martinez@example.com','600987654','Editor',1,'2026-11-15 16:56:56'),(7,'Laura','Torres Gil','1983-11-25','$2b$12$np1ijVf7JBm67X2IIJmHl.AqGEd.YVbEmHB9tExZIo6.ljTgUaOmS','25789456Q','laura.torres@example.com','600333444','Cliente',1,'2026-11-15 16:56:56'),(8,'Pedro','Ramírez Ortiz','1995-07-15','$2b$12$np1ijVf7JBm67X2IIJmHl.AqGEd.YVbEmHB9tExZIo6.ljTgUaOmS','77123987L','pedro.ramirez@example.com','600444555','Cliente',1,'2026-11-15 16:56:56'),(9,'Sofía','López Díaz','1987-09-05','$2b$12$np1ijVf7JBm67X2IIJmHl.AqGEd.YVbEmHB9tExZIo6.ljTgUaOmS','28654321R','sofia.lopez@example.com','600555666','Cliente',1,'2026-11-15 16:56:56'),(10,'Javier','García Luna','1991-04-18','$2b$12$np1ijVf7JBm67X2IIJmHl.AqGEd.YVbEmHB9tExZIo6.ljTgUaOmS','30987654F','javier.garcia@example.com','600666777','Cliente',1,'2026-11-15 16:56:56');
+INSERT INTO `users` VALUES (1,'Administrador','Demo','1980-01-01','$2b$10$SyxyjgaSmjdtxaijElYa8O/TBCRAnE25DWU1msCJKOiLexiclAd.G',NULL,'admin@jotron.com',NULL,'Administrador',1,'2026-12-06 08:10:38'),(2,'Editor','Demo','1985-01-01','$2b$10$XB72X7kCOan9/A9gdBUJoOwo8FpvD0Ls34gshcsyetDMawngCaMK2',NULL,'editor@jotron.com',NULL,'Editor',1,'2026-12-06 08:10:38'),(3,'Cliente','Demo','1990-01-01','$2b$10$4RNtQKsWoEa/fL0.eIkEf.zBq87fA0ItvviydJlf6BcoiMmburQce',NULL,'user@jotron.com',NULL,'Cliente',1,'2026-12-06 08:10:38'),(4,'Juan','Pérez Moreno','1985-05-15','$2b$12$ksoQYuD/KtlD/W/lh2chwO/4HTul7huXx.R0/yE1dxG9TCJo9XsXO','28764512E','juan.perez@example.com','600123456','Cliente',1,'2026-12-06 08:10:39'),(5,'Ana','Gómez Ruiz','1990-08-20','$2b$12$ksoQYuD/KtlD/W/lh2chwO/4HTul7huXx.R0/yE1dxG9TCJo9XsXO','74851236J','ana.gomez@example.com','600654321','Cliente',1,'2026-12-06 08:10:39'),(6,'Luis','Martínez Soto','1975-12-30','$2b$12$ksoQYuD/KtlD/W/lh2chwO/4HTul7huXx.R0/yE1dxG9TCJo9XsXO','25098734F','luis.martinez@example.com','600987654','Editor',1,'2026-12-06 08:10:39'),(7,'Laura','Torres Gil','1983-11-25','$2b$12$ksoQYuD/KtlD/W/lh2chwO/4HTul7huXx.R0/yE1dxG9TCJo9XsXO','25789456Q','laura.torres@example.com','600333444','Cliente',1,'2026-12-06 08:10:39'),(8,'Pedro','Ramírez Ortiz','1995-07-15','$2b$12$ksoQYuD/KtlD/W/lh2chwO/4HTul7huXx.R0/yE1dxG9TCJo9XsXO','77123987L','pedro.ramirez@example.com','600444555','Cliente',1,'2026-12-06 08:10:39'),(9,'Sofía','López Díaz','1987-09-05','$2b$12$ksoQYuD/KtlD/W/lh2chwO/4HTul7huXx.R0/yE1dxG9TCJo9XsXO','28654321R','sofia.lopez@example.com','600555666','Cliente',1,'2026-12-06 08:10:39'),(10,'Javier','García Luna','1991-04-18','$2b$12$ksoQYuD/KtlD/W/lh2chwO/4HTul7huXx.R0/yE1dxG9TCJo9XsXO','30987654F','javier.garcia@example.com','600666777','Cliente',1,'2026-12-06 08:10:39');
 /*!40000 ALTER TABLE `users` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -237,3 +255,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
+-- Dump completed on 2026-12-06  8:11:41

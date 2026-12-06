@@ -113,6 +113,22 @@ CREATE TABLE `categories` (
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
+-- Table structure for table `contact_attempts`
+--
+
+DROP TABLE IF EXISTS `contact_attempts`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `contact_attempts` (
+  `contact_attempt_id` int NOT NULL AUTO_INCREMENT,
+  `ip_hash` varchar(64) NOT NULL,
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`contact_attempt_id`),
+  KEY `ix_contact_attempts_ip` (`ip_hash`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
 -- Table structure for table `grapes`
 --
 
@@ -151,6 +167,20 @@ CREATE TABLE `guarantees_of_origin` (
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
+-- Table structure for table `invoice_series`
+--
+
+DROP TABLE IF EXISTS `invoice_series`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `invoice_series` (
+  `year` int NOT NULL,
+  `last_number` int NOT NULL DEFAULT '0',
+  PRIMARY KEY (`year`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
 -- Table structure for table `invoices`
 --
 
@@ -165,6 +195,8 @@ CREATE TABLE `invoices` (
   `tax_base` decimal(10,2) NOT NULL,
   `tax_amount` decimal(10,2) NOT NULL,
   `total` decimal(10,2) NOT NULL,
+  `kind` enum('Completa','Simplificada') NOT NULL DEFAULT 'Completa',
+  `snapshot` json NOT NULL,
   PRIMARY KEY (`invoice_id`),
   UNIQUE KEY `invoices_order_id_unique` (`order_id`),
   UNIQUE KEY `invoices_number_unique` (`number`),
@@ -232,6 +264,7 @@ CREATE TABLE `orders` (
   `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `shipping_date` date DEFAULT NULL,
   `payment_intent_id` varchar(64) DEFAULT NULL,
+  `blocked_from_status_id` int DEFAULT NULL,
   PRIMARY KEY (`order_id`),
   UNIQUE KEY `orders_payment_intent_id_unique` (`payment_intent_id`),
   KEY `orders_user_id_users_user_id_fk` (`user_id`),
@@ -240,7 +273,9 @@ CREATE TABLE `orders` (
   KEY `fk_order_shipping_type` (`shipping_type_id`),
   KEY `fk_order_status` (`status_id`),
   KEY `fk_order_cancellation_type` (`cancellation_type_id`),
+  KEY `fk_order_blocked_from_status` (`blocked_from_status_id`),
   CONSTRAINT `fk_order_billing_address` FOREIGN KEY (`billing_address_id`) REFERENCES `addresses` (`address_id`) ON UPDATE CASCADE,
+  CONSTRAINT `fk_order_blocked_from_status` FOREIGN KEY (`blocked_from_status_id`) REFERENCES `order_statuses` (`status_id`) ON DELETE SET NULL ON UPDATE CASCADE,
   CONSTRAINT `fk_order_cancellation_type` FOREIGN KEY (`cancellation_type_id`) REFERENCES `cancellation_types` (`cancellation_type_id`) ON DELETE SET NULL ON UPDATE CASCADE,
   CONSTRAINT `fk_order_shipping_address` FOREIGN KEY (`shipping_address_id`) REFERENCES `addresses` (`address_id`) ON UPDATE CASCADE,
   CONSTRAINT `fk_order_shipping_type` FOREIGN KEY (`shipping_type_id`) REFERENCES `shipping_types` (`shipping_type_id`) ON UPDATE CASCADE,
@@ -505,3 +540,4 @@ CREATE TABLE `wineries` (
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
+-- Dump completed on 2026-12-06  8:10:39
