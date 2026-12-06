@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { UNSHIPPABLE_POSTAL_CODE_MESSAGE } from '@/lib/geo/provinces';
 import { createAddressRequestSchema } from '@/lib/validations/address';
 import {
     DATOS_FORM_DEFAULTS,
@@ -78,6 +79,16 @@ describe('validateDatosForm', () => {
         if (!result.success)
             expect(result.errors.postalCode).toBe('El código postal tiene 5 dígitos');
     });
+
+    it.each(['35001', '38001', '51001', '52001'])(
+        'rechaza el código postal %s: no enviamos a Canarias, Ceuta ni Melilla',
+        (postalCode) => {
+            const result = validateDatosForm({ ...valid, postalCode }, { adding: true });
+            expect(result.success).toBe(false);
+            if (!result.success)
+                expect(result.errors.postalCode).toBe(UNSHIPPABLE_POSTAL_CODE_MESSAGE);
+        },
+    );
 
     it('rechaza un país distinto de España y un tipo de dirección inventado', () => {
         const result = validateDatosForm(

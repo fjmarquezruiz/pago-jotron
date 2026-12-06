@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { provinceFromPostalCode } from './provinces';
+import { isShippablePostalCode, provinceFromPostalCode } from './provinces';
 
 describe('provinceFromPostalCode', () => {
     it.each([
@@ -31,4 +31,14 @@ describe('provinceFromPostalCode', () => {
             expect(provinceFromPostalCode(postalCode)).toBeNull();
         },
     );
+});
+
+describe('isShippablePostalCode', () => {
+    it.each(['07001', '28013', '29005', '50001'])('envía a %s', (postalCode) => {
+        expect(isShippablePostalCode(postalCode)).toBe(true);
+    });
+
+    it.each(['35001', '38001', '51001', '52001'])('no envía a %s', (postalCode) => {
+        expect(isShippablePostalCode(postalCode)).toBe(false);
+    });
 });

@@ -22,7 +22,7 @@ export const FAQ_SECTIONS: FaqSection[] = [
             },
             {
                 question: '¿Enviáis fuera de España?',
-                answer: 'No. Solo enviamos a direcciones de España.',
+                answer: 'No. Solo enviamos a la Península y Baleares.',
             },
             {
                 question: '¿Puedo recoger mi pedido en la bodega?',

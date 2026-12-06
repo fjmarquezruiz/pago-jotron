@@ -1,6 +1,10 @@
 import '@/lib/validations/locale';
 import { z } from 'zod';
-import { provinceFromPostalCode } from '@/lib/geo/provinces';
+import {
+    isShippablePostalCode,
+    provinceFromPostalCode,
+    UNSHIPPABLE_POSTAL_CODE_MESSAGE,
+} from '@/lib/geo/provinces';
 import { MAX_ID } from '@/lib/validations/ids';
 
 /**
@@ -68,7 +72,8 @@ const addressFields = z.object({
         .refine(
             (value) => provinceFromPostalCode(value) !== null,
             'El código postal no corresponde a ninguna provincia (empieza entre 01 y 52)',
-        ),
+        )
+        .refine(isShippablePostalCode, UNSHIPPABLE_POSTAL_CODE_MESSAGE),
     city: requiredText('La localidad', 100),
     country: z
         .literal(ADDRESS_COUNTRY, `Solo enviamos a ${ADDRESS_COUNTRY}`)

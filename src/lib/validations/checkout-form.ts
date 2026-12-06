@@ -1,6 +1,10 @@
 import '@/lib/validations/locale';
 import { z } from 'zod';
-import { provinceFromPostalCode } from '@/lib/geo/provinces';
+import {
+    isShippablePostalCode,
+    provinceFromPostalCode,
+    UNSHIPPABLE_POSTAL_CODE_MESSAGE,
+} from '@/lib/geo/provinces';
 import {
     ADDRESS_COUNTRY,
     ADDRESS_TYPES,
@@ -72,7 +76,8 @@ const postalCodeField = z
     .refine(
         (value) => provinceFromPostalCode(value) !== null,
         'El código postal no corresponde a ninguna provincia (empieza entre 01 y 52)',
-    );
+    )
+    .refine(isShippablePostalCode, UNSHIPPABLE_POSTAL_CODE_MESSAGE);
 
 /**
  * Contacto del formulario: el mismo esquema que el `PATCH /api/cuenta/perfil` (`profileSchema`),
