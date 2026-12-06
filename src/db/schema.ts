@@ -15,6 +15,7 @@ import {
     foreignKey,
     tinyint,
     json,
+    index,
 } from 'drizzle-orm/mysql-core';
 
 /** Usuarios de la tienda: clientes, editores y administradores (RF1, RF2). */
@@ -568,5 +569,23 @@ export const auditLogs = mysqlTable(
         })
             .onUpdate('cascade')
             .onDelete('set null'),
+    }),
+);
+
+/**
+ * Envíos del formulario de contacto, para limitar cuántos hace una misma IP (RF11). Guarda una
+ * huella de la IP, no la IP, y las filas se borran al salir de la ventana.
+ */
+export const contactAttempts = mysqlTable(
+    'contact_attempts',
+    {
+        id: int('contact_attempt_id').autoincrement().primaryKey(),
+        ipHash: varchar('ip_hash', { length: 64 }).notNull(),
+        createdAt: datetime('created_at', { mode: 'string' })
+            .notNull()
+            .default(sql`CURRENT_TIMESTAMP`),
+    },
+    (t) => ({
+        ixIpHash: index('ix_contact_attempts_ip').on(t.ipHash),
     }),
 );
