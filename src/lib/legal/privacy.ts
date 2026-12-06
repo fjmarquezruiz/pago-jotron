@@ -8,7 +8,7 @@ import type { LegalDocument } from './types';
 export const PRIVACY_POLICY: LegalDocument = {
     path: '/privacidad',
     title: 'Política de privacidad',
-    updatedAt: '2026-12-03',
+    updatedAt: '2026-12-05',
     sections: [
         {
             id: 'responsable',
@@ -29,6 +29,7 @@ export const PRIVACY_POLICY: LegalDocument = {
                         'Pago: los datos de la tarjeta los recoge directamente la pasarela de pago. No pasan por nuestro servidor.',
                     ],
                 },
+                'Si nos escribes desde el formulario de contacto, recibimos por correo tu nombre, correo, teléfono (si lo indicas) y mensaje para responderte. Para evitar abusos guardamos durante una hora una huella cifrada de tu dirección IP.',
                 'La fecha de nacimiento que indicas en la pantalla de verificación de edad no se guarda: solo recordamos que la verificación es correcta.',
             ],
         },
@@ -64,6 +65,7 @@ export const PRIVACY_POLICY: LegalDocument = {
                     list: [
                         'Stripe: cobro con tarjeta.',
                         'Proveedores de alojamiento web, base de datos y correo electrónico.',
+                        'OpenFreeMap: mapa de la página de contacto. Al cargarlo, tu navegador le envía tu dirección IP.',
                         'La empresa de transporte que entrega tu pedido.',
                     ],
                 },

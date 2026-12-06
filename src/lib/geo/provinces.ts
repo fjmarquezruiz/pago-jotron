@@ -73,3 +73,24 @@ export function provinceFromPostalCode(postalCode: string): string | null {
     if (!/^\d{5}$/.test(postalCode)) return null;
     return PROVINCES[postalCode.slice(0, 2)] ?? null;
 }
+
+/** Códigos de provincia a los que no enviamos: Las Palmas, Santa Cruz de Tenerife, Ceuta y Melilla. */
+const UNSERVED_PROVINCE_CODES: readonly string[] = ['35', '38', '51', '52'];
+
+/**
+ * Si enviamos a ese código postal: solo a la Península y Baleares.
+ *
+ * @param postalCode - Código postal de 5 dígitos.
+ * @returns `false` si es de Canarias, Ceuta o Melilla.
+ *
+ * @example
+ * isShippablePostalCode('07001'); // true
+ * isShippablePostalCode('35001'); // false
+ */
+export function isShippablePostalCode(postalCode: string): boolean {
+    return !UNSERVED_PROVINCE_CODES.includes(postalCode.slice(0, 2));
+}
+
+/** Mensaje cuando el código postal es de un destino al que no enviamos. */
+export const UNSHIPPABLE_POSTAL_CODE_MESSAGE =
+    'Solo enviamos a la Península y Baleares. No podemos enviar a Canarias, Ceuta ni Melilla';

@@ -1,3 +1,4 @@
+import { isShippablePostalCode } from '@/lib/geo/provinces';
 import { cheapestDelivery, type ShippingOptionInput } from '@/lib/catalog/shipping';
 import type { CheckoutProfile } from '@/lib/validations/checkout-state';
 import type { DatosFormErrors, DatosFormValues } from '@/lib/validations/checkout-form';
@@ -7,6 +8,7 @@ import type { ProfileInput } from '@/lib/validations/profile';
 export interface AddressRef {
     id: number;
     addressType: 'Envío' | 'Facturación';
+    postalCode: string;
 }
 
 /**
@@ -46,7 +48,10 @@ export function resolveShippingAddressId(
     addresses: readonly AddressRef[],
     stored: number | null,
 ): number | null {
-    const shipping = addresses.filter((address) => address.addressType === 'Envío');
+    // Solo se puede elegir una de Envío a la que enviamos: las de Canarias, Ceuta y Melilla no.
+    const shipping = addresses.filter(
+        (address) => address.addressType === 'Envío' && isShippablePostalCode(address.postalCode),
+    );
     if (stored !== null && shipping.some((address) => address.id === stored)) return stored;
     return shipping[0]?.id ?? null;
 }

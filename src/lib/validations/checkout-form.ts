@@ -1,6 +1,10 @@
 import '@/lib/validations/locale';
 import { z } from 'zod';
-import { provinceFromPostalCode } from '@/lib/geo/provinces';
+import {
+    isShippablePostalCode,
+    provinceFromPostalCode,
+    UNSHIPPABLE_POSTAL_CODE_MESSAGE,
+} from '@/lib/geo/provinces';
 import {
     ADDRESS_COUNTRY,
     ADDRESS_TYPES,
@@ -86,17 +90,28 @@ export const contactFormSchema = profileSchema;
  * obligatorios aunque Figma los pinte como "Opcional": la API (`addressSchema`) los exige. El
  * destinatario no es un campo: sale del nombre y apellidos del contacto (`toAddressRequest`).
  */
-export const addressFormSchema = z.object({
-    streetType: z.enum(STREET_TYPES, 'Elige un tipo de vía'),
-    streetName: requiredField('Escribe el nombre de la vía', 100),
-    number: requiredField('Escribe el número', 10),
-    floor: z.string().trim().max(20, 'El piso admite como mucho 20 caracteres'),
-    postalCode: postalCodeField,
-    city: requiredField('Escribe la ciudad', 100),
-    country: z.literal(ADDRESS_COUNTRY, `Solo enviamos a ${ADDRESS_COUNTRY}`),
-    addressPhone: phoneSchema,
-    addressType: z.enum(ADDRESS_TYPES, 'Elige un tipo de dirección'),
-});
+export const addressFormSchema = z
+    .object({
+        streetType: z.enum(STREET_TYPES, 'Elige un tipo de vía'),
+        streetName: requiredField('Escribe el nombre de la vía', 100),
+        number: requiredField('Escribe el número', 10),
+        floor: z.string().trim().max(20, 'El piso admite como mucho 20 caracteres'),
+        postalCode: postalCodeField,
+        city: requiredField('Escribe la ciudad', 100),
+        country: z.literal(ADDRESS_COUNTRY, `Solo enviamos a ${ADDRESS_COUNTRY}`),
+        addressPhone: phoneSchema,
+        addressType: z.enum(ADDRESS_TYPES, 'Elige un tipo de dirección'),
+    })
+    // Solo las de Envío tienen zona: una de Facturación de Canarias, Ceuta o Melilla se guarda.
+    .superRefine((data, ctx) => {
+        if (data.addressType === 'Envío' && !isShippablePostalCode(data.postalCode)) {
+            ctx.addIssue({
+                code: 'custom',
+                path: ['postalCode'],
+                message: UNSHIPPABLE_POSTAL_CODE_MESSAGE,
+            });
+        }
+    });
 
 /** La dirección del formulario ya validada y normalizada. */
 export type AddressFormOutput = z.output<typeof addressFormSchema>;

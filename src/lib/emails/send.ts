@@ -8,6 +8,8 @@ export interface EmailMessage {
     html: string;
     /** Versión en texto plano, para los clientes que no pintan HTML. */
     text: string;
+    /** A quién responde el destinatario (formulario de contacto). */
+    replyTo?: string;
 }
 
 /**

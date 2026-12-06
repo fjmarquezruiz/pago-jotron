@@ -6,6 +6,10 @@ describe('isPublicPath', () => {
         expect(isPublicPath('/')).toBe(true);
         expect(isPublicPath('/productos/fino')).toBe(true);
         expect(isPublicPath('/carrito')).toBe(true);
+        expect(isPublicPath('/contacto')).toBe(true);
+        expect(isPublicPath('/la-bodega')).toBe(true);
+        expect(isPublicPath('/preguntas-frecuentes')).toBe(true);
+        expect(isPublicPath('/api/contacto')).toBe(true);
         expect(isPublicPath('/api/auth/session')).toBe(true);
         expect(isPublicPath('/api/carrito/lineas')).toBe(true);
     });

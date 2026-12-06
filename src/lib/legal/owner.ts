@@ -13,6 +13,6 @@ export const SITE_OWNER = {
     legalName: PENDING,
     taxId: PENDING,
     registry: PENDING,
-    email: PENDING,
+    email: PICKUP_POINT.email,
     address: `${PICKUP_POINT.street}, ${PICKUP_POINT.locality}`,
 } as const;

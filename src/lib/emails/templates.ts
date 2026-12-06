@@ -3,6 +3,7 @@ import { formatOrderMoment } from '@/lib/orders/dates';
 import { orderNumber } from '@/lib/orders/format';
 import { PICKUP_POINT } from '@/lib/pickup';
 import type { OrderEmailData } from '@/lib/db/queries';
+import type { ContactValues } from '@/lib/validations/contact';
 import type { EmailMessage } from './send';
 
 /** Qué pasó con el dinero de un pedido anulado (`RefundOutcome` de `changeOrderStatus`). */
@@ -154,5 +155,28 @@ export function orderCancelledEmail(order: OrderEmailData, refund: RefundNotice)
             escapeHtml(outro),
         ]),
         text: plain(intro, money, outro),
+    };
+}
+
+/**
+ * Correo que recibe la bodega con un mensaje del formulario de contacto. "Responder" va a quien
+ * escribió.
+ *
+ * @param values - Datos ya validados con `contactSchema`.
+ */
+export function contactEmail({ name, email, phone, subject, message }: ContactValues): Content {
+    const fields = [
+        `Nombre: ${name}`,
+        `Correo: ${email}`,
+        ...(phone ? [`Teléfono: ${phone}`] : []),
+    ];
+    return {
+        subject: `Contacto web: ${subject}`,
+        replyTo: email,
+        html: layout(subject, [
+            fields.map(escapeHtml).join('<br>'),
+            escapeHtml(message).replace(/\r?\n/g, '<br>'),
+        ]),
+        text: [...fields, '', message].join('\n'),
     };
 }

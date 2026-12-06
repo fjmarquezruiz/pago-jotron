@@ -1,6 +1,10 @@
 import '@/lib/validations/locale';
 import { z } from 'zod';
-import { provinceFromPostalCode } from '@/lib/geo/provinces';
+import {
+    isShippablePostalCode,
+    provinceFromPostalCode,
+    UNSHIPPABLE_POSTAL_CODE_MESSAGE,
+} from '@/lib/geo/provinces';
 import { MAX_ID } from '@/lib/validations/ids';
 
 /**
@@ -77,6 +81,23 @@ const addressFields = z.object({
 });
 
 /**
+ * Solo enviamos a la Península y Baleares: el código postal de una dirección de Envío no puede ser
+ * de Canarias, Ceuta ni Melilla. Una de Facturación sí (el cliente factura donde reside).
+ */
+function checkShippableZone(
+    data: { postalCode: string; addressType: string },
+    ctx: z.core.$RefinementCtx<unknown>,
+) {
+    if (data.addressType === 'Envío' && !isShippablePostalCode(data.postalCode)) {
+        ctx.addIssue({
+            code: 'custom',
+            path: ['postalCode'],
+            message: UNSHIPPABLE_POSTAL_CODE_MESSAGE,
+        });
+    }
+}
+
+/**
  * Añade la provincia, que sale del código postal (`provinceFromPostalCode`) y no de lo que mande
  * el cliente: así no puede contradecirlo. Solo se llama con el código ya validado.
  */
@@ -92,7 +113,7 @@ function withProvince<T extends { postalCode: string }>(data: T) {
  * normalizado, solo con los 9 dígitos. El piso vacío se guarda como `null`. Lo que sobra (un
  * `userId`, un `id`) también se ignora: la cuenta sale siempre de la sesión.
  */
-export const addressSchema = addressFields.transform(withProvince);
+export const addressSchema = addressFields.superRefine(checkShippableZone).transform(withProvince);
 
 export type AddressInput = z.infer<typeof addressSchema>;
 
@@ -103,6 +124,7 @@ export type AddressInput = z.infer<typeof addressSchema>;
  */
 export const createAddressRequestSchema = addressFields
     .extend({ replaces: z.number().int().min(1).max(MAX_ID).optional() })
+    .superRefine(checkShippableZone)
     .transform(withProvince);
 
 export type CreateAddressRequest = z.infer<typeof createAddressRequestSchema>;

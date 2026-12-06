@@ -24,6 +24,8 @@ test.describe('RF6: el carrito del cliente', () => {
     test('lo que añado como anónimo sigue ahí al iniciar sesión, en otro dispositivo y tras cerrarla', async ({
         browser,
     }) => {
+        // Dos dispositivos y tres inicios de sesión: necesita más que los 120 s por defecto.
+        test.setTimeout(240_000);
         const device = await newDevice(browser);
         const page = await device.newPage();
 

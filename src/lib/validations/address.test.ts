@@ -92,13 +92,31 @@ describe('addressSchema', () => {
     });
 
     describe('código postal', () => {
-        it.each(['01001', '08001', '28013', '29005', '52001'])('acepta %s', (postalCode) => {
-            expect(parse({ postalCode }).success).toBe(true);
-        });
+        it.each(['01001', '07001', '08001', '28013', '29005', '50001'])(
+            'acepta %s',
+            (postalCode) => {
+                expect(parse({ postalCode }).success).toBe(true);
+            },
+        );
 
         it.each(['00500', '53001', '99999'])('rechaza %s: la provincia no existe', (postalCode) => {
             expect(errorPaths({ postalCode })).toEqual(['postalCode']);
         });
+
+        it.each(['35001', '38001', '51001', '52001'])(
+            'rechaza %s en una dirección de Envío: no enviamos a Canarias, Ceuta ni Melilla',
+            (postalCode) => {
+                expect(errorPaths({ postalCode, addressType: 'Envío' })).toEqual(['postalCode']);
+                expect(errorPaths({ postalCode })).toEqual(['postalCode']); // Envío por defecto
+            },
+        );
+
+        it.each(['35001', '38001', '51001', '52001'])(
+            'acepta %s en una dirección de Facturación',
+            (postalCode) => {
+                expect(parse({ postalCode, addressType: 'Facturación' }).success).toBe(true);
+            },
+        );
 
         it.each(['2900', '290055', '2900a', '29 005', ''])(
             'rechaza %j: no son 5 dígitos',

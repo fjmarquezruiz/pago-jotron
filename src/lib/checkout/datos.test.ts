@@ -27,9 +27,9 @@ const express = {
     maxDeliveryDays: 1,
 };
 
-const ship: AddressRef = { id: 10, addressType: 'Envío' };
-const ship2: AddressRef = { id: 11, addressType: 'Envío' };
-const bill: AddressRef = { id: 20, addressType: 'Facturación' };
+const ship: AddressRef = { id: 10, addressType: 'Envío', postalCode: '29005' };
+const ship2: AddressRef = { id: 11, addressType: 'Envío', postalCode: '07001' };
+const bill: AddressRef = { id: 20, addressType: 'Facturación', postalCode: '35001' };
 
 describe('resolveShippingTypeId', () => {
     it('elige la más barata si no hay nada guardado', () => {
@@ -66,6 +66,11 @@ describe('resolveShippingAddressId', () => {
     });
     it('ignora una guardada que ya no existe', () => {
         expect(resolveShippingAddressId([ship], 99)).toBe(10);
+    });
+    it('no elige una de Envío de Canarias, Ceuta o Melilla', () => {
+        const canarias: AddressRef = { id: 30, addressType: 'Envío', postalCode: '35001' };
+        expect(resolveShippingAddressId([canarias, ship], 30)).toBe(10);
+        expect(resolveShippingAddressId([canarias], null)).toBeNull();
     });
 });
 

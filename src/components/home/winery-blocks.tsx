@@ -13,8 +13,8 @@ const BLOCKS = [
         imageClass: 'xl:col-span-2 xl:aspect-[636/358]',
     },
     {
-        title: 'Bodega con más de 100 años de tradición',
-        text: 'Con más de 100 años de tradición, nuestra bodega celebra un legado de calidad y sostenibilidad. Cada botella cuenta una historia de pasión y dedicación, con vinos que reflejan un siglo de compromiso con la excelencia.',
+        title: 'Bodega con 225 años de tradición',
+        text: 'Con 225 años de tradición, nuestra bodega celebra un legado de calidad y sostenibilidad. Cada botella cuenta una historia de pasión y dedicación, con vinos que reflejan más de dos siglos de compromiso con la excelencia.',
         image: 'bodega-fachada',
         alt: 'Fachada encalada de una bodega con dos tinajas de barro',
         // A 1024 px la foto va a la izquierda del texto; en los demás anchos, detrás.

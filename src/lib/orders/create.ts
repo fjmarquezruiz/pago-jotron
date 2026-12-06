@@ -26,6 +26,7 @@
  * debe saber que, si el cobro falla, pasan a 'Anulado'.
  */
 import { needsShippingAddress } from '@/lib/catalog/shipping';
+import { isShippablePostalCode, UNSHIPPABLE_POSTAL_CODE_MESSAGE } from '@/lib/geo/provinces';
 import { notifyOrderConfirmed } from '@/lib/emails/order-emails';
 import { db } from '@/db';
 import { cartFingerprint } from '@/lib/orders/fingerprint';
@@ -78,6 +79,7 @@ export type CreateOrderFailureCode =
     | 'empty_cart' // 400
     | 'shipping_not_found' // 404
     | 'address_not_found' // 404
+    | 'unshippable_address' // 422: la dirección de envío es de una zona a la que no enviamos
     | 'billing_not_found' // 404
     | 'payment_not_found' // 404: el PaymentIntent no existe en Stripe
     | 'payment_forbidden' // 403: el PaymentIntent es de otra cuenta
@@ -298,6 +300,8 @@ export async function createOrder(
     // Una dirección de Facturación no sirve para recibir el pedido (aunque sea de este cliente).
     if (needsShippingAddress(shipping) && address?.addressType !== 'Envío')
         return reject('address_not_found', 'La dirección de envío no existe');
+    if (address && !isShippablePostalCode(address.postalCode))
+        return reject('unshippable_address', UNSHIPPABLE_POSTAL_CODE_MESSAGE);
     if (billingId === null || (billingId !== shipTo && billing?.addressType !== 'Facturación'))
         return reject('billing_not_found', 'La dirección de facturación no existe');
 

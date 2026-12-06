@@ -19,6 +19,11 @@ const PUBLIC_PREFIXES = [
     '/condiciones',
     '/privacidad',
     '/cookies',
+    // Páginas informativas (RF11): sin sesión, pero con la verificación de edad.
+    '/contacto',
+    '/la-bodega',
+    '/preguntas-frecuentes',
+    '/api/contacto',
 ];
 /** Rutas que se pueden ver sin haber verificado la edad: acceso, API, la propia verificación y páginas legales. */
 const AGE_GATE_EXEMPT = [
