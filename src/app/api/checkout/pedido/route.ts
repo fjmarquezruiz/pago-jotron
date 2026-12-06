@@ -18,6 +18,7 @@ const FAILURE_STATUS: Record<CreateOrderFailureCode, number> = {
     empty_cart: 400,
     shipping_not_found: 404,
     address_not_found: 404,
+    unshippable_address: 422,
     billing_not_found: 404,
     payment_not_found: 404,
     payment_forbidden: 403,

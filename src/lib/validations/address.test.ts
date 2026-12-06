@@ -104,9 +104,17 @@ describe('addressSchema', () => {
         });
 
         it.each(['35001', '38001', '51001', '52001'])(
-            'rechaza %s: no enviamos a Canarias, Ceuta ni Melilla',
+            'rechaza %s en una dirección de Envío: no enviamos a Canarias, Ceuta ni Melilla',
             (postalCode) => {
-                expect(errorPaths({ postalCode })).toEqual(['postalCode']);
+                expect(errorPaths({ postalCode, addressType: 'Envío' })).toEqual(['postalCode']);
+                expect(errorPaths({ postalCode })).toEqual(['postalCode']); // Envío por defecto
+            },
+        );
+
+        it.each(['35001', '38001', '51001', '52001'])(
+            'acepta %s en una dirección de Facturación',
+            (postalCode) => {
+                expect(parse({ postalCode, addressType: 'Facturación' }).success).toBe(true);
             },
         );
 

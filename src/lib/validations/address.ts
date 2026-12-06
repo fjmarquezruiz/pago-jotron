@@ -72,14 +72,30 @@ const addressFields = z.object({
         .refine(
             (value) => provinceFromPostalCode(value) !== null,
             'El código postal no corresponde a ninguna provincia (empieza entre 01 y 52)',
-        )
-        .refine(isShippablePostalCode, UNSHIPPABLE_POSTAL_CODE_MESSAGE),
+        ),
     city: requiredText('La localidad', 100),
     country: z
         .literal(ADDRESS_COUNTRY, `Solo enviamos a ${ADDRESS_COUNTRY}`)
         .default(ADDRESS_COUNTRY),
     addressType: z.enum(ADDRESS_TYPES, 'Elige un tipo de dirección válido').default('Envío'),
 });
+
+/**
+ * Solo enviamos a la Península y Baleares: el código postal de una dirección de Envío no puede ser
+ * de Canarias, Ceuta ni Melilla. Una de Facturación sí (el cliente factura donde reside).
+ */
+function checkShippableZone(
+    data: { postalCode: string; addressType: string },
+    ctx: z.core.$RefinementCtx<unknown>,
+) {
+    if (data.addressType === 'Envío' && !isShippablePostalCode(data.postalCode)) {
+        ctx.addIssue({
+            code: 'custom',
+            path: ['postalCode'],
+            message: UNSHIPPABLE_POSTAL_CODE_MESSAGE,
+        });
+    }
+}
 
 /**
  * Añade la provincia, que sale del código postal (`provinceFromPostalCode`) y no de lo que mande
@@ -97,7 +113,7 @@ function withProvince<T extends { postalCode: string }>(data: T) {
  * normalizado, solo con los 9 dígitos. El piso vacío se guarda como `null`. Lo que sobra (un
  * `userId`, un `id`) también se ignora: la cuenta sale siempre de la sesión.
  */
-export const addressSchema = addressFields.transform(withProvince);
+export const addressSchema = addressFields.superRefine(checkShippableZone).transform(withProvince);
 
 export type AddressInput = z.infer<typeof addressSchema>;
 
@@ -108,6 +124,7 @@ export type AddressInput = z.infer<typeof addressSchema>;
  */
 export const createAddressRequestSchema = addressFields
     .extend({ replaces: z.number().int().min(1).max(MAX_ID).optional() })
+    .superRefine(checkShippableZone)
     .transform(withProvince);
 
 export type CreateAddressRequest = z.infer<typeof createAddressRequestSchema>;

@@ -53,6 +53,7 @@ vi.mock('@/lib/payments', async (importOriginal) => ({
     cancel: (...a: unknown[]) => cancel(...a),
 }));
 
+import { UNSHIPPABLE_POSTAL_CODE_MESSAGE } from '@/lib/geo/provinces';
 import { PaymentError } from '@/lib/payments';
 import type { CheckoutOrderRequest } from '@/lib/validations/checkout';
 import { createOrder } from './create';
@@ -105,9 +106,9 @@ beforeEach(() => {
         .mockReset()
         .mockImplementation(async (_user, id) =>
             id === 3
-                ? { id: 3, addressType: 'Envío' }
+                ? { id: 3, addressType: 'Envío', postalCode: '29005' }
                 : id === 8
-                  ? { id: 8, addressType: 'Facturación' }
+                  ? { id: 8, addressType: 'Facturación', postalCode: '29005' }
                   : null,
         );
     getOrderByPaymentIntent.mockReset().mockResolvedValue(null);
@@ -564,8 +565,29 @@ describe('createOrder: validaciones comunes', () => {
         expect(getUserAddress).toHaveBeenCalledWith(USER, 3);
     });
 
+    it.each(['35001', '38001', '51001', '52001'])(
+        'dirección de envío guardada con CP %s: se rechaza y no se crea el pedido',
+        async (postalCode) => {
+            getUserAddress.mockImplementation(async (_u, id) => ({
+                id,
+                addressType: 'Envío',
+                postalCode,
+            }));
+            expect(await createOrder(USER, transfer)).toMatchObject({
+                ok: false,
+                code: 'unshippable_address',
+                message: UNSHIPPABLE_POSTAL_CODE_MESSAGE,
+            });
+            expect(transaction).not.toHaveBeenCalled();
+        },
+    );
+
     it('dirección de envío de tipo Facturación: se rechaza aunque sea del cliente', async () => {
-        getUserAddress.mockImplementation(async (_u, id) => ({ id, addressType: 'Facturación' }));
+        getUserAddress.mockImplementation(async (_u, id) => ({
+            id,
+            addressType: 'Facturación',
+            postalCode: '29005',
+        }));
         expect(await createOrder(USER, transfer)).toMatchObject({
             ok: false,
             code: 'address_not_found',
@@ -592,13 +614,17 @@ describe('createOrder: validaciones comunes', () => {
     });
 
     it('facturación que es de tipo Envío o no existe', async () => {
-        getUserAddress.mockImplementation(async (_u, id) => ({ id, addressType: 'Envío' }));
+        getUserAddress.mockImplementation(async (_u, id) => ({
+            id,
+            addressType: 'Envío',
+            postalCode: '29005',
+        }));
         expect(await createOrder(USER, { ...transfer, billingAddressId: 8 })).toMatchObject({
             ok: false,
             code: 'billing_not_found',
         });
         getUserAddress.mockImplementation(async (_u, id) =>
-            id === 3 ? { id, addressType: 'Envío' } : null,
+            id === 3 ? { id, addressType: 'Envío', postalCode: '29005' } : null,
         );
         expect(await createOrder(USER, { ...transfer, billingAddressId: 9 })).toMatchObject({
             code: 'billing_not_found',
@@ -611,7 +637,11 @@ describe('createOrder: recogida en bodega', () => {
 
     beforeEach(() => {
         getShippingTypeById.mockResolvedValue(pickup);
-        getUserAddress.mockImplementation(async (_u, id) => ({ id, addressType: 'Facturación' }));
+        getUserAddress.mockImplementation(async (_u, id) => ({
+            id,
+            addressType: 'Facturación',
+            postalCode: '29005',
+        }));
     });
 
     it('guarda el pedido sin dirección de envío, aunque llegue una', async () => {
@@ -632,7 +662,11 @@ describe('createOrder: recogida en bodega', () => {
     });
 
     it('una facturación de tipo Envío no vale', async () => {
-        getUserAddress.mockImplementation(async (_u, id) => ({ id, addressType: 'Envío' }));
+        getUserAddress.mockImplementation(async (_u, id) => ({
+            id,
+            addressType: 'Envío',
+            postalCode: '29005',
+        }));
         expect(await createOrder(USER, { ...transfer, billingAddressId: 8 })).toMatchObject({
             code: 'billing_not_found',
         });

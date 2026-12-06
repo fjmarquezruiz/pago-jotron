@@ -83,10 +83,24 @@ describe('validateDatosForm', () => {
     it.each(['35001', '38001', '51001', '52001'])(
         'rechaza el código postal %s: no enviamos a Canarias, Ceuta ni Melilla',
         (postalCode) => {
-            const result = validateDatosForm({ ...valid, postalCode }, { adding: true });
+            const result = validateDatosForm(
+                { ...valid, postalCode, addressType: 'Envío' },
+                { adding: true },
+            );
             expect(result.success).toBe(false);
             if (!result.success)
                 expect(result.errors.postalCode).toBe(UNSHIPPABLE_POSTAL_CODE_MESSAGE);
+        },
+    );
+
+    it.each(['35001', '38001', '51001', '52001'])(
+        'acepta el código postal %s en una dirección de Facturación',
+        (postalCode) => {
+            const result = validateDatosForm(
+                { ...valid, postalCode, addressType: 'Facturación' },
+                { adding: true },
+            );
+            expect(result.success).toBe(true);
         },
     );
 
