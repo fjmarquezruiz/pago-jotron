@@ -96,3 +96,27 @@ export const loginSchema = z.object({
 });
 
 export type LoginInput = z.infer<typeof loginSchema>;
+
+/** Petición del enlace de recuperación (CU16): formulario y `POST /api/auth/recuperar`. */
+export const forgotPasswordSchema = z.object({ email: loginSchema.shape.email });
+
+export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>;
+
+/** Cuerpo de `POST /api/auth/restablecer`: el token del enlace y la contraseña nueva. */
+export const resetPasswordSchema = z.object({
+    token: z.string().min(1),
+    password: newPasswordSchema,
+});
+
+/** Formulario de la contraseña nueva: los mismos requisitos que el registro, y repetida. */
+export const resetPasswordFormSchema = z
+    .object({
+        password: newPasswordSchema,
+        confirmPassword: z.string().min(1, 'Repite tu contraseña'),
+    })
+    .refine((data) => !data.confirmPassword || data.password === data.confirmPassword, {
+        path: ['confirmPassword'],
+        message: 'Las contraseñas no coinciden',
+    });
+
+export type ResetPasswordFormInput = z.infer<typeof resetPasswordFormSchema>;

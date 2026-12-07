@@ -3,6 +3,7 @@ import { getServerSession } from 'next-auth';
 import { redirect } from 'next/navigation';
 import { AuthShell } from '@/components/auth/auth-shell';
 import { LoginForm } from '@/components/auth/login-form';
+import { Alert } from '@/components/ui/alert';
 import { safeCallbackUrl } from '@/lib/auth/redirect';
 import { authOptions } from '@/lib/auth-options';
 
@@ -10,7 +11,7 @@ export const metadata: Metadata = {
     title: 'Iniciar sesión | Pago de Jotrón',
 };
 
-type Props = { searchParams: { callbackUrl?: string | string[] } };
+type Props = { searchParams: { callbackUrl?: string | string[]; aviso?: string | string[] } };
 
 /** Pantalla de inicio de sesión. Si ya hay sesión, redirige a `callbackUrl` (saneado). */
 export default async function LoginPage({ searchParams }: Props) {
@@ -28,6 +29,10 @@ export default async function LoginPage({ searchParams }: Props) {
                     Inicia sesión en tu cuenta
                 </p>
             </div>
+
+            {searchParams.aviso === 'contrasena-actualizada' && (
+                <Alert type="success">Contraseña actualizada. Inicia sesión con la nueva.</Alert>
+            )}
 
             <LoginForm callbackUrl={callbackUrl} />
         </AuthShell>

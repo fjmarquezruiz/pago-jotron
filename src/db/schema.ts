@@ -589,3 +589,29 @@ export const contactAttempts = mysqlTable(
         ixIpHash: index('ix_contact_attempts_ip').on(t.ipHash),
     }),
 );
+
+/**
+ * Enlaces de recuperación de contraseña (CU16). Guarda el SHA-256 del token, no el token: quien lea
+ * la tabla no puede usar el enlace. Cada cuenta tiene como mucho uno, caduca y solo sirve una vez.
+ */
+export const passwordResetTokens = mysqlTable(
+    'password_reset_tokens',
+    {
+        id: int('password_reset_token_id').autoincrement().primaryKey(),
+        userId: int('user_id').notNull(),
+        tokenHash: varchar('token_hash', { length: 64 }).notNull(),
+        // En UTC, como el resto de las fechas (ver `src/db/index.ts`).
+        expiresAt: datetime('expires_at', { mode: 'string' }).notNull(),
+        usedAt: datetime('used_at', { mode: 'string' }),
+    },
+    (t) => ({
+        uqTokenHash: unique('uq_password_reset_tokens_hash').on(t.tokenHash),
+        fkUser: foreignKey({
+            name: 'fk_passwordresettokens_user',
+            columns: [t.userId],
+            foreignColumns: [users.id],
+        })
+            .onUpdate('cascade')
+            .onDelete('cascade'),
+    }),
+);

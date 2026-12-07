@@ -1,6 +1,7 @@
 import { db } from '@/db';
 import { anonymizeUser, getOpenOrder } from '@/lib/db/account';
 import { lockActiveAdminIds, lockUserAccess } from '@/lib/db/admin-users';
+import { deleteResetTokens } from '@/lib/db/password-reset';
 import { insertAuditLogQuery } from '@/lib/db/queries';
 import { userNumber } from '@/lib/admin/users';
 import { orderNumber } from '@/lib/orders/format';
@@ -59,6 +60,7 @@ export async function deleteOwnAccount(userId: number): Promise<DeleteAccountRes
             return fail('last_admin', 'Siempre debe quedar al menos un administrador');
 
         await anonymizeUser(tx, userId);
+        await deleteResetTokens(tx, userId);
         await insertAuditLogQuery(tx, {
             userId,
             action: `Usuario ${userNumber(userId)}: desactivada`,
