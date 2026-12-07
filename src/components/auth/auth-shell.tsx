@@ -3,6 +3,8 @@ import Image from 'next/image';
 export interface AuthShellProps {
     /** Ruta de la imagen del panel izquierdo, dentro de `public/` (por ejemplo `/images/auth/login-bg.png`). */
     image: string;
+    /** Línea corta bajo el logo, como en las pantallas de recuperación. */
+    divider?: boolean;
     /** Contenido del panel derecho, bajo el logo. */
     children: React.ReactNode;
 }
@@ -16,7 +18,7 @@ export interface AuthShellProps {
  *     <h1>Te damos la bienvenida</h1>
  * </AuthShell>
  */
-export function AuthShell({ image, children }: AuthShellProps) {
+export function AuthShell({ image, divider, children }: AuthShellProps) {
     return (
         <main className="flex min-h-screen w-full items-stretch bg-background">
             <div className="relative hidden min-w-px flex-1 p-2 md:flex">
@@ -36,6 +38,7 @@ export function AuthShell({ image, children }: AuthShellProps) {
                         priority
                         className="h-8 w-57.5"
                     />
+                    {divider && <div className="h-0.5 w-20 shrink-0 bg-muted" />}
                     {children}
                 </div>
             </section>

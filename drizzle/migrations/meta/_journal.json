@@ -50,6 +50,13 @@
       "when": 1796450709376,
       "tag": "0006_contact_attempts",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "5",
+      "when": 1796638628680,
+      "tag": "0007_password_reset_tokens",
+      "breakpoints": true
     }
   ]
 }

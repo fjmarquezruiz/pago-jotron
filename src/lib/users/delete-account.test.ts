@@ -17,6 +17,10 @@ vi.mock('@/lib/db/account', () => ({
     getOpenOrder: (...a: unknown[]) => getOpenOrder(...a),
     anonymizeUser: (...a: unknown[]) => anonymizeUser(...a),
 }));
+const deleteResetTokens = vi.fn();
+vi.mock('@/lib/db/password-reset', () => ({
+    deleteResetTokens: (...a: unknown[]) => deleteResetTokens(...a),
+}));
 const insertAuditLogQuery = vi.fn();
 vi.mock('@/lib/db/queries', () => ({
     insertAuditLogQuery: (...a: unknown[]) => insertAuditLogQuery(...a),
@@ -29,6 +33,7 @@ beforeEach(() => {
     lockUserAccess.mockReset().mockResolvedValue({ id: 5, role: 'Cliente', isActive: true });
     getOpenOrder.mockReset().mockResolvedValue(null);
     anonymizeUser.mockReset();
+    deleteResetTokens.mockReset();
     insertAuditLogQuery.mockReset();
 });
 
@@ -37,6 +42,7 @@ describe('deleteOwnAccount', () => {
         await expect(deleteOwnAccount(5)).resolves.toEqual({ ok: true });
         expect(getOpenOrder).toHaveBeenCalledWith(tx, 5);
         expect(anonymizeUser).toHaveBeenCalledWith(tx, 5);
+        expect(deleteResetTokens).toHaveBeenCalledWith(tx, 5);
         expect(insertAuditLogQuery).toHaveBeenCalledWith(
             tx,
             expect.objectContaining({ userId: 5, action: 'Usuario USR-005: desactivada' }),

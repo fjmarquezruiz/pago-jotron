@@ -159,6 +159,26 @@ export function orderCancelledEmail(order: OrderEmailData, refund: RefundNotice)
 }
 
 /**
+ * Correo con el enlace para restablecer la contraseña (CU16).
+ *
+ * @param url - Enlace completo a `/auth/restablecer?token=…`.
+ */
+export function passwordResetEmail(url: string): Content {
+    const intro = 'Hemos recibido una petición para restablecer la contraseña de tu cuenta.';
+    const outro =
+        'El enlace caduca en 1 hora y solo sirve una vez. Si no lo has pedido tú, ignora este correo.';
+    return {
+        subject: 'Restablece tu contraseña',
+        html: layout('Restablece tu contraseña', [
+            escapeHtml(intro),
+            `<a href="${escapeHtml(url)}" style="color:#1c1917;font-weight:bold">Restablecer contraseña</a>`,
+            escapeHtml(outro),
+        ]),
+        text: plain(intro, url, outro),
+    };
+}
+
+/**
  * Correo que recibe la bodega con un mensaje del formulario de contacto. "Responder" va a quien
  * escribió.
  *
