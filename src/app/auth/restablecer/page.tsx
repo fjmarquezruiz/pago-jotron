@@ -25,7 +25,8 @@ export default async function ResetPasswordPage({ searchParams }: Props) {
             {valid ? (
                 <>
                     <AuthHeading title="Establece una nueva contraseña">
-                        Tu nueva contraseña debe tener al menos 8 caracteres
+                        Tu nueva contraseña debe tener al menos 8 caracteres, con mayúscula,
+                        minúscula y número
                     </AuthHeading>
                     <ResetPasswordForm token={token} />
                 </>
