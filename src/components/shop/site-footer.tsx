@@ -2,6 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { CookieSettingsButton } from '@/components/legal/cookie-settings-button';
 import { Button } from '@/components/ui/button';
+import { catalogResultsHref } from '@/lib/catalog/catalog-url';
 import { SOCIAL_LINKS } from '@/lib/social';
 
 interface FooterLink {
@@ -12,36 +13,34 @@ interface FooterLink {
 }
 
 /**
- * Columnas de enlaces del footer. Ninguna de estas rutas existe todavía: llevan un slug ficticio
- * (no `#`, que el lector de pantalla anuncia como un enlace que no va a ningún sitio).
- * TODO: ruta pendiente en todos los enlaces de las columnas.
+ * Enlace al listado filtrado por una tipología. Los ids son los de la tabla `typologies` del seed
+ * (`bd/02_datos.sql`); si uno ya no existe, el listado sale sin filtrar.
  */
+const typologyHref = (tipologia: number) => catalogResultsHref(1, { filters: { tipologia } });
+
+/** Columnas de enlaces del footer. */
 const columns: { title: string; links: FooterLink[] }[] = [
     {
         title: 'TIENDA',
         links: [
-            { label: 'Colecciones', href: '/colecciones' },
-            { label: 'Vinos tintos', href: '/vinos-tintos' },
-            { label: 'Vinos blancos', href: '/vinos-blancos' },
-            { label: 'Pasas', href: '/pasas' },
+            { label: 'Vinos tintos', href: typologyHref(1) },
+            { label: 'Vinos blancos', href: typologyHref(2) },
+            { label: 'Pasas', href: typologyHref(7) },
         ],
     },
     {
         title: 'SOBRE NOSOTROS',
         links: [
-            { label: 'Nuestra historia', href: '/nuestra-historia' },
             { label: 'La bodega', href: '/la-bodega' },
-            { label: 'Diario', href: '/diario' },
-            { label: 'Eventos', href: '/eventos' },
+            { label: 'Contacto', href: '/contacto' },
         ],
     },
     {
         title: 'AYUDA',
         links: [
             { label: 'Preguntas frecuentes', href: '/preguntas-frecuentes' },
-            { label: 'Contacto', href: '/contacto' },
-            { label: 'Envíos', href: '/envios' },
-            { label: 'Devoluciones', href: '/devoluciones' },
+            { label: 'Envíos', href: '/preguntas-frecuentes#envios' },
+            { label: 'Devoluciones', href: '/preguntas-frecuentes#devoluciones' },
         ],
     },
 ];
