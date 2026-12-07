@@ -7,18 +7,11 @@ import { Navbar, NavbarItem } from '@/components/ui/navbar';
 import type { AccountSection } from '@/components/account/account-items';
 import type { Role } from '@/types/auth';
 
-/**
- * Enlaces de la izquierda. Salvo `/productos`, ninguna ruta existe todavía: llevan un slug
- * ficticio (no `#`, que el lector de pantalla anuncia como un enlace que no va a ningún sitio).
- */
+/** Enlaces de la izquierda. */
 const mainLinks = [
     { label: 'La tienda', href: '/productos' },
-    // TODO: ruta pendiente (slug ficticio)
-    { label: 'Eventos', href: '/eventos' },
-    // TODO: ruta pendiente (slug ficticio)
     { label: 'La bodega', href: '/la-bodega' },
-    // TODO: ruta pendiente (slug ficticio)
-    { label: 'Blog', href: '/blog' },
+    { label: 'Contacto', href: '/contacto' },
 ];
 
 /**
@@ -94,10 +87,6 @@ export function SiteHeaderView({
             }
             actions={
                 <>
-                    <NavbarItem asChild className="hidden lg:inline-flex">
-                        {/* TODO: ruta pendiente (slug ficticio) */}
-                        <Link href="/encuentranos">Encuéntranos</Link>
-                    </NavbarItem>
                     {signedIn ? (
                         <>
                             {canOpenPanel && (

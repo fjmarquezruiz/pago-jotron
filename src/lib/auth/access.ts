@@ -35,6 +35,11 @@ const AGE_GATE_EXEMPT = [
     '/privacidad',
     '/cookies',
 ];
+/**
+ * Páginas que necesitan sesión (RF1). Una dirección que no esté aquí ni sea de la API pasa, y si no
+ * existe da el 404. `access-routes.test.ts` falla si una página no es ni pública ni privada.
+ */
+const PRIVATE_PAGES = ['/admin', '/cuenta', '/pedidos', '/checkout', '/sistema-diseno'];
 const ADMIN_ONLY = [
     '/admin/usuarios',
     '/admin/pedidos',
@@ -56,7 +61,28 @@ function matches(path: string, prefix: string): boolean {
 }
 
 /**
- * Indica si una ruta es pública (no necesita sesión). Todo lo que no esté aquí es privado (RF1).
+ * La ruta como la puede entender el enrutador: sin `%xx`, sin barras repetidas y en minúsculas, para
+ * que `/%61dmin` o `/Checkout` no se salten la protección.
+ */
+function normalize(path: string): string {
+    let decoded = path;
+    try {
+        decoded = decodeURIComponent(path);
+    } catch {
+        // Un `%` suelto: se compara tal cual.
+    }
+    return decoded.replace(/\/{2,}/g, '/').toLowerCase();
+}
+
+/** Indica si una ruta es de una página que necesita sesión. */
+export function isPrivatePage(path: string): boolean {
+    const route = normalize(path);
+    return PRIVATE_PAGES.some((p) => matches(route, p));
+}
+
+/**
+ * Indica si una ruta es pública (no necesita sesión). En la API, todo lo que no esté aquí es privado
+ * (RF1).
  * @param path Ruta de la petición, p. ej. `/productos/fino`.
  */
 export function isPublicPath(path: string): boolean {
@@ -71,10 +97,13 @@ export function isPublicPath(path: string): boolean {
  */
 export function checkAccess(path: string, role: Role | null): 'ok' | 'login' | 'denied' {
     if (isPublicPath(path)) return 'ok';
+    const route = normalize(path);
+    if (!matches(route, '/api') && !isPrivatePage(route)) return 'ok';
     if (!role) return 'login';
-    if (ADMIN_ONLY.some((p) => matches(path, p))) return role === 'Administrador' ? 'ok' : 'denied';
+    if (ADMIN_ONLY.some((p) => matches(route, p)))
+        return role === 'Administrador' ? 'ok' : 'denied';
     // El panel y su API: editor y administrador (un cliente no entra, ni por la página ni por la API).
-    if (matches(path, '/admin') || matches(path, '/api/admin'))
+    if (matches(route, '/admin') || matches(route, '/api/admin'))
         return role === 'Cliente' ? 'denied' : 'ok';
     return 'ok';
 }

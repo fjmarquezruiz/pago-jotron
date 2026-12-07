@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { AdminErrorScreen } from '@/components/admin/admin-error-screen';
-import { BackButton } from '@/components/admin/back-button';
+import { ErrorScreen } from '@/components/shop/error-screen';
+import { BackButton } from '@/components/shop/back-button';
 import { SiteHeader } from '@/components/shop/site-header';
 import { Button } from '@/components/ui/button';
 
@@ -14,14 +14,14 @@ export const metadata: Metadata = { title: 'Página no encontrada | Pago de Jotr
  */
 export default function AdminNotFound() {
     return (
-        <AdminErrorScreen
+        <ErrorScreen
             header={<SiteHeader />}
             code="404"
             title="Página no encontrada"
             description="La página que buscas no existe, ha sido eliminada o ha cambiado de ubicación de forma permanente."
             actions={
                 <>
-                    <BackButton />
+                    <BackButton variant="outline">Volver</BackButton>
                     <Button asChild>
                         <Link href="/admin">Ir al panel de control</Link>
                     </Button>

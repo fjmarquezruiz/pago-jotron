@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react';
 import Link from 'next/link';
-import { AdminErrorScreen } from '@/components/admin/admin-error-screen';
+import { ErrorScreen } from '@/components/shop/error-screen';
 import { SiteHeaderView } from '@/components/shop/site-header-view';
 import { Button } from '@/components/ui/button';
 
@@ -20,7 +20,7 @@ export default function AdminError({ error }: { error: Error & { digest?: string
     }, [error]);
 
     return (
-        <AdminErrorScreen
+        <ErrorScreen
             header={<SiteHeaderView signedIn role="Editor" />}
             code="500"
             title="Error interno del servidor"
