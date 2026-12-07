@@ -21,7 +21,9 @@ export default function AdminNotFound() {
             description="La página que buscas no existe, ha sido eliminada o ha cambiado de ubicación de forma permanente."
             actions={
                 <>
-                    <BackButton variant="outline">Volver</BackButton>
+                    <BackButton variant="outline" fallback="/admin">
+                        Volver
+                    </BackButton>
                     <Button asChild>
                         <Link href="/admin">Ir al panel de control</Link>
                     </Button>

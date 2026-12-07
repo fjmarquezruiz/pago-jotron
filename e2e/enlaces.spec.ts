@@ -55,3 +55,38 @@ test('sin sesión, las páginas privadas siguen pidiendo entrar', async ({ brows
     }
     await context.close();
 });
+
+test('"Volver atrás" lleva a la portada si el 404 se abre en una pestaña nueva', async ({
+    browser,
+}) => {
+    const context = await newDevice(browser);
+    const origin = await context.newPage();
+    await origin.goto('/la-bodega');
+
+    const [page] = await Promise.all([
+        context.waitForEvent('page'),
+        origin.evaluate(() => void window.open('/no-existe', '_blank', 'noopener')),
+    ]);
+    const back = page.getByRole('button', { name: 'Volver atrás' });
+    // El clic puede llegar antes de que React esté listo.
+    await expect(async () => {
+        await back.click({ timeout: 2_000 });
+        await page.waitForURL((url) => url.pathname === '/', { timeout: 2_000 });
+    }).toPass();
+
+    await context.close();
+});
+
+test('"Volver atrás" vuelve a la página anterior si la hay', async ({ browser }) => {
+    const context = await newDevice(browser);
+    const page = await context.newPage();
+    await page.goto('/la-bodega');
+    await page.goto('/no-existe');
+
+    await expect(async () => {
+        await page.getByRole('button', { name: 'Volver atrás' }).click({ timeout: 2_000 });
+        await page.waitForURL('**/la-bodega', { timeout: 2_000 });
+    }).toPass();
+
+    await context.close();
+});
