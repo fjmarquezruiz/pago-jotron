@@ -19,3 +19,76 @@ jobs:
             - run: pnpm typecheck
             - run: pnpm test
             - run: pnpm build
+
+    e2e:
+        runs-on: ubuntu-latest
+        timeout-minutes: 30
+        # De uno en uno en todo el repo: al limpiar, las pruebas de compra anulan o reembolsan los
+        # pagos recientes de la cuenta de prueba de Stripe, también los de otra ejecución.
+        concurrency:
+            group: e2e-stripe
+            cancel-in-progress: false
+        # Las mismas imágenes que `docker-compose.yml`. Nada de esto son datos reales.
+        services:
+            db:
+                image: mysql:8.4
+                env:
+                    MYSQL_DATABASE: jotron
+                    MYSQL_USER: jotron
+                    MYSQL_PASSWORD: jotron_password
+                    MYSQL_ROOT_PASSWORD: root_password
+                ports:
+                    - 3306:3306
+                options: >-
+                    --health-cmd "mysqladmin ping -h 127.0.0.1 -ujotron -pjotron_password"
+                    --health-interval 5s
+                    --health-retries 20
+            mailpit:
+                image: axllent/mailpit:v1.21
+                ports:
+                    - 1025:1025
+                    - 8025:8025
+        # A nivel de job: las `NEXT_PUBLIC_*` tienen que estar ya al compilar.
+        env:
+            DATABASE_URL: mysql://jotron:jotron_password@localhost:3306/jotron
+            NEXTAUTH_URL: http://localhost:3000
+            STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
+            NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: ${{ secrets.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY }}
+            NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME: ci-sin-cloudinary
+            INVOICE_ISSUER_NAME: Emisor de prueba
+            INVOICE_ISSUER_TAX_ID: B00000000
+            INVOICE_ISSUER_ADDRESS: Calle de prueba 1, 00000 Ciudad de prueba
+            SMTP_HOST: localhost
+            SMTP_PORT: 1025
+            MAIL_FROM: tienda@example.com
+            CONTACT_TO: contacto@example.com
+        steps:
+            - uses: actions/checkout@v4
+            - uses: pnpm/action-setup@v4
+            - uses: actions/setup-node@v4
+              with:
+                  node-version-file: .node-version
+                  cache: pnpm
+            - run: pnpm install --frozen-lockfile
+            - name: Secretos de un solo uso
+              run: |
+                  echo "NEXTAUTH_SECRET=$(openssl rand -base64 32)" >> "$GITHUB_ENV"
+                  echo "CRON_SECRET=$(openssl rand -base64 32)" >> "$GITHUB_ENV"
+            # `pnpm db:seed` exige el archivo; las variables son las del job.
+            - run: touch .env.local
+            - run: pnpm db:migrate
+            - run: pnpm db:seed
+            - uses: actions/cache@v4
+              with:
+                  path: ~/.cache/ms-playwright
+                  key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+            - run: pnpm exec playwright install --with-deps chromium
+            - run: pnpm build
+            - run: pnpm test:e2e
+            - uses: actions/upload-artifact@v4
+              if: failure()
+              with:
+                  name: playwright-report
+                  path: |
+                      playwright-report/
+                      test-results/
