@@ -3,9 +3,10 @@ import { BASE_URL } from './e2e/support';
 
 /**
  * Pruebas E2E (`pnpm test:e2e`): el navegador, la app y la BD de verdad. Necesitan MySQL arrancado y
- * sembrado (`pnpm db:seed`). Si ya hay un servidor en `BASE_URL` lo reutilizan; si no, arrancan
- * `pnpm dev`. En local usan el Chrome del sistema (no hace falta descargar navegadores); en CI,
- * el de Playwright (`pnpm exec playwright install --with-deps chromium`).
+ * sembrado (`pnpm db:seed`) y Mailpit. En local reutilizan el servidor que haya en `BASE_URL` o
+ * arrancan `pnpm dev`, y usan el Chrome del sistema (no hace falta descargar navegadores). En CI
+ * arrancan `pnpm start` (hace falta `pnpm build` antes), usan el Chromium de Playwright
+ * (`pnpm exec playwright install --with-deps chromium`) y dejan el informe en `playwright-report/`.
  */
 export default defineConfig({
     testDir: './e2e',
@@ -15,7 +16,7 @@ export default defineConfig({
     workers: 1,
     fullyParallel: false,
     retries: process.env.CI ? 1 : 0,
-    reporter: process.env.CI ? 'github' : 'list',
+    reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
     use: {
         baseURL: BASE_URL,
         trace: 'retain-on-failure',
@@ -28,7 +29,7 @@ export default defineConfig({
         },
     ],
     webServer: {
-        command: `pnpm dev -p ${new URL(BASE_URL).port || '3000'}`,
+        command: `pnpm ${process.env.CI ? 'start' : 'dev'} -p ${new URL(BASE_URL).port || '3000'}`,
         // Una URL que contesta 200 al instante y no pasa por la verificación de edad (`/` redirige).
         url: `${BASE_URL}/api/auth/csrf`,
         reuseExistingServer: !process.env.CI,
