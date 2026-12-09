@@ -4,10 +4,28 @@ import { BASE_URL } from './e2e/support';
 /**
  * Pruebas E2E (`pnpm test:e2e`): el navegador, la app y la BD de verdad. Necesitan MySQL arrancado y
  * sembrado (`pnpm db:seed`) y Mailpit. En local reutilizan el servidor que haya en `BASE_URL` o
- * arrancan `pnpm dev`, y usan el Chrome del sistema (no hace falta descargar navegadores). En CI
- * arrancan `pnpm start` (hace falta `pnpm build` antes), usan el Chromium de Playwright
- * (`pnpm exec playwright install --with-deps chromium`) y dejan el informe en `playwright-report/`.
+ * arrancan `pnpm dev`, y usan el Chrome del sistema; Firefox y WebKit se instalan una vez con
+ * `pnpm exec playwright install firefox webkit`. En CI arrancan `pnpm start` (hace falta
+ * `pnpm build` antes), usan los tres motores de Playwright
+ * (`pnpm exec playwright install --with-deps chromium firefox webkit`) y dejan el informe en
+ * `playwright-report/`.
+ *
+ * `chrome` ejecuta la suite entera. Los demás proyectos (RNF2: otros navegadores, móvil y tablet)
+ * solo el recorrido etiquetado `@smoke`. Edge usa el motor de Chrome y no tiene proyecto.
  */
+
+/** El Chrome del sistema en local; en CI, el Chromium de Playwright. */
+const channel = process.env.CI ? undefined : 'chrome';
+
+/** Proyectos que solo ejecutan el recorrido común. */
+const smokeProjects = [
+    { name: 'firefox', use: devices['Desktop Firefox'] },
+    { name: 'webkit', use: devices['Desktop Safari'] },
+    { name: 'movil-android', use: { ...devices['Pixel 7'], channel } },
+    { name: 'movil-ios', use: devices['iPhone 14'] },
+    { name: 'tablet', use: devices['iPad (gen 7)'] },
+].map((project) => ({ ...project, grep: /@smoke/ }));
+
 export default defineConfig({
     testDir: './e2e',
     timeout: 120_000,
@@ -23,10 +41,8 @@ export default defineConfig({
         screenshot: 'only-on-failure',
     },
     projects: [
-        {
-            name: 'chrome',
-            use: { ...devices['Desktop Chrome'], channel: process.env.CI ? undefined : 'chrome' },
-        },
+        { name: 'chrome', use: { ...devices['Desktop Chrome'], channel } },
+        ...smokeProjects,
     ],
     webServer: {
         command: `pnpm ${process.env.CI ? 'start' : 'dev'} -p ${new URL(BASE_URL).port || '3000'}`,
