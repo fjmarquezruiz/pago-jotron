@@ -48,11 +48,25 @@ export async function newDevice(
         baseURL: BASE_URL,
         viewport: { width: 1440, height: 900 },
     });
+    await addVisitorCookies(context, { ageVerified });
+    return context;
+}
+
+/**
+ * Deja un contexto como el de `newDevice`: edad verificada y cookies rechazadas. Sirve para el
+ * `context` de Playwright, que conserva el dispositivo del proyecto (tamaño, `userAgent`, táctil).
+ *
+ * @param context - El contexto que se prepara.
+ * @param options.ageVerified - `false` para no dar la edad por verificada.
+ */
+export async function addVisitorCookies(
+    context: BrowserContext,
+    { ageVerified = true }: { ageVerified?: boolean } = {},
+): Promise<void> {
     await context.addCookies([
         { name: CONSENT_COOKIE, value: serializeConsent({ analytics: false }), url: BASE_URL },
         ...(ageVerified ? [{ name: AGE_VERIFIED_COOKIE, value: '1', url: BASE_URL }] : []),
     ]);
-    return context;
 }
 
 /**
