@@ -66,7 +66,7 @@ export function AdminUsersTable({
                 ))}
             </ul>
             <div className="hidden md:block">
-                <Table size="xs" className="table-fixed">
+                <Table stacked size="xs" className="table-fixed">
                     <colgroup>
                         <col className="w-27.5" />
                         <col />
@@ -90,10 +90,10 @@ export function AdminUsersTable({
                     <TableBody>
                         {rows.map((row) => (
                             <TableRow key={row.id}>
-                                <TableCell className="font-semibold">
+                                <TableCell label="ID" className="font-semibold">
                                     {userNumber(row.id)}
                                 </TableCell>
-                                <TableCell className="truncate">
+                                <TableCell label="Nombre" className="truncate">
                                     <Link
                                         href={`/admin/usuarios/${row.id}`}
                                         className="hover:underline"
@@ -101,15 +101,19 @@ export function AdminUsersTable({
                                         {userFullName(row)}
                                     </Link>
                                 </TableCell>
-                                <TableCell className="truncate">{row.email}</TableCell>
-                                <TableCell align="center">
+                                <TableCell label="Correo electrónico" className="truncate">
+                                    {row.email}
+                                </TableCell>
+                                <TableCell label="Rol" align="center">
                                     <UserRoleBadge role={row.role} />
                                 </TableCell>
-                                <TableCell>{formatShortDate(row.registrationDate)}</TableCell>
-                                <TableCell align="center">
+                                <TableCell label="Registrado">
+                                    {formatShortDate(row.registrationDate)}
+                                </TableCell>
+                                <TableCell label="Estado" align="center">
                                     <UserStatusBadge isActive={row.isActive} />
                                 </TableCell>
-                                <TableCell align="right">
+                                <TableCell label="Acciones" align="right">
                                     <div className="flex items-center justify-end gap-gap-2xs">
                                         <UserStatusControl
                                             variant="menu"

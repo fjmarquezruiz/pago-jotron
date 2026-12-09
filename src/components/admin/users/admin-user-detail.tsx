@@ -172,7 +172,7 @@ export function AdminUserDetail({
                             </div>
                         </div>
                     ) : (
-                        <Table size="xs" className="table-fixed">
+                        <Table stacked size="xs" className="table-fixed">
                             <colgroup>
                                 <col className="w-40" />
                                 <col />
@@ -192,20 +192,22 @@ export function AdminUserDetail({
                             <TableBody>
                                 {orders.map((order) => (
                                     <TableRow key={order.id}>
-                                        <TableCell className="font-semibold">
+                                        <TableCell label="ID" className="font-semibold">
                                             #{orderNumber(order.id)}
                                         </TableCell>
-                                        <TableCell>{formatShortDate(order.createdAt)}</TableCell>
-                                        <TableCell align="right">
+                                        <TableCell label="Fecha">
+                                            {formatShortDate(order.createdAt)}
+                                        </TableCell>
+                                        <TableCell label="Total" align="right">
                                             {formatEuros(order.total)}
                                         </TableCell>
-                                        <TableCell align="center">
+                                        <TableCell label="Estado" align="center">
                                             <OrderStatusBadge
                                                 status={order.status as OrderStatus}
                                                 variant="subtle"
                                             />
                                         </TableCell>
-                                        <TableCell align="right">
+                                        <TableCell label="Acciones" align="right">
                                             <div className="flex items-center justify-end gap-gap-2xs">
                                                 <Button asChild variant="ghost" size="icon-xs">
                                                     <Link

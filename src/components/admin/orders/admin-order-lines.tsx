@@ -24,7 +24,7 @@ export function AdminOrderLines({ lines }: { lines: OrderDetailLine[] }) {
             title={`Artículos del pedido (${lines.length})`}
             titleId="admin-order-lines-title"
         >
-            <Table size="xs" className="table-fixed">
+            <Table stacked size="xs" className="table-fixed">
                 <colgroup>
                     <col className="w-30" />
                     <col />
@@ -48,18 +48,18 @@ export function AdminOrderLines({ lines }: { lines: OrderDetailLine[] }) {
                 <TableBody>
                     {lines.map((line) => (
                         <TableRow key={line.variantId}>
-                            <TableCell className="truncate font-semibold">
+                            <TableCell label="Formato" className="truncate font-semibold">
                                 {formatPresentation(line)}
                             </TableCell>
-                            <TableCell className="truncate font-medium">
+                            <TableCell label="Producto" className="truncate font-medium">
                                 {line.name}
                                 {line.vintage !== null && ` ${line.vintage}`}
                             </TableCell>
-                            <TableCell>{line.quantity}</TableCell>
-                            <TableCell numeric>
+                            <TableCell label="Cantidad">{line.quantity}</TableCell>
+                            <TableCell label="Precio" numeric>
                                 {formatCents(priceToCents(line.unitPrice))}
                             </TableCell>
-                            <TableCell numeric>
+                            <TableCell label="Total" numeric>
                                 {formatCents(lineTotalCents(line.unitPrice, line.quantity))}
                             </TableCell>
                         </TableRow>

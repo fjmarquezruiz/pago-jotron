@@ -86,7 +86,8 @@ export function AdminValuesTable<Row>({
     status,
     actionsWidth = 'w-25',
 }: AdminValuesTableProps<Row>) {
-    const linkClass = 'cursor-pointer text-left hover:underline';
+    const linkClass =
+        'cursor-pointer text-left hover:underline max-md:inline-flex max-md:min-h-control-lg max-md:items-center';
 
     const content = (column: AdminValuesColumn<Row>, row: Row) => {
         const cell = column.cell(row);
@@ -177,7 +178,7 @@ export function AdminValuesTable<Row>({
                 ))}
             </ul>
             <div className="hidden md:block">
-                <Table size="xs" className="table-fixed">
+                <Table stacked size="xs" className="table-fixed">
                     <colgroup>
                         {columns.map((column) => (
                             <col key={column.key} className={column.width} />
@@ -200,6 +201,7 @@ export function AdminValuesTable<Row>({
                                 {columns.map((column) => (
                                     <TableCell
                                         key={column.key}
+                                        label={column.header}
                                         align={column.align}
                                         className={cn('truncate', column.strong && 'font-semibold')}
                                     >
@@ -207,7 +209,7 @@ export function AdminValuesTable<Row>({
                                     </TableCell>
                                 ))}
                                 {hasActions && (
-                                    <TableCell align="right">
+                                    <TableCell label="Acciones" align="right">
                                         <div className="flex items-center justify-end gap-gap-2xs">
                                             {actions(row)}
                                         </div>

@@ -28,8 +28,8 @@ export function AdminBox({
             aria-labelledby={titleId}
             className={cn('flex flex-col gap-5 rounded-sm border border-border p-6', className)}
         >
-            <div className="flex min-h-8 items-center gap-gap-md">
-                <h2 id={titleId} className="min-w-0 flex-1 text-lg font-medium">
+            <div className="flex min-h-8 flex-wrap items-center gap-gap-md">
+                <h2 id={titleId} className="min-w-0 flex-1 text-lg font-medium max-sm:basis-full">
                     {title}
                 </h2>
                 {action}

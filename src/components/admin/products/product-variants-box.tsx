@@ -80,7 +80,7 @@ export function ProductVariantsBox({ form, defaultUnit }: ProductVariantsBoxProp
                 </Button>
             }
         >
-            <Table size="xs" className="min-w-190">
+            <Table stacked size="xs" className="md:min-w-190">
                 <TableHeader>
                     <TableRow className="bg-transparent hover:bg-transparent">
                         <TableHead>Formato</TableHead>
@@ -98,7 +98,7 @@ export function ProductVariantsBox({ form, defaultUnit }: ProductVariantsBoxProp
                         const isNew = row?.variantId === undefined;
                         return (
                             <TableRow key={field.id}>
-                                <TableCell>
+                                <TableCell label="Formato">
                                     <Input
                                         size="xs"
                                         aria-label={`Formato de la presentación ${index + 1}`}
@@ -106,7 +106,7 @@ export function ProductVariantsBox({ form, defaultUnit }: ProductVariantsBoxProp
                                         {...register(`variants.${index}.format`)}
                                     />
                                 </TableCell>
-                                <TableCell align="right">
+                                <TableCell label="Capacidad" align="right">
                                     <div className="flex items-center justify-end gap-gap-xs">
                                         <Controller
                                             control={control}
@@ -155,7 +155,7 @@ export function ProductVariantsBox({ form, defaultUnit }: ProductVariantsBoxProp
                                         />
                                     </div>
                                 </TableCell>
-                                <TableCell align="right">
+                                <TableCell label="Precio (€)" align="right">
                                     <Controller
                                         control={control}
                                         name={`variants.${index}.price`}
@@ -179,7 +179,7 @@ export function ProductVariantsBox({ form, defaultUnit }: ProductVariantsBoxProp
                                         )}
                                     />
                                 </TableCell>
-                                <TableCell align="right">
+                                <TableCell label="Existencias" align="right">
                                     <Controller
                                         control={control}
                                         name={`variants.${index}.stock`}
@@ -203,7 +203,7 @@ export function ProductVariantsBox({ form, defaultUnit }: ProductVariantsBoxProp
                                         )}
                                     />
                                 </TableCell>
-                                <TableCell align="center">
+                                <TableCell label="Estado" align="center">
                                     <div className="flex items-center justify-center gap-gap-xs">
                                         <Controller
                                             control={control}
@@ -229,7 +229,7 @@ export function ProductVariantsBox({ form, defaultUnit }: ProductVariantsBoxProp
                                         )}
                                     </div>
                                 </TableCell>
-                                <TableCell align="right">
+                                <TableCell label="Acciones" align="right">
                                     {isNew && fields.length > 1 && (
                                         <Button
                                             type="button"
