@@ -81,8 +81,9 @@ jobs:
             - uses: actions/cache@v4
               with:
                   path: ~/.cache/ms-playwright
-                  key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
-            - run: pnpm exec playwright install --with-deps chromium
+                  # El nombre lleva los motores: una caché guardada solo con Chromium no se reescribe.
+                  key: playwright-${{ runner.os }}-chromium-firefox-webkit-${{ hashFiles('pnpm-lock.yaml') }}
+            - run: pnpm exec playwright install --with-deps chromium firefox webkit
             - run: pnpm build
             - run: pnpm test:e2e
             - uses: actions/upload-artifact@v4
