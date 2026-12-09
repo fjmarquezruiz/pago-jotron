@@ -83,7 +83,7 @@ export function OrderHistoryFilters({ filters }: { filters: HistoryFilters }) {
                 </Badge>
                 <Link
                     href={ORDER_HISTORY_PATH}
-                    className="inline-flex min-h-6 items-center border-b border-foreground text-xs font-medium"
+                    className="inline-flex min-h-6 items-center border-b border-foreground text-xs font-medium max-md:relative max-md:after:absolute max-md:after:inset-x-0 max-md:after:-inset-y-3 max-md:after:content-['']"
                 >
                     Borrar todo
                 </Link>

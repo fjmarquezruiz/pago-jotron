@@ -87,7 +87,7 @@ export function AdminListFilters({
                 ))}
                 <Link
                     href={clearHref}
-                    className={`inline-flex min-h-6 items-center border-b border-foreground ${textSize} font-medium`}
+                    className={`inline-flex min-h-6 items-center border-b border-foreground ${textSize} font-medium max-md:relative max-md:after:absolute max-md:after:inset-x-0 max-md:after:-inset-y-3 max-md:after:content-['']`}
                 >
                     Limpiar todo
                 </Link>

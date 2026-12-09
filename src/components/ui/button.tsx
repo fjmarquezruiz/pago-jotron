@@ -20,12 +20,13 @@ const buttonVariants = cva(
                 link: 'h-auto! px-0! text-foreground underline underline-offset-4 hover:decoration-2 disabled:bg-transparent',
             },
             size: {
-                xxs: 'h-control-xxs px-inset-xs text-xs',
+                xxs: 'h-control-xxs px-inset-xs text-xs max-md:h-control-lg',
                 xs: 'h-control-xs px-inset-sm text-xs',
                 sm: 'h-control-sm px-inset-md text-sm',
                 md: 'h-control-md px-inset-lg text-sm',
                 lg: "h-control-lg px-inset-xl text-base [&_svg:not([class*='size-'])]:size-5",
-                'icon-xxs': "size-control-xxs [&_svg:not([class*='size-'])]:size-3.5",
+                'icon-xxs':
+                    "size-control-xxs max-md:size-control-lg [&_svg:not([class*='size-'])]:size-3.5",
                 'icon-xs': 'size-control-xs',
                 'icon-sm': 'size-control-sm',
                 icon: "size-control-md [&_svg:not([class*='size-'])]:size-5",
@@ -49,6 +50,7 @@ export interface ButtonProps
  *
  * - `variant`: default (primario), brand (terracota), outline, ghost, destructive y link.
  * - `size`: xxs (24 px), xs (32), sm (36), md (40, por defecto) y lg (48); `icon-*` para botones solo icono.
+ *   Por debajo de md (768 px) todos miden 48 px (táctil, A12): xxs por aquí y xs, sm y md por los tokens.
  * - Los botones solo icono necesitan `aria-label`.
  *
  * @example

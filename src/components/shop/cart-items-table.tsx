@@ -104,7 +104,7 @@ export function CartItemsTable({ rows, onQuantityChange, onRemove }: CartItemsTa
                                     <div className="flex min-w-0 flex-1 flex-col items-start gap-1">
                                         <Link
                                             href={href}
-                                            className="font-medium underline-offset-4 hover:underline"
+                                            className="font-medium underline-offset-4 hover:underline max-md:inline-flex max-md:min-h-control-lg max-md:items-center"
                                         >
                                             {line.name}
                                         </Link>
@@ -127,7 +127,7 @@ export function CartItemsTable({ rows, onQuantityChange, onRemove }: CartItemsTa
                                     onValueChange={(next) => onQuantityChange(line, next)}
                                     min={1}
                                     max={line.stock}
-                                    className="w-34"
+                                    className="w-34 max-md:w-56"
                                 />
                             </TableCell>
                             <TableCell

@@ -378,6 +378,22 @@
     --gap-xl: 1.5rem;
 }
 
+/* Táctil (A12, WCAG 2.5.5): por debajo de md (768 px) los controles de tamaño xs,
+   sm y md miden lo que control-lg (48 px), por encima de los 44 × 44 px mínimos. */
+@media (max-width: 767.98px) {
+    :root {
+        --control-xs: var(--control-lg);
+        --control-sm: var(--control-lg);
+        --control-md: var(--control-lg);
+    }
+
+    /* Zoom del mapa de MapLibre (contacto): su CSS fija 29 px. */
+    .maplibregl-ctrl.maplibregl-ctrl-group button {
+        width: var(--control-lg);
+        height: var(--control-lg);
+    }
+}
+
 /* ---------------------------------------------------------------------------
    4. Tokens para Tailwind
    --------------------------------------------------------------------------- */

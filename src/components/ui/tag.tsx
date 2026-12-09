@@ -97,7 +97,7 @@ const Tag = React.forwardRef<HTMLSpanElement, TagProps>(
                         onClick={onRemove}
                         disabled={disabled}
                         aria-label={`Quitar ${label}`}
-                        className="-mr-1 inline-flex cursor-pointer items-center justify-center rounded-full p-0.5 hover:bg-foreground/10"
+                        className="-mr-1 inline-flex cursor-pointer items-center justify-center rounded-full p-0.5 hover:bg-foreground/10 max-md:relative max-md:after:absolute max-md:after:-inset-3.5 max-md:after:content-['']"
                     >
                         <X aria-hidden="true" />
                     </button>

@@ -51,7 +51,7 @@ const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
         const btn = cn(
             'flex shrink-0 cursor-pointer items-center justify-center text-foreground transition-colors hover:bg-accent disabled:cursor-not-allowed disabled:text-muted-foreground disabled:hover:bg-transparent',
             fluid
-                ? 'size-control-xxs rounded-sm [&_svg]:size-3'
+                ? 'size-control-xxs rounded-sm max-md:h-full max-md:w-control-lg [&_svg]:size-3'
                 : 'aspect-square h-full [&_svg]:size-4',
         );
         return (
@@ -95,7 +95,7 @@ const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
                     }}
                     className={cn(
                         fluid ? 'flex-1' : 'w-12',
-                        'min-w-0 [appearance:textfield] bg-transparent text-center tabular-nums outline-none disabled:text-muted-foreground [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none',
+                        'min-w-0 [appearance:textfield] bg-transparent text-center tabular-nums outline-none disabled:text-muted-foreground max-md:h-full [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none',
                     )}
                     {...props}
                 />

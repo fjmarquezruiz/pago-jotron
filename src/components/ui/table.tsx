@@ -20,14 +20,21 @@ const Table = React.forwardRef<
         size?: 'xs' | 'sm';
         /** Borde y esquinas redondeadas alrededor de la tabla. Quítalo si va dentro de otro panel o sin marco (el carrito). */
         bordered?: boolean;
+        /**
+         * Por debajo de md (768 px) apila cada fila como una tarjeta: la cabecera queda solo para
+         * lectores de pantalla y cada celda muestra su `label` a la izquierda. Pon `label` en
+         * todas las `TableCell`. No está en Figma (solo hay frames de tabla a 1920 px).
+         */
+        stacked?: boolean;
     }
->(({ className, size = 'sm', bordered = true, ...props }, ref) => (
+>(({ className, size = 'sm', bordered = true, stacked = false, ...props }, ref) => (
     <div className={cn('relative w-full overflow-x-auto', bordered && 'rounded-sm border')}>
         <table
             ref={ref}
             data-size={size}
+            data-stacked={stacked || undefined}
             className={cn(
-                'group/table w-full caption-bottom text-sm data-[size=xs]:text-xs',
+                'group/table w-full caption-bottom text-sm data-[size=xs]:text-xs data-stacked:max-md:block',
                 className,
             )}
             {...props}
@@ -41,7 +48,14 @@ const TableHeader = React.forwardRef<
     HTMLTableSectionElement,
     React.HTMLAttributes<HTMLTableSectionElement>
 >(({ className, ...props }, ref) => (
-    <thead ref={ref} className={cn('bg-muted [&_tr]:border-b', className)} {...props} />
+    <thead
+        ref={ref}
+        className={cn(
+            'bg-muted group-data-stacked/table:max-md:sr-only [&_tr]:border-b',
+            className,
+        )}
+        {...props}
+    />
 ));
 TableHeader.displayName = 'TableHeader';
 
@@ -53,7 +67,7 @@ const TableBody = React.forwardRef<
     <tbody
         ref={ref}
         className={cn(
-            '[&_tr:last-child]:border-0',
+            'group-data-stacked/table:max-md:block [&_tr:last-child]:border-0',
             striped && '[&_tr:nth-child(even)]:bg-muted/50',
             className,
         )}
@@ -80,7 +94,7 @@ const TableRow = React.forwardRef<HTMLTableRowElement, React.HTMLAttributes<HTML
         <tr
             ref={ref}
             className={cn(
-                'border-b bg-background transition-colors hover:bg-muted/50 aria-selected:bg-brand-subtle aria-selected:shadow-[inset_3px_0_0_var(--brand)]',
+                'border-b bg-background transition-colors hover:bg-muted/50 aria-selected:bg-brand-subtle aria-selected:shadow-[inset_3px_0_0_var(--brand)] group-data-stacked/table:max-md:flex group-data-stacked/table:max-md:flex-col group-data-stacked/table:max-md:gap-gap-xs group-data-stacked/table:max-md:p-inset-md',
                 className,
             )}
             {...props}
@@ -157,12 +171,16 @@ const TableCell = React.forwardRef<
         numeric?: boolean;
         align?: 'left' | 'center' | 'right';
         emphasis?: boolean;
+        /** Nombre de la columna: en una tabla `stacked` se muestra junto al valor en móvil. */
+        label?: string;
     }
->(({ className, numeric = false, align, emphasis, ...props }, ref) => (
+>(({ className, numeric = false, align, emphasis, label, ...props }, ref) => (
     <td
         ref={ref}
+        data-label={label}
         className={cn(
             'h-12 px-inset-md py-inset-sm align-middle group-data-[size=xs]/table:h-10 group-data-[size=xs]/table:py-inset-xs',
+            'group-data-stacked/table:max-md:flex group-data-stacked/table:max-md:h-auto group-data-stacked/table:max-md:min-w-0 group-data-stacked/table:max-md:items-center group-data-stacked/table:max-md:justify-between group-data-stacked/table:max-md:gap-gap-md group-data-stacked/table:max-md:p-0 group-data-stacked/table:max-md:text-right group-data-stacked/table:max-md:before:shrink-0 group-data-stacked/table:max-md:before:text-left group-data-stacked/table:max-md:before:font-medium group-data-stacked/table:max-md:before:text-muted-foreground group-data-stacked/table:max-md:before:content-[attr(data-label)] group-data-stacked/table:max-md:empty:hidden',
             numeric && 'text-right tabular-nums',
             align && alignClass[align],
             emphasis && 'font-medium',

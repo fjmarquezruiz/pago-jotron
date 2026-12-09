@@ -101,7 +101,7 @@ export function CheckoutSummary({
                                     />
                                     <Label
                                         htmlFor={inputId}
-                                        className="flex-col items-start gap-0 text-sm"
+                                        className="flex-col items-start justify-center gap-0 text-sm max-md:min-h-control-lg"
                                     >
                                         {formatShippingChoice(option)}
                                         {time && (
