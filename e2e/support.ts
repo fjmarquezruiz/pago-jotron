@@ -1,6 +1,12 @@
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { expect, type Browser, type BrowserContext, type Page } from '@playwright/test';
+import {
+    expect,
+    type Browser,
+    type BrowserContext,
+    type Locator,
+    type Page,
+} from '@playwright/test';
 import mysql from 'mysql2/promise';
 import Stripe from 'stripe';
 import { AGE_VERIFIED_COOKIE } from '@/lib/auth/age';
@@ -15,6 +21,13 @@ export const BASE_URL = process.env.E2E_BASE_URL ?? 'http://localhost:3000';
  */
 export const TEST_USER = { email: 'user@jotron.com', password: 'Cliente1234' };
 
+/** Cuentas del panel del seed. */
+export const ADMIN_USER = { email: 'admin@jotron.com', password: 'Admin1234' };
+export const EDITOR_USER = { email: 'editor@jotron.com', password: 'Editor1234' };
+
+/** Correo y contraseña de una cuenta. */
+export type Credentials = typeof TEST_USER;
+
 /** Un producto del seed con una sola presentación y stock. */
 export const PRODUCT = { slug: 'jotron-tinto-roble-2023', name: 'Jotrón Tinto Roble' };
 
@@ -24,16 +37,20 @@ export const PRODUCT = { slug: 'jotron-tinto-roble-2023', name: 'Jotrón Tinto R
  * cookies rechazadas (si no, el banner tapa botones).
  *
  * @param browser - El navegador de la prueba.
- * @returns Un contexto limpio con la edad verificada.
+ * @param options.ageVerified - `false` para un visitante que aún no ha dado su fecha de nacimiento.
+ * @returns Un contexto limpio, por defecto con la edad verificada.
  */
-export async function newDevice(browser: Browser): Promise<BrowserContext> {
+export async function newDevice(
+    browser: Browser,
+    { ageVerified = true }: { ageVerified?: boolean } = {},
+): Promise<BrowserContext> {
     const context = await browser.newContext({
         baseURL: BASE_URL,
         viewport: { width: 1440, height: 900 },
     });
     await context.addCookies([
-        { name: AGE_VERIFIED_COOKIE, value: '1', url: BASE_URL },
         { name: CONSENT_COOKIE, value: serializeConsent({ analytics: false }), url: BASE_URL },
+        ...(ageVerified ? [{ name: AGE_VERIFIED_COOKIE, value: '1', url: BASE_URL }] : []),
     ]);
     return context;
 }
@@ -43,11 +60,15 @@ export async function newDevice(browser: Browser): Promise<BrowserContext> {
  * para preparar o limpiar: el recorrido que se prueba usa el formulario de verdad.
  *
  * @param context - El dispositivo en el que se abre la sesión.
+ * @param user - La cuenta; por defecto, el cliente de prueba.
  */
-async function signInWithApi(context: BrowserContext): Promise<void> {
+export async function signInWithApi(
+    context: BrowserContext,
+    user: Credentials = TEST_USER,
+): Promise<void> {
     const { csrfToken } = await (await context.request.get('/api/auth/csrf')).json();
     const response = await context.request.post('/api/auth/callback/credentials', {
-        form: { csrfToken, ...TEST_USER, json: 'true' },
+        form: { csrfToken, ...user, json: 'true' },
     });
     expect(response.ok()).toBeTruthy();
 }
@@ -75,6 +96,22 @@ export async function signInWithForm(page: Page): Promise<void> {
     await page.getByLabel('Correo electrónico').fill(TEST_USER.email);
     await page.getByLabel('Contraseña', { exact: true }).fill(TEST_USER.password);
     await page.locator('form').getByRole('button', { name: 'Iniciar sesión' }).click();
+}
+
+/**
+ * Elige una opción de un `Select` (Radix). Reintenta: un clic antes de que React hidrate la página
+ * no abre nada.
+ *
+ * @param page - La página del desplegable.
+ * @param trigger - El botón (`combobox`) que lo abre.
+ * @param option - Texto exacto de la opción.
+ */
+export async function chooseOption(page: Page, trigger: Locator, option: string): Promise<void> {
+    const item = page.getByRole('option', { name: option, exact: true });
+    await expect(async () => {
+        if (!(await item.isVisible())) await trigger.click({ timeout: 2_000 });
+        await item.click({ timeout: 2_000 });
+    }).toPass({ timeout: 30_000 });
 }
 
 /** Lo que `localStorage` guarda del carrito (`src/stores/cart.ts`). */
