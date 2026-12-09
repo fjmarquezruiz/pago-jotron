@@ -4,8 +4,8 @@ import {
     EDITOR_USER,
     TEST_USER_ID,
     closeDb,
+    insertOrder,
     newDevice,
-    productVariant,
     signInWithApi,
     sql,
 } from './support';
@@ -29,27 +29,7 @@ let otherAdmins: number[];
 
 /** Inserta una dirección y un pedido Confirmado del cliente de prueba. */
 async function seedOrder(): Promise<void> {
-    const address = (await sql(
-        `INSERT INTO addresses (user_id, phone, street_type, street_name, number, postal_code,
-             city, province, recipient_name)
-         VALUES (?, '600123456', 'Calle', 'Larios', '12', '28014', 'Madrid', 'Madrid', 'Cliente Demo')`,
-        [TEST_USER_ID],
-    )) as unknown as { insertId: number };
-    addressId = Number(address.insertId);
-
-    const { variant_id, price } = await productVariant();
-    const order = (await sql(
-        `INSERT INTO orders (user_id, shipping_address_id, billing_address_id, payment_method,
-             shipping_type_id, shipping_cost, total, status_id)
-         SELECT ?, ?, ?, 'Tarjeta', 1, 4.95, ?, status_id FROM order_statuses WHERE name = 'Confirmado'`,
-        [TEST_USER_ID, addressId, addressId, (Number(price) + 4.95).toFixed(2)],
-    )) as unknown as { insertId: number };
-    orderId = Number(order.insertId);
-    await sql(
-        `INSERT INTO order_products (order_id, variant_id, quantity, unit_price, tax_rate)
-         VALUES (?, ?, 1, ?, 21)`,
-        [orderId, variant_id, price],
-    );
+    ({ orderId, addressId } = await insertOrder());
 }
 
 /** Nombre del estado en que está el pedido de la prueba. */
