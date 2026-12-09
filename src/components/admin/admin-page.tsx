@@ -84,7 +84,7 @@ export function AdminPage({
                         </h1>
                     )}
                     {actions && (
-                        <div className="flex shrink-0 flex-wrap items-center gap-gap-sm">
+                        <div className="flex max-w-full shrink-0 flex-wrap items-center gap-gap-sm">
                             {actions}
                         </div>
                     )}
