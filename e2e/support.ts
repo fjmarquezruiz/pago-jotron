@@ -344,6 +344,56 @@ export async function productVariant(): Promise<{
 }
 
 /**
+ * Inserta una dirección y un pedido Confirmado del cliente de prueba directamente en la BD, sin
+ * PaymentIntent (no se toca Stripe). Quien lo llame lo borra con `removeOrder`.
+ *
+ * @returns Los ids del pedido y de la dirección creados.
+ */
+export async function insertOrder(): Promise<{ orderId: number; addressId: number }> {
+    const address = (await sql(
+        `INSERT INTO addresses (user_id, phone, street_type, street_name, number, postal_code,
+             city, province, recipient_name)
+         VALUES (?, '600123456', 'Calle', 'Larios', '12', '28014', 'Madrid', 'Madrid', 'Cliente Demo')`,
+        [TEST_USER_ID],
+    )) as unknown as { insertId: number };
+    const addressId = Number(address.insertId);
+
+    const { variant_id, price } = await productVariant();
+    const order = (await sql(
+        `INSERT INTO orders (user_id, shipping_address_id, billing_address_id, payment_method,
+             shipping_type_id, shipping_cost, total, status_id)
+         SELECT ?, ?, ?, 'Tarjeta', 1, 4.95, ?, status_id FROM order_statuses WHERE name = 'Confirmado'`,
+        [TEST_USER_ID, addressId, addressId, (Number(price) + 4.95).toFixed(2)],
+    )) as unknown as { insertId: number };
+    const orderId = Number(order.insertId);
+    await sql(
+        `INSERT INTO order_products (order_id, variant_id, quantity, unit_price, tax_rate)
+         VALUES (?, ?, 1, ?, 21)`,
+        [orderId, variant_id, price],
+    );
+    return { orderId, addressId };
+}
+
+/**
+ * Borra lo que creó `insertOrder` (las líneas caen en cascada) y, si `orders` o `addresses` quedan
+ * vacías, reinicia su `AUTO_INCREMENT`.
+ */
+export async function removeOrder({
+    orderId,
+    addressId,
+}: {
+    orderId: number;
+    addressId: number;
+}): Promise<void> {
+    await sql('DELETE FROM orders WHERE order_id = ?', [orderId]);
+    await sql('DELETE FROM addresses WHERE address_id = ?', [addressId]);
+    for (const table of ['orders', 'addresses']) {
+        const [{ n }] = await sql<{ n: number }>(`SELECT COUNT(*) AS n FROM ${table}`);
+        if (Number(n) === 0) await sql(`ALTER TABLE ${table} AUTO_INCREMENT = 1`);
+    }
+}
+
+/**
  * Como anónimo: añade el vino de pruebas, abre el carrito, pulsa "Continuar", inicia sesión con el
  * formulario y llega a `/checkout` (Datos). Antes calienta `/api/pedidos/[id]`: en desarrollo su
  * primera compilación puede pasar de los 8 s que espera la confirmación y mostraría "No hemos

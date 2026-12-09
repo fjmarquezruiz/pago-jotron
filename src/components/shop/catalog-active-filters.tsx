@@ -32,7 +32,7 @@ export function CatalogActiveFilters({
                 </li>
             ))}
             <li className="flex">
-                <TextLink asChild size="sm" className="min-h-control-xxs">
+                <TextLink asChild size="sm" className="min-h-control-xxs max-md:min-h-control-lg">
                     <CatalogLink href={clearAllHref} scroll={false}>
                         Borrar todo
                     </CatalogLink>

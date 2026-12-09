@@ -207,7 +207,10 @@ export function RegisterForm({ callbackUrl }: { callbackUrl: string }) {
                                 />
                             )}
                         />
-                        <Label htmlFor="acceptPrivacy" className="block flex-1 text-sm leading-5">
+                        <Label
+                            htmlFor="acceptPrivacy"
+                            className="block flex-1 text-sm leading-5 max-md:min-h-control-lg"
+                        >
                             He leído y acepto las{' '}
                             <TextLink asChild>
                                 <Link href="/condiciones">Condiciones Generales</Link>
@@ -250,9 +253,9 @@ export function RegisterForm({ callbackUrl }: { callbackUrl: string }) {
                 Crear cuenta
             </Button>
 
-            <p className="flex items-start justify-center gap-1 text-sm text-muted-foreground">
+            <p className="flex items-start justify-center gap-1 text-sm text-muted-foreground max-md:items-center">
                 ¿Ya tienes cuenta?
-                <TextLink asChild>
+                <TextLink asChild className="max-md:min-h-control-lg">
                     <Link href="/auth/login">Iniciar sesión</Link>
                 </TextLink>
             </p>

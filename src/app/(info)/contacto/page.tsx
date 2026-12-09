@@ -45,7 +45,16 @@ export default function ContactPage() {
                                             {label}
                                         </dt>
                                         <dd className="text-lg break-words">
-                                            {href ? <a href={href}>{value}</a> : value}
+                                            {href ? (
+                                                <a
+                                                    href={href}
+                                                    className="inline-flex max-md:min-h-control-lg max-md:items-center"
+                                                >
+                                                    {value}
+                                                </a>
+                                            ) : (
+                                                value
+                                            )}
                                         </dd>
                                     </div>
                                 ))}

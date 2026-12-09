@@ -248,7 +248,12 @@ export function AddressFormFields({ layout = 'checkout' }: { layout?: AddressFor
                                         value={type}
                                         ref={type === ADDRESS_TYPES[0] ? field.ref : undefined}
                                     />
-                                    <Label htmlFor={`new-address-type-${type}`}>{type}</Label>
+                                    <Label
+                                        htmlFor={`new-address-type-${type}`}
+                                        className="max-md:min-h-control-lg"
+                                    >
+                                        {type}
+                                    </Label>
                                 </div>
                             ))}
                         </RadioGroup>

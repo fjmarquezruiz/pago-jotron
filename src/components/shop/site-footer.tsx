@@ -74,13 +74,13 @@ const legalLinks: FooterLink[] = [
  */
 function FooterColumn({ title, links }: { title: string; links: FooterLink[] }) {
     return (
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col lg:gap-3">
             <p className="font-semibold">{title}</p>
             {links.map(({ label, href, external }) => (
                 <Link
                     key={label}
                     href={href}
-                    className="w-fit opacity-60 hover:opacity-100"
+                    className="flex min-h-control-lg w-fit min-w-control-lg items-center opacity-60 hover:opacity-100 lg:min-h-0 lg:min-w-0"
                     {...(external && { target: '_blank', rel: 'noopener noreferrer' })}
                 >
                     {label}
@@ -152,16 +152,19 @@ export function SiteFooter() {
                     <p className="opacity-40 lg:whitespace-nowrap">
                         © {new Date().getFullYear()} Pago de Jotrón. Todos los derechos reservados.
                     </p>
-                    <ul className="flex flex-wrap gap-x-6 gap-y-2 whitespace-nowrap lg:min-w-0 lg:flex-1 lg:justify-end lg:gap-4">
+                    <ul className="flex flex-wrap gap-x-6 whitespace-nowrap lg:min-w-0 lg:flex-1 lg:justify-end lg:gap-4">
                         {legalLinks.map(({ label, href }) => (
                             <li key={label}>
-                                <Link href={href} className="opacity-40 hover:opacity-100">
+                                <Link
+                                    href={href}
+                                    className="flex min-h-control-lg items-center opacity-40 hover:opacity-100 lg:min-h-0"
+                                >
                                     {label}
                                 </Link>
                             </li>
                         ))}
                         <li>
-                            <CookieSettingsButton className="cursor-pointer opacity-40 hover:opacity-100" />
+                            <CookieSettingsButton className="flex min-h-control-lg cursor-pointer items-center opacity-40 hover:opacity-100 lg:min-h-0" />
                         </li>
                     </ul>
                 </div>

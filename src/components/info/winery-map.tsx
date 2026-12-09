@@ -60,7 +60,7 @@ export function WineryMap() {
                 href={`https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=14/${lat}/${lng}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="absolute top-4 left-4 rounded-sm bg-background px-3 py-2 text-sm font-medium underline"
+                className="absolute top-4 left-4 inline-flex rounded-sm bg-background px-3 py-2 text-sm font-medium underline max-md:min-h-control-lg max-md:items-center"
             >
                 Abrir en OpenStreetMap
             </a>

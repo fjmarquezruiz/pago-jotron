@@ -45,3 +45,6 @@ next-env.d.ts
 
 # imágenes de las páginas informativas (se sirven desde Cloudinary)
 /public/images/info/
+
+# capturas y datos del informe de responsive de A12 (`pnpm responsive:informe`)
+/capturas/

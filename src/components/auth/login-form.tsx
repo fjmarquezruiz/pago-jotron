@@ -88,7 +88,9 @@ export function LoginForm({ callbackUrl }: { callbackUrl: string }) {
                 </Field>
 
                 <div className="col-span-2 flex min-h-6 items-center justify-self-end">
-                    <TextLink href="/auth/recuperar">¿Olvidaste tu contraseña?</TextLink>
+                    <TextLink href="/auth/recuperar" className="max-md:min-h-control-lg">
+                        ¿Olvidaste tu contraseña?
+                    </TextLink>
                 </div>
             </div>
 
@@ -104,9 +106,11 @@ export function LoginForm({ callbackUrl }: { callbackUrl: string }) {
                 Iniciar sesión
             </Button>
 
-            <p className="flex items-start justify-center gap-1 text-sm leading-5 text-muted-foreground">
+            <p className="flex items-start justify-center gap-1 text-sm leading-5 text-muted-foreground max-md:items-center">
                 ¿No tienes cuenta?
-                <TextLink href="/auth/registro">Crea una</TextLink>
+                <TextLink href="/auth/registro" className="max-md:min-h-control-lg">
+                    Crea una
+                </TextLink>
             </p>
         </form>
     );

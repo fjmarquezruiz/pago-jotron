@@ -51,7 +51,9 @@ export function LegalPage({ document }: { document: LegalDocument }) {
                         <ol className="flex list-decimal flex-col gap-2 ps-5 text-sm">
                             {document.sections.map(({ id, title }) => (
                                 <li key={id}>
-                                    <TextLink href={`#${id}`}>{title}</TextLink>
+                                    <TextLink href={`#${id}`} className="max-md:min-h-control-lg">
+                                        {title}
+                                    </TextLink>
                                 </li>
                             ))}
                         </ol>
