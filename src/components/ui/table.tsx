@@ -1,7 +1,17 @@
+'use client';
+
 import * as React from 'react';
 import { ArrowDown, ArrowUp, ChevronsUpDown } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Skeleton } from '@/components/ui/skeleton';
+
+/** Si la tabla es `stacked`, sus partes llevan `role` explícito (con `display: block` el navegador pierde la semántica). */
+const StackedContext = React.createContext(false);
+
+/** El `role` que lleva cada parte de una tabla apilada; `undefined` si no lo es. */
+function useStackedRole(role: string): string | undefined {
+    return React.useContext(StackedContext) ? role : undefined;
+}
 
 /**
  * Tabla de datos (Figma: Table). Envuelve el `<table>` en un contenedor con scroll horizontal.
@@ -29,16 +39,19 @@ const Table = React.forwardRef<
     }
 >(({ className, size = 'sm', bordered = true, stacked = false, ...props }, ref) => (
     <div className={cn('relative w-full overflow-x-auto', bordered && 'rounded-sm border')}>
-        <table
-            ref={ref}
-            data-size={size}
-            data-stacked={stacked || undefined}
-            className={cn(
-                'group/table w-full caption-bottom text-sm data-[size=xs]:text-xs data-stacked:max-md:block',
-                className,
-            )}
-            {...props}
-        />
+        <StackedContext.Provider value={stacked}>
+            <table
+                ref={ref}
+                role={stacked ? 'table' : undefined}
+                data-size={size}
+                data-stacked={stacked || undefined}
+                className={cn(
+                    'group/table w-full caption-bottom text-sm data-[size=xs]:text-xs data-stacked:max-md:block',
+                    className,
+                )}
+                {...props}
+            />
+        </StackedContext.Provider>
     </div>
 ));
 Table.displayName = 'Table';
@@ -50,6 +63,7 @@ const TableHeader = React.forwardRef<
 >(({ className, ...props }, ref) => (
     <thead
         ref={ref}
+        role={useStackedRole('rowgroup')}
         className={cn(
             'bg-muted group-data-stacked/table:max-md:sr-only [&_tr]:border-b',
             className,
@@ -66,6 +80,7 @@ const TableBody = React.forwardRef<
 >(({ className, striped = false, ...props }, ref) => (
     <tbody
         ref={ref}
+        role={useStackedRole('rowgroup')}
         className={cn(
             'group-data-stacked/table:max-md:block [&_tr:last-child]:border-0',
             striped && '[&_tr:nth-child(even)]:bg-muted/50',
@@ -81,7 +96,12 @@ const TableFooter = React.forwardRef<
     HTMLTableSectionElement,
     React.HTMLAttributes<HTMLTableSectionElement>
 >(({ className, ...props }, ref) => (
-    <tfoot ref={ref} className={cn('border-t bg-muted font-medium', className)} {...props} />
+    <tfoot
+        ref={ref}
+        role={useStackedRole('rowgroup')}
+        className={cn('border-t bg-muted font-medium', className)}
+        {...props}
+    />
 ));
 TableFooter.displayName = 'TableFooter';
 
@@ -93,6 +113,7 @@ const TableRow = React.forwardRef<HTMLTableRowElement, React.HTMLAttributes<HTML
     ({ className, ...props }, ref) => (
         <tr
             ref={ref}
+            role={useStackedRole('row')}
             className={cn(
                 'border-b bg-background transition-colors hover:bg-muted/50 aria-selected:bg-brand-subtle aria-selected:shadow-[inset_3px_0_0_var(--brand)] group-data-stacked/table:max-md:flex group-data-stacked/table:max-md:flex-col group-data-stacked/table:max-md:gap-gap-xs group-data-stacked/table:max-md:p-inset-md',
                 className,
@@ -123,11 +144,13 @@ const alignClass = { left: 'text-left', center: 'text-center', right: 'text-righ
  */
 const TableHead = React.forwardRef<HTMLTableCellElement, TableHeadProps>(
     ({ className, sort, onSort, align = 'left', children, ...props }, ref) => {
+        const stackedRole = useStackedRole('columnheader');
         const SortIcon =
             sort === 'ascending' ? ArrowUp : sort === 'descending' ? ArrowDown : ChevronsUpDown;
         return (
             <th
                 ref={ref}
+                role={stackedRole}
                 scope="col"
                 aria-sort={sort && sort !== 'none' ? sort : undefined}
                 className={cn(
@@ -177,6 +200,7 @@ const TableCell = React.forwardRef<
 >(({ className, numeric = false, align, emphasis, label, ...props }, ref) => (
     <td
         ref={ref}
+        role={useStackedRole('cell')}
         data-label={label}
         className={cn(
             'h-12 px-inset-md py-inset-sm align-middle group-data-[size=xs]/table:h-10 group-data-[size=xs]/table:py-inset-xs',
@@ -199,8 +223,12 @@ TableCell.displayName = 'TableCell';
  */
 function TableEmpty({ colSpan, children }: { colSpan: number; children: React.ReactNode }) {
     return (
-        <tr>
-            <td colSpan={colSpan} className="px-inset-md py-inset-2xl text-center">
+        <tr role={useStackedRole('row')}>
+            <td
+                role={useStackedRole('cell')}
+                colSpan={colSpan}
+                className="px-inset-md py-inset-2xl text-center"
+            >
                 {children}
             </td>
         </tr>
@@ -214,12 +242,18 @@ function TableEmpty({ colSpan, children }: { colSpan: number; children: React.Re
  * <TableBody><TableSkeleton rows={5} columns={4} /></TableBody>
  */
 function TableSkeleton({ rows = 5, columns }: { rows?: number; columns: number }) {
+    const rowRole = useStackedRole('row');
+    const cellRole = useStackedRole('cell');
     return (
         <>
             {Array.from({ length: rows }, (_, r) => (
-                <tr key={r} aria-hidden="true" className="border-b last:border-0">
+                <tr key={r} role={rowRole} aria-hidden="true" className="border-b last:border-0">
                     {Array.from({ length: columns }, (_, c) => (
-                        <td key={c} className="h-12 px-inset-md group-data-[size=xs]/table:h-10">
+                        <td
+                            key={c}
+                            role={cellRole}
+                            className="h-12 px-inset-md group-data-[size=xs]/table:h-10"
+                        >
                             <Skeleton variant="text" className="h-3 w-3/4" />
                         </td>
                     ))}

@@ -6,6 +6,7 @@ import { CollectionsSection } from '@/components/shop/collections-section';
 import { ProductCard } from '@/components/shop/product-card';
 import { ShopCarousel } from '@/components/shop/shop-carousel';
 import { SiteFooter } from '@/components/shop/site-footer';
+import { SiteHeader } from '@/components/shop/site-header';
 import { getBestSellers, getFeaturedProducts } from '@/lib/db/queries';
 
 /** Las ventas, el stock y los bloqueos cambian desde el panel: no se cachea. */
@@ -40,18 +41,22 @@ export default async function Home() {
 
     return (
         <>
-            <main>
-                <HomeHero />
-                <div className="px-6 py-16 md:px-10 md:py-24 xl:px-6 xl:py-40">
-                    <div className="mx-auto flex w-full max-w-9xl flex-col gap-16 md:gap-24 xl:gap-40">
-                        <CollectionsSection />
-                        {productSections[0]}
-                        <VisitBanner />
-                        {productSections[1]}
-                        <WineryBlocks />
+            {/* La cabecera (landmark `banner`) va fuera de `<main>`, superpuesta sobre el hero. */}
+            <div className="relative">
+                <SiteHeader overlay />
+                <main>
+                    <HomeHero />
+                    <div className="px-6 py-16 md:px-10 md:py-24 xl:px-6 xl:py-40">
+                        <div className="mx-auto flex w-full max-w-9xl flex-col gap-16 md:gap-24 xl:gap-40">
+                            <CollectionsSection />
+                            {productSections[0]}
+                            <VisitBanner />
+                            {productSections[1]}
+                            <WineryBlocks />
+                        </div>
                     </div>
-                </div>
-            </main>
+                </main>
+            </div>
             <SiteFooter />
         </>
     );

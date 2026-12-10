@@ -59,7 +59,7 @@ export function AdminOrdersTable({ rows }: { rows: AdminOrdersPage['items'] }) {
                 ))}
             </ul>
             <div className="hidden md:block">
-                <Table stacked size="xs" className="table-fixed">
+                <Table size="xs" className="table-fixed">
                     <colgroup>
                         <col className="w-30" />
                         <col />
@@ -81,7 +81,7 @@ export function AdminOrdersTable({ rows }: { rows: AdminOrdersPage['items'] }) {
                     <TableBody>
                         {rows.map((row) => (
                             <TableRow key={row.id}>
-                                <TableCell label="ID" className="font-semibold">
+                                <TableCell className="font-semibold">
                                     <Link
                                         href={`/admin/pedidos/${row.id}`}
                                         aria-label={`Ver pedido ${orderNumber(row.id)}`}
@@ -90,23 +90,17 @@ export function AdminOrdersTable({ rows }: { rows: AdminOrdersPage['items'] }) {
                                         #{orderNumber(row.id)}
                                     </Link>
                                 </TableCell>
-                                <TableCell label="Cliente" className="truncate">
-                                    {customer(row)}
-                                </TableCell>
-                                <TableCell label="Fecha">
-                                    {formatShortDate(row.createdAt)}
-                                </TableCell>
-                                <TableCell label="Total" align="right">
-                                    {formatEuros(row.total)}
-                                </TableCell>
-                                <TableCell label="Estado" align="center">
+                                <TableCell className="truncate">{customer(row)}</TableCell>
+                                <TableCell>{formatShortDate(row.createdAt)}</TableCell>
+                                <TableCell align="right">{formatEuros(row.total)}</TableCell>
+                                <TableCell align="center">
                                     <OrderStatusBadge
                                         status={row.status as OrderStatus}
                                         variant="subtle"
                                     />
                                 </TableCell>
                                 {hasMenus && (
-                                    <TableCell label="Acciones" align="right">
+                                    <TableCell align="right">
                                         {hasInvoice(row) && (
                                             <AdminRowMenu
                                                 name={orderNumber(row.id)}

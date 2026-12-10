@@ -8,6 +8,9 @@ import { cn } from '@/lib/utils';
  * Con `footer` es la versión de la tienda: el código va al 10 % de opacidad y el bloque, centrado en
  * 900 px de alto desde `lg`, sobre el pie. Sin él es la del panel: código al 20 % y sin pie.
  *
+ * El código es pura decoración: se pinta con `::before` (`content: attr(data-code)`) para que no sea
+ * texto del DOM, y el título `h1` ya dice de qué error se trata.
+ *
  * Es solo presentación (sin sesión ni hooks), así que la pueden usar páginas de servidor y
  * `error.tsx` (cliente), cada una con su cabecera.
  *
@@ -46,13 +49,12 @@ export function ErrorScreen({
             >
                 <p
                     aria-hidden="true"
+                    data-code={code}
                     className={cn(
-                        'font-display text-[140px] leading-[normal] font-bold tracking-[-0.04em] whitespace-nowrap text-foreground [text-box:trim-both_cap_alphabetic]',
+                        'font-display text-[140px] leading-[normal] font-bold tracking-[-0.04em] whitespace-nowrap text-foreground [text-box:trim-both_cap_alphabetic] before:content-[attr(data-code)]',
                         footer ? 'opacity-10' : 'opacity-20',
                     )}
-                >
-                    {code}
-                </p>
+                ></p>
                 <div aria-hidden="true" className="h-px w-50 bg-muted-foreground" />
                 <div className="flex w-full max-w-160 flex-col items-center gap-8 text-center">
                     <h1 className="w-full text-2xl font-normal">{title}</h1>

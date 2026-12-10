@@ -149,7 +149,7 @@ export function SiteFooter() {
                 <div className="h-px w-full bg-foreground opacity-10" />
 
                 <div className="flex flex-col gap-8 text-sm lg:flex-row">
-                    <p className="opacity-40 lg:whitespace-nowrap">
+                    <p className="opacity-60 lg:whitespace-nowrap">
                         © {new Date().getFullYear()} Pago de Jotrón. Todos los derechos reservados.
                     </p>
                     <ul className="flex flex-wrap gap-x-6 whitespace-nowrap lg:min-w-0 lg:flex-1 lg:justify-end lg:gap-4">
@@ -157,14 +157,14 @@ export function SiteFooter() {
                             <li key={label}>
                                 <Link
                                     href={href}
-                                    className="flex min-h-control-lg items-center opacity-40 hover:opacity-100 lg:min-h-0"
+                                    className="flex min-h-control-lg items-center opacity-60 hover:opacity-100 lg:min-h-0"
                                 >
                                     {label}
                                 </Link>
                             </li>
                         ))}
                         <li>
-                            <CookieSettingsButton className="flex min-h-control-lg cursor-pointer items-center opacity-40 hover:opacity-100 lg:min-h-0" />
+                            <CookieSettingsButton className="flex min-h-control-lg cursor-pointer items-center opacity-60 hover:opacity-100 lg:min-h-0" />
                         </li>
                     </ul>
                 </div>

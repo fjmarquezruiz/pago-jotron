@@ -178,7 +178,7 @@ export function AdminValuesTable<Row>({
                 ))}
             </ul>
             <div className="hidden md:block">
-                <Table stacked size="xs" className="table-fixed">
+                <Table size="xs" className="table-fixed">
                     <colgroup>
                         {columns.map((column) => (
                             <col key={column.key} className={column.width} />
@@ -201,7 +201,6 @@ export function AdminValuesTable<Row>({
                                 {columns.map((column) => (
                                     <TableCell
                                         key={column.key}
-                                        label={column.header}
                                         align={column.align}
                                         className={cn('truncate', column.strong && 'font-semibold')}
                                     >
@@ -209,7 +208,7 @@ export function AdminValuesTable<Row>({
                                     </TableCell>
                                 ))}
                                 {hasActions && (
-                                    <TableCell label="Acciones" align="right">
+                                    <TableCell align="right">
                                         <div className="flex items-center justify-end gap-gap-2xs">
                                             {actions(row)}
                                         </div>

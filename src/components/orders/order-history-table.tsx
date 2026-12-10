@@ -43,7 +43,6 @@ export function OrderHistoryTable({ rows }: { rows: readonly OrderHistoryRow[] }
                     <li key={id} className="border-b last:border-b-0">
                         <Link
                             href={`/pedidos/${id}`}
-                            aria-label={`Ver pedido ${orderNumber(id)}`}
                             className="flex flex-col gap-gap-xs py-inset-md text-sm transition-colors hover:bg-muted/50"
                         >
                             <span className="flex items-center justify-between gap-gap-sm">
