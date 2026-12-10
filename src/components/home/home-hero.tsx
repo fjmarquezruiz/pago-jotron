@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import { SiteHeader } from '@/components/shop/site-header';
 import { Button } from '@/components/ui/button';
 import { CloudinaryImage } from '@/components/ui/cloudinary-image';
 import { HOME_IMAGES } from '@/lib/home/collections';
@@ -30,8 +29,7 @@ export function HomeHero() {
                 aria-hidden="true"
                 className="absolute inset-0 -z-10 bg-[var(--black-alpha-600)]"
             />
-            <SiteHeader overlay />
-            {/* El menú va superpuesto (68 px, 80 desde `lg`): el relleno de arriba le deja sitio. */}
+            {/* El menú (`SiteHeader overlay`, en `page.tsx`) va superpuesto (68 px, 80 desde `lg`): el relleno de arriba le deja sitio. */}
             <div className="flex flex-1 flex-col px-6 pt-17 md:px-10 lg:pt-20 xl:px-6">
                 <div className="mx-auto flex w-full max-w-9xl flex-1 flex-col items-center gap-6 py-12 text-center sm:justify-center xl:items-start xl:justify-end xl:pb-24 xl:text-left">
                     <h1 className="font-display text-4xl sm:text-5xl xl:max-w-174 xl:text-8xl xl:leading-none xl:tracking-[-0.02em]">
