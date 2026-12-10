@@ -53,7 +53,7 @@ export function AdminAuditTable({ rows }: { rows: AdminAuditPage['items'] }) {
                 })}
             </ul>
             <div className="hidden md:block">
-                <Table stacked size="xs" className="table-fixed">
+                <Table size="xs" className="table-fixed">
                     <colgroup>
                         <col className="w-16" />
                         <col className="w-45" />
@@ -79,13 +79,11 @@ export function AdminAuditTable({ rows }: { rows: AdminAuditPage['items'] }) {
                                     <TableCell className="px-inset-md">
                                         <KindDot kind={kind} />
                                     </TableCell>
-                                    <TableCell label="Fecha">
-                                        {formatStepDate(row.loggedAt)}
-                                    </TableCell>
-                                    <TableCell label="Actividad" className="truncate" title={text}>
+                                    <TableCell>{formatStepDate(row.loggedAt)}</TableCell>
+                                    <TableCell className="truncate" title={text}>
                                         {text}
                                     </TableCell>
-                                    <TableCell label="Tipo" align="center">
+                                    <TableCell align="center">
                                         <Badge variant="outline" tone="neutral">
                                             {kind}
                                         </Badge>
