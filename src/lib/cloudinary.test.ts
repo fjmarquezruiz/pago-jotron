@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cloudinaryLoader } from './cloudinary';
+import { cloudinaryBlurUrl, cloudinaryLoader } from './cloudinary';
 
 describe('cloudinaryLoader', () => {
     beforeEach(() => {
@@ -28,5 +28,15 @@ describe('cloudinaryLoader', () => {
         ).toBe(
             'https://res.cloudinary.com/demo/image/upload/f_auto,c_limit,w_384,q_auto/pago-jotron/productos/payoya-negra-2022',
         );
+    });
+});
+
+describe('cloudinaryBlurUrl', () => {
+    it('pide una versión de 20 px desenfocada del public_id', () => {
+        vi.stubEnv('NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME', 'demo');
+        expect(cloudinaryBlurUrl('pago-jotron/home/hero')).toBe(
+            'https://res.cloudinary.com/demo/image/upload/f_auto,c_limit,w_20,q_30,e_blur:200/pago-jotron/home/hero',
+        );
+        vi.unstubAllEnvs();
     });
 });
