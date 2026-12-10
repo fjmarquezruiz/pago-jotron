@@ -1,7 +1,9 @@
 import Image from 'next/image';
+import { CloudinaryImage } from '@/components/ui/cloudinary-image';
+import { AUTH_IMAGES } from '@/lib/images';
 
 export interface AuthShellProps {
-    /** Ruta de la imagen del panel izquierdo, dentro de `public/` (por ejemplo `/images/auth/login-bg.png`). */
+    /** Imagen del panel izquierdo: nombre en Cloudinary, dentro de `pago-jotron/auth` (por ejemplo `login-bg`). */
     image: string;
     /** Línea corta bajo el logo, como en las pantallas de recuperación. */
     divider?: boolean;
@@ -14,7 +16,7 @@ export interface AuthShellProps {
  * imagen con degradado a la izquierda (solo desde `md`) y, a la derecha, el logo con el contenido debajo.
  *
  * @example
- * <AuthShell image="/images/auth/login-bg.png">
+ * <AuthShell image="login-bg">
  *     <h1>Te damos la bienvenida</h1>
  * </AuthShell>
  */
@@ -23,7 +25,14 @@ export function AuthShell({ image, divider, children }: AuthShellProps) {
         <main className="flex min-h-screen w-full items-stretch bg-background">
             <div className="relative hidden min-w-px flex-1 p-2 md:flex">
                 <div className="relative w-full overflow-hidden rounded">
-                    <Image src={image} alt="" fill priority sizes="50vw" className="object-cover" />
+                    <CloudinaryImage
+                        src={`${AUTH_IMAGES}/${image}`}
+                        alt=""
+                        fill
+                        priority
+                        sizes="50vw"
+                        className="object-cover"
+                    />
                     <div className="to-black/40 absolute inset-0 bg-linear-to-l from-transparent" />
                 </div>
             </div>
