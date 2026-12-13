@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 /** Pide el enlace para restablecer la contraseña (CU16). */
 export default function ForgotPasswordPage() {
     return (
-        <AuthShell image="/images/auth/forgot-bg.png" divider>
+        <AuthShell image="forgot-bg" divider>
             <ForgotPasswordForm />
         </AuthShell>
     );

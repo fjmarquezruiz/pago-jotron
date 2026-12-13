@@ -21,7 +21,7 @@ export default async function ResetPasswordPage({ searchParams }: Props) {
     const valid = typeof token === 'string' && (await isResetLinkValid(hashResetToken(token)));
 
     return (
-        <AuthShell image="/images/auth/reset-bg.png" divider>
+        <AuthShell image="reset-bg" divider>
             {valid ? (
                 <>
                     <AuthHeading title="Establece una nueva contraseña">

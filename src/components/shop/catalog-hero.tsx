@@ -1,5 +1,6 @@
-import Image from 'next/image';
+import { CloudinaryImage } from '@/components/ui/cloudinary-image';
 import { SiteHeader } from '@/components/shop/site-header';
+import { HERO_IMAGES } from '@/lib/images';
 
 /**
  * Cabecera del listado (Figma: hero+1st-section): 420 px con la foto de fondo bajo una capa negra
@@ -21,8 +22,8 @@ import { SiteHeader } from '@/components/shop/site-header';
 export function CatalogHero({ titleAs: Title = 'h1' }: { titleAs?: 'h1' | 'p' }) {
     return (
         <section className="dark relative isolate h-105 overflow-hidden text-foreground">
-            <Image
-                src="/images/hero/tienda.jpg"
+            <CloudinaryImage
+                src={`${HERO_IMAGES}/tienda`}
                 alt=""
                 fill
                 priority

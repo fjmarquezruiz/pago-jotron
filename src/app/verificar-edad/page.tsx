@@ -14,7 +14,7 @@ export default function VerifyAgePage({ searchParams }: Props) {
     const callbackUrl = safeCallbackUrl(searchParams.callbackUrl);
 
     return (
-        <AuthShell image="/images/auth/acceso-denegado-bg.jpg">
+        <AuthShell image="acceso-denegado-bg">
             <AgeGate callbackUrl={callbackUrl} />
         </AuthShell>
     );

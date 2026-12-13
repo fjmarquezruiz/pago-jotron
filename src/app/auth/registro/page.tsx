@@ -19,7 +19,7 @@ export default async function RegisterPage({ searchParams }: Props) {
     if (session) redirect(callbackUrl);
 
     return (
-        <AuthShell image="/images/auth/register-bg.png">
+        <AuthShell image="register-bg">
             <div className="flex w-full flex-col items-center gap-3">
                 <h1 className="w-full text-center text-xl leading-7 font-normal text-foreground">
                     Crea tu cuenta

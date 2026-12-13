@@ -46,5 +46,9 @@ next-env.d.ts
 # imágenes de las páginas informativas (se sirven desde Cloudinary)
 /public/images/info/
 
+# fondos de acceso y cabecera del listado (se sirven desde Cloudinary; el logo sí va en git)
+/public/images/auth/*-bg.*
+/public/images/hero/
+
 # capturas y datos del informe de responsive de A12 (`pnpm responsive:informe`)
 /capturas/
