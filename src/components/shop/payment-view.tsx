@@ -407,7 +407,7 @@ export function PaymentView({ shippingOptions, transfer }: PaymentViewProps) {
                     action={
                         <Button
                             variant="outline"
-                            size="sm"
+                            size="xs"
                             onClick={data.status === 'error' ? reload : retry}
                         >
                             Reintentar

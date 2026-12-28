@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils';
 import { Spinner } from '@/components/ui/spinner';
 
 const buttonVariants = cva(
-    "inline-flex shrink-0 cursor-pointer items-center justify-center gap-gap-xs rounded-sm font-medium whitespace-nowrap transition-colors select-none disabled:pointer-events-none disabled:bg-muted disabled:text-muted-foreground aria-disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+    "relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-gap-xs rounded-sm font-medium whitespace-nowrap transition-colors select-none disabled:pointer-events-none not-aria-busy:disabled:bg-muted not-aria-busy:disabled:text-muted-foreground aria-disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-icon-xs",
     {
         variants: {
             variant: {
@@ -13,35 +13,49 @@ const buttonVariants = cva(
                     'bg-primary text-primary-foreground hover:bg-primary/90 active:bg-primary/80',
                 brand: 'bg-brand text-brand-foreground hover:bg-brand/90 active:bg-brand/80',
                 outline:
-                    'border border-input bg-transparent text-foreground hover:bg-accent active:bg-accent/70 disabled:border-transparent',
-                ghost: 'bg-transparent text-foreground hover:bg-accent active:bg-accent/70 disabled:bg-transparent',
+                    'border border-input bg-transparent text-foreground hover:bg-accent not-aria-busy:disabled:bg-transparent',
+                ghost: 'bg-transparent text-foreground hover:bg-accent not-aria-busy:disabled:bg-transparent',
                 destructive:
                     'bg-destructive-subtle text-destructive hover:bg-destructive/15 active:bg-destructive/25',
-                link: 'h-auto! px-0! text-foreground underline underline-offset-4 hover:decoration-2 disabled:bg-transparent',
+                link: 'px-0! text-foreground underline-offset-4 hover:underline not-aria-busy:disabled:bg-transparent',
             },
             size: {
-                xxs: 'h-control-xxs px-inset-xs text-xs max-md:h-control-lg',
-                xs: 'h-control-xs px-inset-sm text-xs',
+                xxs: "h-control-xxs px-inset-xs text-xs max-md:h-control-lg [&_svg:not([class*='size-'])]:size-icon-3xs",
+                xs: "h-control-xs px-inset-sm text-xs [&_svg:not([class*='size-'])]:size-icon-2xs",
                 sm: 'h-control-sm px-inset-md text-sm',
                 md: 'h-control-md px-inset-lg text-sm',
-                lg: "h-control-lg px-inset-xl text-base [&_svg:not([class*='size-'])]:size-5",
+                lg: "h-control-lg px-inset-xl text-base [&_svg:not([class*='size-'])]:size-icon-sm",
                 'icon-xxs':
-                    "size-control-xxs max-md:size-control-lg [&_svg:not([class*='size-'])]:size-3.5",
-                'icon-xs': 'size-control-xs',
+                    "size-control-xxs max-md:size-control-lg [&_svg:not([class*='size-'])]:size-icon-3xs",
+                'icon-xs': "size-control-xs [&_svg:not([class*='size-'])]:size-icon-2xs",
                 'icon-sm': 'size-control-sm',
-                icon: "size-control-md [&_svg:not([class*='size-'])]:size-5",
-                'icon-lg': "size-control-lg [&_svg:not([class*='size-'])]:size-6",
+                icon: 'size-control-md',
+                'icon-lg': "size-control-lg [&_svg:not([class*='size-'])]:size-icon-sm",
             },
         },
         defaultVariants: { variant: 'default', size: 'md' },
     },
 );
 
+/** Spinner de cada tamaño: mide lo que el icono del botón. */
+const spinnerSizes = {
+    xxs: 'icon-3xs',
+    xs: 'icon-2xs',
+    sm: 'icon-xs',
+    md: 'icon-xs',
+    lg: 'icon-sm',
+    'icon-xxs': 'icon-3xs',
+    'icon-xs': 'icon-2xs',
+    'icon-sm': 'icon-xs',
+    icon: 'icon-xs',
+    'icon-lg': 'icon-sm',
+} as const;
+
 export interface ButtonProps
     extends React.ButtonHTMLAttributes<HTMLButtonElement>, VariantProps<typeof buttonVariants> {
     /** Renderiza el hijo (por ejemplo, un `Link` de Next) con los estilos del botón. */
     asChild?: boolean;
-    /** Muestra un spinner, desactiva el botón y marca `aria-busy`. */
+    /** Cambia el contenido por un spinner sin variar el ancho, desactiva el botón y marca `aria-busy`. */
     loading?: boolean;
 }
 
@@ -80,13 +94,20 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
                 aria-busy={loading || undefined}
                 {...props}
             >
-                {asChild ? (
-                    children
-                ) : (
+                {loading && !asChild ? (
                     <>
-                        {loading && <Spinner size="sm" variant="current" label="Procesando" />}
-                        {children}
+                        <span className="inline-flex items-center gap-gap-xs opacity-0">
+                            {children}
+                        </span>
+                        <Spinner
+                            size={spinnerSizes[size ?? 'md']}
+                            variant="current"
+                            label="Procesando"
+                            className="absolute inset-0 items-center justify-center"
+                        />
                     </>
+                ) : (
+                    children
                 )}
             </Comp>
         );
@@ -98,7 +119,7 @@ export interface IconButtonProps extends Omit<ButtonProps, 'size'> {
     /** Texto accesible obligatorio: el botón no tiene etiqueta visible. */
     'aria-label': string;
     size?: 'xxs' | 'xs' | 'sm' | 'md' | 'lg';
-    /** Botón de alternar activo (Figma: selected): fondo `accent` y `aria-pressed`. */
+    /** Botón de alternar activo (Figma: selected): `aria-pressed` y, en `outline` y `ghost`, fondo `accent`. */
     selected?: boolean;
 }
 
@@ -117,12 +138,17 @@ const iconSizes = {
  * <IconButton aria-label="Cerrar" variant="ghost" size="xs"><X /></IconButton>
  */
 const IconButton = React.forwardRef<HTMLButtonElement, IconButtonProps>(
-    ({ size = 'md', selected, className, ...props }, ref) => (
+    ({ size = 'md', selected, variant, className, ...props }, ref) => (
         <Button
             ref={ref}
             size={iconSizes[size]}
+            variant={variant}
             aria-pressed={selected}
-            className={cn(selected && 'bg-accent text-accent-foreground', className)}
+            className={cn(
+                selected && (variant === 'outline' || variant === 'ghost') && 'bg-accent',
+                variant === 'link' && 'w-control-xxs',
+                className,
+            )}
             {...props}
         />
     ),

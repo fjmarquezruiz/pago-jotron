@@ -1,9 +1,11 @@
 import * as React from 'react';
-import { Wine } from 'lucide-react';
+import { Search, Wine } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export interface EmptyStateProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'title'> {
-    /** Icono de Lucide. Por defecto, una copa de vino. */
+    /** `page` (por defecto): a página completa. `compact`: el componente base de Jotron DS. */
+    size?: 'page' | 'compact';
+    /** Icono de Lucide. Por defecto, una copa de vino (`page`) o una lupa (`compact`). */
     icon?: React.ReactNode;
     title: React.ReactNode;
     /** Etiqueta del título. `p` por defecto; usa `h1` o `h2` si es el título de la página o de una sección. */
@@ -11,7 +13,7 @@ export interface EmptyStateProps extends Omit<React.HTMLAttributes<HTMLDivElemen
     description?: React.ReactNode;
     /** Acciones para salir del vacío, por ejemplo `<Button>Ver catálogo</Button>`. Varios botones van en fila. */
     action?: React.ReactNode;
-    /** Dibuja el borde de 1 px del diseño. Quítalo si el estado vacío ya está dentro de una tarjeta, tabla o panel. */
+    /** Dibuja el borde de 1 px del diseño (solo en `page`). Quítalo si el estado vacío ya está dentro de una tarjeta, tabla o panel. */
     bordered?: boolean;
 }
 
@@ -22,7 +24,8 @@ export interface EmptyStateProps extends Omit<React.HTMLAttributes<HTMLDivElemen
  *
  * La caja ocupa todo el ancho de su contenedor y mide al menos 640 px de alto, con el contenido
  * centrado en vertical, como la instancia de Figma (1440 × 640). Dentro de un contenedor pequeño
- * (tarjeta, drawer, tabla) quita ese alto con `className="min-h-0"`.
+ * (tarjeta, drawer, tabla) usa `size="compact"`: sin borde, hasta 480 px de ancho, icono en un círculo
+ * de 64 px y textos en `base`.
  *
  * @example
  * <EmptyState
@@ -35,6 +38,7 @@ const EmptyState = React.forwardRef<HTMLDivElement, EmptyStateProps>(
     (
         {
             className,
+            size = 'page',
             icon,
             title,
             titleAs: Title = 'p',
@@ -44,35 +48,62 @@ const EmptyState = React.forwardRef<HTMLDivElement, EmptyStateProps>(
             ...props
         },
         ref,
-    ) => (
-        <div
-            ref={ref}
-            className={cn(
-                'flex min-h-160 w-full flex-col items-center justify-center gap-6 rounded-sm p-6 text-center',
-                bordered && 'border border-border',
-                className,
-            )}
-            {...props}
-        >
-            <div className="flex w-full max-w-160 flex-col items-center gap-8">
+    ) => {
+        const compact = size === 'compact';
+        return (
+            <div
+                ref={ref}
+                className={cn(
+                    compact
+                        ? 'mx-auto flex w-full max-w-120 flex-col items-center justify-center px-inset-2xl py-inset-3xl text-center'
+                        : 'flex min-h-160 w-full flex-col items-center justify-center gap-6 rounded-sm p-6 text-center',
+                    bordered && !compact && 'border border-border',
+                    className,
+                )}
+                {...props}
+            >
                 <div
-                    aria-hidden="true"
-                    className="flex size-20 items-center justify-center rounded-full bg-muted text-foreground [&_svg]:size-8"
+                    className={cn(
+                        'flex w-full max-w-160 flex-col items-center',
+                        compact ? 'gap-gap-md' : 'gap-8',
+                    )}
                 >
-                    {icon ?? <Wine />}
-                </div>
-                <Title className="w-full font-display text-3xl font-medium">{title}</Title>
-                {description && (
-                    <p className="w-full text-sm text-muted-foreground">{description}</p>
-                )}
-                {action && (
-                    <div className="flex w-full flex-wrap items-center justify-center gap-4">
-                        {action}
+                    <div
+                        aria-hidden="true"
+                        className={cn(
+                            'flex items-center justify-center rounded-full bg-muted [&_svg]:size-icon-lg',
+                            compact ? 'size-16 text-muted-foreground' : 'size-20 text-foreground',
+                        )}
+                    >
+                        {icon ?? (compact ? <Search /> : <Wine />)}
                     </div>
-                )}
+                    <Title
+                        className={cn(
+                            'w-full font-medium',
+                            compact ? 'text-base' : 'font-display text-3xl',
+                        )}
+                    >
+                        {title}
+                    </Title>
+                    {description && (
+                        <p
+                            className={cn(
+                                'w-full',
+                                compact ? 'text-base' : 'text-sm text-muted-foreground',
+                            )}
+                        >
+                            {description}
+                        </p>
+                    )}
+                    {action && (
+                        <div className="flex w-full flex-wrap items-center justify-center gap-4">
+                            {action}
+                        </div>
+                    )}
+                </div>
             </div>
-        </div>
-    ),
+        );
+    },
 );
 EmptyState.displayName = 'EmptyState';
 

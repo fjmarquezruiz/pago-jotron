@@ -3,13 +3,14 @@ import { Slot } from 'radix-ui';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@/lib/utils';
 
-const containerVariants = cva('mx-auto w-full px-4 md:px-8', {
+const containerVariants = cva('mx-auto flex w-full flex-col gap-gap-md px-inset-lg', {
     variants: {
         maxWidth: {
-            sm: 'max-w-screen-sm',
-            md: 'max-w-screen-md',
-            lg: 'max-w-screen-lg',
-            xl: 'max-w-screen-xl',
+            // El ancho es el del contenido: los márgenes laterales se suman aparte.
+            sm: 'max-w-[calc(40rem+2*var(--inset-lg))]',
+            md: 'max-w-[calc(48rem+2*var(--inset-lg))]',
+            lg: 'max-w-[calc(64rem+2*var(--inset-lg))]',
+            xl: 'max-w-[calc(80rem+2*var(--inset-lg))]',
             full: 'max-w-none',
         },
     },

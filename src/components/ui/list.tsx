@@ -48,6 +48,8 @@ export interface ListItemProps extends Omit<React.HTMLAttributes<HTMLLIElement>,
     selected?: boolean;
     /** Flecha a la derecha para indicar que lleva a otra pantalla (Figma: showChevron). */
     chevron?: boolean;
+    /** No disponible: texto atenuado y sin hover ni clic (Figma: state=disabled). */
+    disabled?: boolean;
 }
 
 /**
@@ -65,6 +67,7 @@ const ListItem = React.forwardRef<HTMLLIElement, ListItemProps>(
             asChild,
             selected,
             chevron,
+            disabled,
             children,
             ...props
         },
@@ -78,10 +81,10 @@ const ListItem = React.forwardRef<HTMLLIElement, ListItemProps>(
                         {leading}
                     </span>
                 )}
-                <span className="flex min-w-0 flex-1 flex-col">
-                    {title && <span className="truncate text-sm font-medium">{title}</span>}
+                <span className="flex min-w-0 flex-1 flex-col gap-gap-3xs">
+                    {title && <span className="truncate text-xs font-medium">{title}</span>}
                     {description && (
-                        <span className="truncate text-sm text-muted-foreground">
+                        <span className="line-clamp-2 text-xs text-muted-foreground">
                             {description}
                         </span>
                     )}
@@ -103,8 +106,10 @@ const ListItem = React.forwardRef<HTMLLIElement, ListItemProps>(
                 {...props}
             >
                 <Inner
+                    aria-disabled={(asChild && disabled) || undefined}
                     className={cn(
-                        'flex min-h-control-lg items-center gap-gap-sm px-inset-md py-inset-xs text-left',
+                        'flex min-h-control-lg items-center gap-gap-sm px-inset-md py-inset-sm text-left',
+                        disabled && 'pointer-events-none text-muted-foreground',
                         asChild &&
                             'w-full cursor-pointer transition-colors hover:bg-accent focus-visible:-outline-offset-2',
                     )}
@@ -131,7 +136,7 @@ ListItem.displayName = 'ListItem';
  */
 function ListEmpty({ title, description }: { title: string; description?: string }) {
     return (
-        <li className="flex flex-col gap-gap-2xs px-inset-md py-inset-lg text-center text-sm">
+        <li className="flex flex-col gap-gap-3xs px-inset-lg py-inset-xl text-center text-xs">
             <span className="font-medium">{title}</span>
             {description && <span className="text-muted-foreground">{description}</span>}
         </li>

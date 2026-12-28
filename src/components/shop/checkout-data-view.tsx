@@ -99,7 +99,7 @@ export function CheckoutDataView({ shippingOptions }: CheckoutDataViewProps) {
                     action={
                         <Button
                             variant="outline"
-                            size="sm"
+                            size="xs"
                             onClick={() => {
                                 if (status === 'error') retryLines();
                                 if (state.status === 'error') reload();

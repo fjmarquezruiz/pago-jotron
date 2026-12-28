@@ -1,9 +1,10 @@
 import * as React from 'react';
+import { Image as ImageIcon } from 'lucide-react';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@/lib/utils';
 
 const cardVariants = cva(
-    'flex flex-col overflow-hidden rounded-xl bg-card text-card-foreground transition-shadow',
+    'flex flex-col overflow-hidden rounded-xl bg-card text-card-foreground transition-colors',
     {
         variants: {
             variant: {
@@ -16,11 +17,11 @@ const cardVariants = cva(
                 horizontal: 'flex-col sm:flex-row',
             },
             selected: {
-                true: 'border-ring ring-1 ring-ring shadow-md',
+                true: 'border-ring ring-1 ring-ring',
                 false: '',
             },
             interactive: {
-                true: 'cursor-pointer hover:shadow-md has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring',
+                true: 'cursor-pointer hover:border-input hover:bg-accent active:border-input active:bg-accent has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring',
                 false: '',
             },
         },
@@ -62,9 +63,12 @@ const Card = React.forwardRef<HTMLDivElement, CardProps>(
 );
 Card.displayName = 'Card';
 
-/** Zona de imagen: 160 px de alto en vertical y 160 px de ancho en horizontal. */
+/**
+ * Zona de imagen: 160 px de alto en vertical y 160 px de ancho en horizontal. Sin contenido,
+ * muestra un icono de imagen en el centro.
+ */
 const CardMedia = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
-    ({ className, ...props }, ref) => (
+    ({ className, children, ...props }, ref) => (
         <div
             ref={ref}
             className={cn(
@@ -72,17 +76,39 @@ const CardMedia = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivE
                 className,
             )}
             {...props}
-        />
+        >
+            {children ?? (
+                <span className="flex size-full items-center justify-center text-muted-foreground">
+                    <ImageIcon aria-hidden="true" className="size-icon-lg" />
+                </span>
+            )}
+        </div>
     ),
 );
 CardMedia.displayName = 'CardMedia';
+
+/**
+ * Columna de contenido junto a la imagen en `orientation="horizontal"`: agrupa cabecera, cuerpo y pie.
+ *
+ * @example
+ * <Card orientation="horizontal"><CardMedia /><CardBody><CardHeader>…</CardHeader></CardBody></Card>
+ */
+const CardBody = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
+    ({ className, ...props }, ref) => (
+        <div ref={ref} className={cn('flex min-w-0 flex-1 flex-col', className)} {...props} />
+    ),
+);
+CardBody.displayName = 'CardBody';
 
 /** Cabecera con título y descripción. */
 const CardHeader = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
     ({ className, ...props }, ref) => (
         <div
             ref={ref}
-            className={cn('flex flex-col gap-gap-xs px-inset-lg pt-inset-lg', className)}
+            className={cn(
+                'flex flex-col gap-gap-xs px-inset-lg pt-inset-lg last:pb-inset-lg has-[+[data-slot=card-footer]]:pb-inset-lg',
+                className,
+            )}
             {...props}
         />
     ),
@@ -92,7 +118,7 @@ CardHeader.displayName = 'CardHeader';
 /** Título de la tarjeta. Por defecto es un `h3`. */
 const CardTitle = React.forwardRef<HTMLHeadingElement, React.HTMLAttributes<HTMLHeadingElement>>(
     ({ className, ...props }, ref) => (
-        <h3 ref={ref} className={cn('text-base font-medium', className)} {...props} />
+        <h3 ref={ref} className={cn('line-clamp-2 text-base font-medium', className)} {...props} />
     ),
 );
 CardTitle.displayName = 'CardTitle';
@@ -102,7 +128,11 @@ const CardDescription = React.forwardRef<
     HTMLParagraphElement,
     React.HTMLAttributes<HTMLParagraphElement>
 >(({ className, ...props }, ref) => (
-    <p ref={ref} className={cn('text-sm text-muted-foreground', className)} {...props} />
+    <p
+        ref={ref}
+        className={cn('line-clamp-3 text-sm text-muted-foreground', className)}
+        {...props}
+    />
 ));
 CardDescription.displayName = 'CardDescription';
 
@@ -119,8 +149,9 @@ const CardFooter = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDiv
     ({ className, ...props }, ref) => (
         <div
             ref={ref}
+            data-slot="card-footer"
             className={cn(
-                'flex items-center gap-gap-xs border-t px-inset-lg py-inset-md',
+                'flex items-center justify-between gap-gap-xs border-t px-inset-lg py-inset-md',
                 className,
             )}
             {...props}
@@ -129,4 +160,13 @@ const CardFooter = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDiv
 );
 CardFooter.displayName = 'CardFooter';
 
-export { Card, CardMedia, CardHeader, CardTitle, CardDescription, CardContent, CardFooter };
+export {
+    Card,
+    CardBody,
+    CardMedia,
+    CardHeader,
+    CardTitle,
+    CardDescription,
+    CardContent,
+    CardFooter,
+};

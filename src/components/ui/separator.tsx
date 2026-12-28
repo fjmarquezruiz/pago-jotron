@@ -53,7 +53,8 @@ const Separator = React.forwardRef<
             orientation === 'horizontal' ? 'h-px w-full' : 'h-full w-px',
             orientation === 'horizontal' && inset === 'start' && 'ml-inset-3xl w-auto',
             orientation === 'horizontal' && inset === 'both' && 'mx-inset-md w-auto',
-            orientation === 'vertical' && inset !== 'none' && 'my-inset-md h-auto',
+            orientation === 'vertical' && inset === 'start' && 'mt-inset-md h-auto',
+            orientation === 'vertical' && inset === 'both' && 'my-inset-md h-auto',
             className,
         )}
         {...props}

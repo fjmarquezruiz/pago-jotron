@@ -10,7 +10,7 @@ const tones = {
     neutral: {
         subtle: 'bg-secondary text-secondary-foreground',
         solid: 'bg-primary text-primary-foreground',
-        outline: 'border-border text-foreground',
+        outline: 'border-secondary-foreground text-secondary-foreground',
     },
     brand: {
         subtle: 'bg-brand-subtle text-brand',
@@ -19,17 +19,17 @@ const tones = {
     },
     success: {
         subtle: 'bg-success-subtle text-success',
-        solid: 'bg-success text-success-foreground',
+        solid: 'bg-success text-primary-foreground',
         outline: 'border-success text-success',
     },
     warning: {
         subtle: 'bg-warning-subtle text-warning',
-        solid: 'bg-warning text-warning-foreground',
+        solid: 'bg-warning text-primary-foreground',
         outline: 'border-warning text-warning',
     },
     destructive: {
         subtle: 'bg-destructive-subtle text-destructive',
-        solid: 'bg-destructive text-destructive-foreground',
+        solid: 'bg-destructive text-primary-foreground',
         outline: 'border-destructive text-destructive',
     },
     info: {
@@ -39,27 +39,27 @@ const tones = {
     },
     'wine-red': {
         subtle: 'bg-wine-red-subtle text-wine-red',
-        solid: 'bg-wine-red text-wine-red-subtle',
+        solid: 'bg-wine-red text-primary-foreground',
         outline: 'border-wine-red text-wine-red',
     },
     'wine-rose': {
         subtle: 'bg-wine-rose-subtle text-wine-rose',
-        solid: 'bg-wine-rose text-wine-rose-subtle',
+        solid: 'bg-wine-rose text-primary-foreground',
         outline: 'border-wine-rose text-wine-rose',
     },
     'wine-white': {
         subtle: 'bg-wine-white-subtle text-wine-white',
-        solid: 'bg-wine-white text-wine-white-subtle',
+        solid: 'bg-wine-white text-primary-foreground',
         outline: 'border-wine-white text-wine-white',
     },
     'wine-sweet': {
         subtle: 'bg-wine-sweet-subtle text-wine-sweet',
-        solid: 'bg-wine-sweet text-wine-sweet-subtle',
+        solid: 'bg-wine-sweet text-primary-foreground',
         outline: 'border-wine-sweet text-wine-sweet',
     },
     'wine-fortified': {
         subtle: 'bg-wine-fortified-subtle text-wine-fortified',
-        solid: 'bg-wine-fortified text-wine-fortified-subtle',
+        solid: 'bg-wine-fortified text-primary-foreground',
         outline: 'border-wine-fortified text-wine-fortified',
     },
 } as const;
@@ -68,25 +68,27 @@ type Tone = keyof typeof tones;
 type Style = 'subtle' | 'solid' | 'outline';
 
 const badgeVariants = cva(
-    "inline-flex w-fit max-w-40 shrink-0 items-center gap-gap-2xs truncate rounded-full border border-transparent font-medium whitespace-nowrap [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3",
+    'inline-flex w-fit shrink-0 items-center rounded-full border border-transparent font-medium whitespace-nowrap [&_svg]:shrink-0',
     {
         variants: {
             size: {
-                xs: 'h-control-3xs px-inset-2xs text-2xs',
-                sm: 'h-control-2xs px-inset-xs text-xs',
-                md: 'h-control-xxs px-inset-sm text-sm',
+                xs: "h-control-3xs gap-gap-2xs px-inset-xs text-2xs [&_svg:not([class*='size-'])]:size-icon-3xs",
+                sm: "h-control-2xs gap-gap-2xs px-inset-xs text-xs [&_svg:not([class*='size-'])]:size-icon-3xs",
+                md: "h-control-xxs gap-gap-xs px-inset-xs text-xs [&_svg:not([class*='size-'])]:size-icon-2xs",
             },
-            variant: { subtle: '', solid: '', outline: 'bg-transparent' },
+            variant: { subtle: 'border-0', solid: '', outline: 'bg-transparent' },
         },
         defaultVariants: { size: 'sm', variant: 'subtle' },
     },
 );
 
+const dotSizes = { xs: 'size-badge-dot-xs', sm: 'size-badge-dot-sm', md: 'size-badge-dot-md' };
+
 export interface BadgeProps
     extends React.HTMLAttributes<HTMLSpanElement>, VariantProps<typeof badgeVariants> {
     /** Tono semántico o tipo de vino. */
     tone?: Tone;
-    /** Muestra solo un punto de color antes del texto. */
+    /** Punto de color antes del texto. Sin texto, el Badge es solo el punto (Figma: type=dot). */
     dot?: boolean;
     /** Contador (Figma: type=count). Sustituye al texto y se ajusta a un círculo. */
     count?: number;
@@ -119,6 +121,21 @@ const Badge = React.forwardRef<HTMLSpanElement, BadgeProps>(
     ) => {
         const style: Style = variant ?? 'subtle';
         const isCount = count !== undefined;
+        if (dot && !isCount && (children === undefined || children === null)) {
+            return (
+                <span
+                    ref={ref}
+                    data-slot="badge"
+                    className={cn(
+                        'inline-block shrink-0 rounded-full',
+                        dotSizes[size ?? 'sm'],
+                        tones[tone].solid,
+                        className,
+                    )}
+                    {...props}
+                />
+            );
+        }
         return (
             <span
                 ref={ref}
@@ -127,6 +144,7 @@ const Badge = React.forwardRef<HTMLSpanElement, BadgeProps>(
                     badgeVariants({ size, variant }),
                     tones[tone][style],
                     isCount && 'justify-center tabular-nums',
+                    isCount && size !== 'md' && 'px-inset-2xs',
                     isCount && size === 'xs' && 'min-w-control-3xs',
                     isCount && (size ?? 'sm') === 'sm' && 'min-w-control-2xs',
                     isCount && size === 'md' && 'min-w-control-xxs',

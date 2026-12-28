@@ -106,7 +106,7 @@ export function CartView({ delivery }: CartViewProps) {
                     type="error"
                     title="No hemos podido cargar tu carrito"
                     action={
-                        <Button variant="outline" size="sm" onClick={retry}>
+                        <Button variant="outline" size="xs" onClick={retry}>
                             Reintentar
                         </Button>
                     }

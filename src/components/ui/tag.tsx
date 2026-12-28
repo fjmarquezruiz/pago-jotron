@@ -6,23 +6,29 @@ import { X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const tagVariants = cva(
-    'inline-flex max-w-50 items-center gap-1 rounded-full border font-medium transition-colors aria-disabled:pointer-events-none aria-disabled:opacity-50',
+    'inline-flex items-center gap-1 rounded-full border font-medium transition-colors aria-disabled:pointer-events-none aria-disabled:border-input aria-disabled:bg-muted aria-disabled:text-muted-foreground',
     {
         variants: {
             tone: {
                 neutral: 'border-input bg-muted text-muted-foreground',
-                brand: 'border-brand/40 bg-brand-subtle text-brand',
-                success: 'border-success/40 bg-success-subtle text-success',
-                warning: 'border-warning/40 bg-warning-subtle text-warning',
-                destructive: 'border-destructive/40 bg-destructive-subtle text-destructive',
+                brand: 'border-brand bg-brand-subtle text-brand',
+                success: 'border-success bg-success-subtle text-success',
+                warning: 'border-warning bg-warning-subtle text-warning',
+                destructive: 'border-destructive bg-destructive-subtle text-destructive',
             },
             size: {
                 sm: 'h-control-2xs px-inset-xs text-xs [&_svg]:size-3',
                 md: 'h-control-xxs px-inset-sm text-xs [&_svg]:size-3.5',
             },
-            selected: { true: 'ring-1 ring-current ring-inset', false: '' },
-            interactive: { true: 'cursor-pointer hover:brightness-95', false: '' },
+            selected: {
+                true: 'ring-2 ring-current aria-disabled:ring-input ring-inset',
+                false: '',
+            },
+            interactive: { true: 'cursor-pointer', false: '' },
         },
+        compoundVariants: [
+            { tone: 'neutral', interactive: true, class: 'hover:bg-accent active:bg-accent' },
+        ],
         defaultVariants: { tone: 'neutral', size: 'md', selected: false, interactive: false },
     },
 );
@@ -74,7 +80,10 @@ const Tag = React.forwardRef<HTMLSpanElement, TagProps>(
                 {...props}
             >
                 {leading && (
-                    <span aria-hidden="true" className="-ml-0.5 flex shrink-0">
+                    <span
+                        aria-hidden="true"
+                        className={cn('flex shrink-0', size !== 'sm' && '[&_svg]:size-icon-xs')}
+                    >
                         {leading}
                     </span>
                 )}
@@ -84,12 +93,12 @@ const Tag = React.forwardRef<HTMLSpanElement, TagProps>(
                         onClick={onClick}
                         aria-pressed={selected ?? undefined}
                         disabled={disabled}
-                        className="cursor-pointer truncate rounded-full"
+                        className="max-w-tag-label-max cursor-pointer truncate rounded-full"
                     >
                         {children}
                     </button>
                 ) : (
-                    <span className="truncate">{children}</span>
+                    <span className="max-w-tag-label-max truncate">{children}</span>
                 )}
                 {onRemove && (
                     <button
