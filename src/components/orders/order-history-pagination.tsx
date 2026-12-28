@@ -48,9 +48,9 @@ export function OrderHistoryPagination({
             <p className="text-xs text-muted-foreground">{summary}</p>
             {(totalPages > 1 || alwaysShowPager) && (
                 <Pagination className="mx-0 w-auto">
-                    <PaginationContent className="gap-gap-xs">
+                    <PaginationContent>
                         <PaginationItem>
-                            <PaginationPrevious variant="ghost" disabled={page <= 1} asChild>
+                            <PaginationPrevious disabled={page <= 1} asChild>
                                 <Link href={href(page - 1)} rel="prev" />
                             </PaginationPrevious>
                         </PaginationItem>
@@ -72,7 +72,7 @@ export function OrderHistoryPagination({
                             ),
                         )}
                         <PaginationItem>
-                            <PaginationNext variant="ghost" disabled={page >= totalPages} asChild>
+                            <PaginationNext disabled={page >= totalPages} asChild>
                                 <Link href={href(page + 1)} rel="next" />
                             </PaginationNext>
                         </PaginationItem>

@@ -4,7 +4,7 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@/lib/utils';
 
 const textLinkVariants = cva(
-    "inline-flex items-center gap-gap-2xs rounded-xs font-medium underline underline-offset-4 transition-colors hover:decoration-2 aria-disabled:pointer-events-none aria-disabled:text-muted-foreground aria-disabled:no-underline [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-[1em]",
+    'inline-flex items-center rounded-xs font-medium underline underline-offset-4 transition-colors hover:decoration-2 aria-disabled:pointer-events-none aria-disabled:text-muted-foreground [&_svg]:shrink-0',
     {
         variants: {
             variant: {
@@ -13,19 +13,19 @@ const textLinkVariants = cva(
                 danger: 'text-destructive',
             },
             size: {
-                xxs: 'text-2xs',
-                xs: 'text-xs',
-                sm: 'text-sm',
-                md: 'text-base',
-                lg: 'text-lg',
-                xl: 'text-xl',
+                xxs: "gap-gap-2xs text-xs [&_svg:not([class*='size-'])]:size-icon-3xs",
+                xs: "gap-gap-2xs text-xs [&_svg:not([class*='size-'])]:size-icon-2xs",
+                sm: "gap-gap-xs text-sm [&_svg:not([class*='size-'])]:size-icon-xs",
+                md: "gap-gap-xs text-sm [&_svg:not([class*='size-'])]:size-icon-xs",
+                lg: "gap-gap-xs text-base [&_svg:not([class*='size-'])]:size-icon-sm",
+                xl: "gap-gap-xs text-lg [&_svg:not([class*='size-'])]:size-icon-sm",
             },
             showVisited: {
                 true: 'visited:text-link-visited',
                 false: '',
             },
         },
-        defaultVariants: { variant: 'default', size: 'sm', showVisited: false },
+        defaultVariants: { variant: 'default', size: 'md', showVisited: false },
     },
 );
 

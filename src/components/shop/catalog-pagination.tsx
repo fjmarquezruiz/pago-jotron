@@ -44,12 +44,12 @@ export function CatalogPagination({ page, totalPages, filters, orden }: CatalogP
     const hasNext = page < totalPages;
 
     const previous = (
-        <PaginationPrevious size="lg" variant="ghost" disabled={!hasPrevious} asChild>
+        <PaginationPrevious size="lg" disabled={!hasPrevious} asChild>
             <CatalogLink href={href(page - 1)} rel="prev" />
         </PaginationPrevious>
     );
     const next = (
-        <PaginationNext size="lg" variant="ghost" disabled={!hasNext} asChild>
+        <PaginationNext size="lg" disabled={!hasNext} asChild>
             <CatalogLink href={href(page + 1)} rel="next" />
         </PaginationNext>
     );
@@ -57,7 +57,7 @@ export function CatalogPagination({ page, totalPages, filters, orden }: CatalogP
     return (
         <>
             <Pagination className="hidden md:flex">
-                <PaginationContent className="gap-gap-xs">
+                <PaginationContent>
                     <PaginationItem>{previous}</PaginationItem>
                     {getPageWindow(page, totalPages).map((item, index) =>
                         item === 'ellipsis' ? (
@@ -82,10 +82,10 @@ export function CatalogPagination({ page, totalPages, filters, orden }: CatalogP
             </Pagination>
 
             <Pagination className="md:hidden">
-                <PaginationContent className="gap-gap-xs">
+                <PaginationContent>
                     <PaginationItem>{previous}</PaginationItem>
                     <PaginationItem>
-                        <PaginationSummary page={page} total={totalPages} />
+                        <PaginationSummary page={page} total={totalPages} size="lg" />
                     </PaginationItem>
                     <PaginationItem>{next}</PaginationItem>
                 </PaginationContent>

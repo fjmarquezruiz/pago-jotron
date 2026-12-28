@@ -31,8 +31,8 @@ export function ProductHeader({ product }: ProductHeaderProps) {
     return (
         <div className="flex flex-col gap-4">
             <Breadcrumb>
-                <BreadcrumbList size="md" className="gap-gap-2xs text-foreground lg:text-xs">
-                    <BreadcrumbItem className="min-h-6">
+                <BreadcrumbList size="md" className="gap-gap-2xs lg:text-xs">
+                    <BreadcrumbItem>
                         <BreadcrumbLink asChild className="hover:no-underline">
                             <Link href="/productos">La tienda</Link>
                         </BreadcrumbLink>
@@ -40,8 +40,8 @@ export function ProductHeader({ product }: ProductHeaderProps) {
                     <BreadcrumbSeparator className="ml-gap-2xs flex items-center lg:ml-0">
                         <Slash aria-hidden="true" className="size-3.5 lg:size-3" />
                     </BreadcrumbSeparator>
-                    <BreadcrumbItem className="min-h-6">
-                        <BreadcrumbPage className="font-normal">{product.name}</BreadcrumbPage>
+                    <BreadcrumbItem>
+                        <BreadcrumbPage>{product.name}</BreadcrumbPage>
                     </BreadcrumbItem>
                 </BreadcrumbList>
             </Breadcrumb>

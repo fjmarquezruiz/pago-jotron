@@ -15,7 +15,7 @@ const BottomNavigation = React.forwardRef<HTMLElement, React.HTMLAttributes<HTML
             ref={ref}
             aria-label="Navegación inferior"
             className={cn(
-                'flex w-full items-stretch justify-around border-t border-border bg-background pb-[env(safe-area-inset-bottom)] md:hidden',
+                'flex w-full items-stretch justify-around border-t border-border bg-background px-inset-md pt-inset-xs pb-[calc(var(--inset-xs)+env(safe-area-inset-bottom))] md:hidden',
                 className,
             )}
             {...props}
@@ -41,7 +41,7 @@ export interface BottomNavigationItemProps extends React.AnchorHTMLAttributes<HT
 
 /**
  * Elemento de la barra inferior: icono con indicador redondeado y etiqueta.
- * El área táctil mide al menos 56 × 64 px.
+ * El área táctil mide al menos 56 × 60 px.
  */
 const BottomNavigationItem = React.forwardRef<HTMLAnchorElement, BottomNavigationItemProps>(
     ({ className, icon, label, current, badge, asChild, hideLabel, children, ...props }, ref) => {
@@ -50,25 +50,19 @@ const BottomNavigationItem = React.forwardRef<HTMLAnchorElement, BottomNavigatio
             <>
                 <span
                     className={cn(
-                        'relative flex h-8 w-14 items-center justify-center rounded-full transition-colors [&_svg]:size-5',
+                        'relative flex items-center justify-center rounded-full px-inset-md py-inset-2xs transition-colors [&_svg]:size-icon-md',
                         current && 'bg-brand-subtle text-brand',
                     )}
                     aria-hidden="true"
                 >
                     {icon}
                     {badge !== undefined && badge > 0 && (
-                        <span className="absolute top-0 right-2 flex min-w-4 items-center justify-center rounded-full bg-brand px-1 text-2xs font-medium text-brand-foreground">
+                        <span className="absolute -top-1 left-9 flex h-control-3xs min-w-4 items-center justify-center rounded-full bg-destructive px-inset-xs text-2xs font-medium text-destructive-foreground">
                             {badge > 99 ? '99+' : badge}
                         </span>
                     )}
                 </span>
-                <span
-                    className={cn(
-                        'text-xs',
-                        current && 'font-medium text-brand',
-                        hideLabel && 'sr-only',
-                    )}
-                >
+                <span className={cn('text-xs', current && 'text-brand', hideLabel && 'sr-only')}>
                     {label}
                     {badge !== undefined && badge > 0 && (
                         <span className="sr-only"> ({badge})</span>
@@ -81,7 +75,7 @@ const BottomNavigationItem = React.forwardRef<HTMLAnchorElement, BottomNavigatio
                 ref={ref}
                 aria-current={current ? 'page' : undefined}
                 className={cn(
-                    'group flex min-h-16 min-w-14 flex-1 flex-col items-center justify-center gap-1 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground',
+                    'group flex min-w-14 flex-1 flex-col items-center justify-center gap-1 rounded-lg p-inset-2xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground',
                     className,
                 )}
                 {...props}
