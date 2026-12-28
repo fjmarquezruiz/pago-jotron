@@ -5,7 +5,7 @@ import { Heart, Info, Package, Wine } from 'lucide-react';
 import { Alert } from '@/components/ui/alert';
 import { Field, FieldControl, FieldLabel, FieldMessage } from '@/components/ui/field';
 import { Fieldset, SwitchGroupItem } from '@/components/ui/fieldset';
-import { FileUpload } from '@/components/ui/file-upload';
+import { FileItem, FileUpload } from '@/components/ui/file-upload';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
 import {
@@ -25,7 +25,16 @@ import {
     BreadcrumbSeparator,
 } from '@/components/ui/breadcrumb';
 import { Button, IconButton } from '@/components/ui/button';
-import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Calendar } from '@/components/ui/calendar';
+import {
+    Card,
+    CardBody,
+    CardDescription,
+    CardFooter,
+    CardHeader,
+    CardMedia,
+    CardTitle,
+} from '@/components/ui/card';
 import { CodeBlock } from '@/components/ui/code-block';
 import {
     DropdownMenu,
@@ -41,6 +50,7 @@ import {
     Pagination,
     PaginationContent,
     PaginationItem,
+    PaginationLink,
     PaginationNext,
     PaginationPrevious,
     PaginationSummary,
@@ -55,8 +65,10 @@ import {
 } from '@/components/ui/select';
 import { SeparatorWithLabel } from '@/components/ui/separator';
 import { Sidebar, SidebarItem, SidebarSubmenu } from '@/components/ui/sidebar';
-import { Skeleton } from '@/components/ui/skeleton';
-import { Slider } from '@/components/ui/slider';
+import { EmptyState } from '@/components/ui/empty-state';
+import { ProgressField } from '@/components/ui/progress';
+import { Skeleton, SkeletonText } from '@/components/ui/skeleton';
+import { Slider, SliderField } from '@/components/ui/slider';
 import { Step } from '@/components/ui/step';
 import { Stepper } from '@/components/ui/stepper';
 import {
@@ -104,6 +116,7 @@ export function VariantsShowcase() {
     const [country, setCountry] = React.useState<string | undefined>('es');
     const [sort, setSort] = React.useState<'ascending' | 'descending'>('ascending');
     const [collapsed, setCollapsed] = React.useState(false);
+    const [maxPrice, setMaxPrice] = React.useState(40);
     const [notes, setNotes] = React.useState('Visita a la sala de barricas.');
     const sorted = [...wines].sort((a, b) =>
         sort === 'ascending' ? a.price - b.price : b.price - a.price,
@@ -268,6 +281,7 @@ export function VariantsShowcase() {
                         <TableRow>
                             <TableHead>Vino</TableHead>
                             <TableHead
+                                align="right"
                                 sort={sort}
                                 onSort={() =>
                                     setSort(sort === 'ascending' ? 'descending' : 'ascending')
@@ -283,6 +297,39 @@ export function VariantsShowcase() {
                                 <TableCell>{w.name}</TableCell>
                                 <TableCell numeric>
                                     {w.price.toFixed(2).replace('.', ',')} €
+                                </TableCell>
+                            </TableRow>
+                        ))}
+                    </TableBody>
+                </Table>
+            </Block>
+
+            <Block title="Tabla con scroll: ID y Acciones fijos">
+                <Table size="xs" className="min-w-200">
+                    <TableHeader>
+                        <TableRow className="bg-inherit hover:bg-inherit">
+                            <TableHead sticky="left">ID</TableHead>
+                            <TableHead>Cliente</TableHead>
+                            <TableHead>Correo electrónico</TableHead>
+                            <TableHead align="right">Total</TableHead>
+                            <TableHead sticky="right" align="right">
+                                Acciones
+                            </TableHead>
+                        </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                        {['1024', '1025', '1026'].map((id, i) => (
+                            <TableRow key={id} aria-selected={i === 1 || undefined}>
+                                <TableCell sticky="left" emphasis>
+                                    #{id}
+                                </TableCell>
+                                <TableCell>Ana López</TableCell>
+                                <TableCell>ana.lopez@example.com</TableCell>
+                                <TableCell numeric>54,20 €</TableCell>
+                                <TableCell sticky="right" align="right">
+                                    <Button variant="ghost" size="xxs">
+                                        Ver
+                                    </Button>
                                 </TableCell>
                             </TableRow>
                         ))}
@@ -470,6 +517,100 @@ export function VariantsShowcase() {
                         ))}
                     </TabsList>
                 </Tabs>
+            </Block>
+
+            <Block title="ProgressField · SliderField · SkeletonText">
+                <ProgressField label="Subiendo imágenes" value={65} />
+                <SliderField
+                    label="Precio máximo"
+                    valueText={`${maxPrice} €`}
+                    helper="Incluye el IVA."
+                    value={[maxPrice]}
+                    onValueChange={([v]) => setMaxPrice(v ?? 0)}
+                    thumbLabels={['Precio máximo']}
+                />
+                <SkeletonText />
+            </Block>
+
+            <Block title="Badge punto · Card horizontal · Tag desactivada">
+                <div className="flex flex-wrap items-center gap-gap-sm">
+                    <Badge dot size="xs" tone="success" />
+                    <Badge dot size="sm" tone="warning" />
+                    <Badge dot size="md" tone="destructive" />
+                    <Tag tone="success" selected>
+                        Elegida
+                    </Tag>
+                    <Tag tone="brand" disabled>
+                        No disponible
+                    </Tag>
+                    <Avatar shape="square" size="lg" status="online">
+                        <AvatarFallback>
+                            <Wine aria-hidden="true" />
+                        </AvatarFallback>
+                    </Avatar>
+                </div>
+                <Card orientation="horizontal">
+                    <CardMedia />
+                    <CardBody>
+                        <CardHeader>
+                            <CardTitle>Visita con cata</CardTitle>
+                            <CardDescription>Dos horas, tres vinos.</CardDescription>
+                        </CardHeader>
+                        <CardFooter>
+                            <span className="text-sm">18 €</span>
+                            <Button size="sm">Reservar</Button>
+                        </CardFooter>
+                    </CardBody>
+                </Card>
+            </Block>
+
+            <Block title="Calendario con rango · Stepper vertical · Paginación sm">
+                <Calendar
+                    selected={new Date(2026, 9, 6)}
+                    rangeEnd={new Date(2026, 9, 10)}
+                    onSelect={() => undefined}
+                />
+                <Stepper
+                    orientation="vertical"
+                    steps={[
+                        { label: 'Confirmado', description: '15 oct' },
+                        { label: 'Enviado', description: '16 oct' },
+                        { label: 'Entregado' },
+                    ]}
+                    current={1}
+                />
+                <Pagination>
+                    <PaginationContent size="sm">
+                        <PaginationItem>
+                            <PaginationPrevious size="sm" disabled />
+                        </PaginationItem>
+                        <PaginationItem>
+                            <PaginationLink size="sm" href="#" isActive>
+                                1
+                            </PaginationLink>
+                        </PaginationItem>
+                        <PaginationItem>
+                            <PaginationLink size="sm" href="#">
+                                2
+                            </PaginationLink>
+                        </PaginationItem>
+                        <PaginationItem>
+                            <PaginationNext size="sm" href="#" />
+                        </PaginationItem>
+                    </PaginationContent>
+                </Pagination>
+            </Block>
+
+            <Block title="FileUpload por talla · FileItem desactivado · EmptyState compacto">
+                {(['xs', 'sm', 'lg'] as const).map((s) => (
+                    <FileUpload key={s} size={s} onFiles={() => undefined} hint="PNG o JPG" />
+                ))}
+                <FileItem name="etiqueta.png" size={240000} disabled onRemove={() => undefined} />
+                <EmptyState
+                    size="compact"
+                    title="Sin resultados"
+                    description="Prueba otro filtro."
+                />
             </Block>
         </div>
     );

@@ -12,6 +12,7 @@ import { Alert } from '@/components/ui/alert';
 import {
     AlertDialog,
     AlertDialogAction,
+    AlertDialogBody,
     AlertDialogCancel,
     AlertDialogContent,
     AlertDialogDescription,
@@ -44,6 +45,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { CloudinaryImage } from '@/components/ui/cloudinary-image';
 import {
     Dialog,
+    DialogBody,
     DialogContent,
     DialogDescription,
     DialogFooter,
@@ -200,7 +202,9 @@ export function DesignSystemShowcase() {
                         <Row>
                             <div className="flex items-center gap-gap-xs">
                                 <Switch id="dark" checked={dark} onCheckedChange={setDark} />
-                                <Label htmlFor="dark">Modo oscuro</Label>
+                                <Label tone="control" htmlFor="dark">
+                                    Modo oscuro
+                                </Label>
                             </div>
                             <div className="flex items-center gap-gap-xs">
                                 <Switch
@@ -208,7 +212,9 @@ export function DesignSystemShowcase() {
                                     checked={compact}
                                     onCheckedChange={setCompact}
                                 />
-                                <Label htmlFor="compact">Densidad compacta</Label>
+                                <Label tone="control" htmlFor="compact">
+                                    Densidad compacta
+                                </Label>
                             </div>
                         </Row>
                     </header>
@@ -351,25 +357,35 @@ export function DesignSystemShowcase() {
                                         checked={terms}
                                         onCheckedChange={setTerms}
                                     />
-                                    <Label htmlFor="terms">Acepto las condiciones</Label>
+                                    <Label tone="control" htmlFor="terms">
+                                        Acepto las condiciones
+                                    </Label>
                                 </div>
                                 <div className="flex items-center gap-gap-xs">
                                     <Checkbox id="ind" checked="indeterminate" />
-                                    <Label htmlFor="ind">Selección parcial</Label>
+                                    <Label tone="control" htmlFor="ind">
+                                        Selección parcial
+                                    </Label>
                                 </div>
                                 <div className="flex items-center gap-gap-xs">
                                     <Checkbox id="dis" disabled />
-                                    <Label htmlFor="dis">Desactivado</Label>
+                                    <Label tone="control" htmlFor="dis">
+                                        Desactivado
+                                    </Label>
                                 </div>
                             </div>
                             <RadioGroup defaultValue="estandar" aria-label="Tipo de envío">
                                 <div className="flex items-center gap-gap-xs">
                                     <RadioGroupItem value="estandar" id="estandar" />
-                                    <Label htmlFor="estandar">Envío estándar</Label>
+                                    <Label tone="control" htmlFor="estandar">
+                                        Envío estándar
+                                    </Label>
                                 </div>
                                 <div className="flex items-center gap-gap-xs">
                                     <RadioGroupItem value="urgente" id="urgente" />
-                                    <Label htmlFor="urgente">Envío urgente</Label>
+                                    <Label tone="control" htmlFor="urgente">
+                                        Envío urgente
+                                    </Label>
                                 </div>
                             </RadioGroup>
                             <RadioGroup
@@ -391,12 +407,16 @@ export function DesignSystemShowcase() {
                                 {(['xs', 'sm', 'md', 'lg'] as const).map((size) => (
                                     <div key={size} className="flex items-center gap-gap-xs">
                                         <Switch id={`sw-${size}`} size={size} defaultChecked />
-                                        <Label htmlFor={`sw-${size}`}>Switch {size}</Label>
+                                        <Label tone="control" htmlFor={`sw-${size}`}>
+                                            Switch {size}
+                                        </Label>
                                     </div>
                                 ))}
                                 <div className="flex items-center gap-gap-xs">
                                     <Switch id="sw-out" variant="outline" defaultChecked />
-                                    <Label htmlFor="sw-out">Switch outline</Label>
+                                    <Label tone="control" htmlFor="sw-out">
+                                        Switch outline
+                                    </Label>
                                 </div>
                             </div>
                         </div>
@@ -469,7 +489,7 @@ export function DesignSystemShowcase() {
                         <Card variant="outlined" className="max-w-md">
                             <EmptyState
                                 bordered={false}
-                                className="min-h-0"
+                                size="compact"
                                 title="Aún no tienes pedidos"
                                 description="Cuando compres, verás aquí el estado de cada pedido."
                                 icon={<ShoppingBag />}
@@ -662,16 +682,18 @@ export function DesignSystemShowcase() {
                                 <DialogContent>
                                     <DialogHeader>
                                         <DialogTitle>Editar dirección</DialogTitle>
+                                    </DialogHeader>
+                                    <DialogBody>
                                         <DialogDescription>
                                             Los cambios se aplican a los próximos pedidos.
                                         </DialogDescription>
-                                    </DialogHeader>
-                                    <Field>
-                                        <FieldLabel>Calle</FieldLabel>
-                                        <FieldControl>
-                                            <Input defaultValue="Calle Larios, 5" />
-                                        </FieldControl>
-                                    </Field>
+                                        <Field>
+                                            <FieldLabel>Calle</FieldLabel>
+                                            <FieldControl>
+                                                <Input defaultValue="Calle Larios, 5" />
+                                            </FieldControl>
+                                        </Field>
+                                    </DialogBody>
                                     <DialogFooter>
                                         <Button variant="outline">Cancelar</Button>
                                         <Button>Guardar cambios</Button>
@@ -687,10 +709,12 @@ export function DesignSystemShowcase() {
                                         <AlertDialogTitle>
                                             ¿Anular el pedido #1024?
                                         </AlertDialogTitle>
+                                    </AlertDialogHeader>
+                                    <AlertDialogBody>
                                         <AlertDialogDescription>
                                             Se devolverá el importe y no se puede deshacer.
                                         </AlertDialogDescription>
-                                    </AlertDialogHeader>
+                                    </AlertDialogBody>
                                     <AlertDialogFooter>
                                         <AlertDialogCancel>Cancelar</AlertDialogCancel>
                                         <AlertDialogAction tone="danger">
@@ -712,7 +736,7 @@ export function DesignSystemShowcase() {
                                     <DrawerBody>
                                         <EmptyState
                                             bordered={false}
-                                            className="min-h-0"
+                                            size="compact"
                                             title="Tu carrito está vacío"
                                             icon={<ShoppingBag />}
                                         />
