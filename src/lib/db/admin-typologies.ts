@@ -4,7 +4,8 @@ import { outerColumn } from '@/lib/db/outer-column';
 import { products, typologies } from '@/db/schema';
 import type { AdminTypologyFilters } from '@/lib/admin/typologies';
 import type { CatalogTx } from '@/lib/admin/catalog-api';
-import { LIKE_ESCAPE, searchPattern } from '@/lib/catalog/search';
+import { searchPattern } from '@/lib/catalog/search';
+import { likeEscaped } from './like';
 
 /** Productos que usan la tipología. */
 const productCount =
@@ -17,10 +18,7 @@ function adminTypologiesCondition({ productType, q }: AdminTypologyFilters): SQL
     const conditions: SQL[] = [];
     if (productType) conditions.push(eq(typologies.productType, productType));
     const pattern = searchPattern(q);
-    if (pattern)
-        conditions.push(
-            sql`${typologies.name} like ${pattern} escape ${sql.raw(`'${LIKE_ESCAPE}'`)}`,
-        );
+    if (pattern) conditions.push(likeEscaped(typologies.name, pattern));
     return conditions.length > 0 ? and(...conditions) : undefined;
 }
 

@@ -169,19 +169,19 @@ describe('catalogConditions', () => {
         [
             'q busca en nombre o descripción, con comodines en los extremos',
             { q: 'tinto' },
-            "(`products`.`name` like ? escape '!' or `products`.`description` like ? escape '!')",
+            "(`products`.`name` collate utf8mb4_0900_ai_ci like ? escape '!' or `products`.`description` collate utf8mb4_0900_ai_ci like ? escape '!')",
             ['%tinto%', '%tinto%'],
         ],
         [
             'q recorta los espacios',
             { q: '  tinto roble ' },
-            "(`products`.`name` like ? escape '!' or `products`.`description` like ? escape '!')",
+            "(`products`.`name` collate utf8mb4_0900_ai_ci like ? escape '!' or `products`.`description` collate utf8mb4_0900_ai_ci like ? escape '!')",
             ['%tinto roble%', '%tinto roble%'],
         ],
         [
             'q escapa los comodines de like con !, no con la barra',
             { q: '100%_!\\' },
-            "(`products`.`name` like ? escape '!' or `products`.`description` like ? escape '!')",
+            "(`products`.`name` collate utf8mb4_0900_ai_ci like ? escape '!' or `products`.`description` collate utf8mb4_0900_ai_ci like ? escape '!')",
             ['%100!%!_!!\\%', '%100!%!_!!\\%'],
         ],
         [
@@ -226,7 +226,7 @@ describe('catalogConditions', () => {
         });
         const { sql, params } = dialect.sqlToQuery(where);
         expect(sql).toBe(
-            `(${visible} and (\`products\`.\`name\` like ? escape '!' or \`products\`.\`description\` like ? escape '!') and \`products\`.\`guarantee_of_origin_id\` = ? and \`products\`.\`winery_id\` = ? and \`products\`.\`typology_id\` = ? and \`products\`.\`vintage\` = ? and exists (select 1 from \`product_grapes\` where (\`product_grapes\`.\`product_id\` = \`products\`.\`product_id\` and \`product_grapes\`.\`grape_id\` = ?)))`,
+            `(${visible} and (\`products\`.\`name\` collate utf8mb4_0900_ai_ci like ? escape '!' or \`products\`.\`description\` collate utf8mb4_0900_ai_ci like ? escape '!') and \`products\`.\`guarantee_of_origin_id\` = ? and \`products\`.\`winery_id\` = ? and \`products\`.\`typology_id\` = ? and \`products\`.\`vintage\` = ? and exists (select 1 from \`product_grapes\` where (\`product_grapes\`.\`product_id\` = \`products\`.\`product_id\` and \`product_grapes\`.\`grape_id\` = ?)))`,
         );
         expect(params).toEqual([...hidden, '%a%', '%a%', 1, 2, 3, 2020, 4]);
         expect(having).toBeDefined();
@@ -265,7 +265,7 @@ describe('catalogItemsQuery con filtros', () => {
 
     it('aplica los filtros de fila en where y el precio en having, entre group by y order by', () => {
         expect(sql).toMatch(
-            / where \(\(.*\) and \(`products`\.`name` like \? escape '!' or .*exists \(select 1 from `product_grapes`.*\)\) group by .* having \(min\(`product_variants`\.`price`\) >= \? and min\(`product_variants`\.`price`\) < \?\) order by /,
+            / where \(\(.*\) and \(`products`\.`name` collate utf8mb4_0900_ai_ci like \? escape '!' or .*exists \(select 1 from `product_grapes`.*\)\) group by .* having \(min\(`product_variants`\.`price`\) >= \? and min\(`product_variants`\.`price`\) < \?\) order by /,
         );
     });
 

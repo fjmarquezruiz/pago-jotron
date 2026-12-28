@@ -1,20 +1,9 @@
-import {
-    and,
-    asc,
-    count,
-    desc,
-    eq,
-    notInArray,
-    or,
-    sql,
-    sum,
-    type SQL,
-    type SQLWrapper,
-} from 'drizzle-orm';
+import { and, asc, count, desc, eq, notInArray, or, sql, sum, type SQL } from 'drizzle-orm';
 import { db } from '@/db';
 import { addresses, orders, orderStatuses, users } from '@/db/schema';
 import type { AdminUserFilters } from '@/lib/admin/users';
-import { LIKE_ESCAPE, searchPattern } from '@/lib/catalog/search';
+import { searchPattern } from '@/lib/catalog/search';
+import { likeEscaped } from './like';
 import { NO_REVENUE_STATUSES } from '@/lib/admin/dashboard';
 import type { Role } from '@/types/auth';
 
@@ -22,11 +11,6 @@ import type { Role } from '@/types/auth';
 const registeredAt = sql<string>`date_format(${users.registrationDate}, '%Y-%m-%d %H:%i:%s')`;
 
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
-
-/** `columna like patrón escape '!'` (ver `LIKE_ESCAPE`). */
-function likeEscaped(column: SQLWrapper, pattern: string): SQL {
-    return sql`${column} like ${pattern} escape ${sql.raw(`'${LIKE_ESCAPE}'`)}`;
-}
 
 /** `WHERE` del listado: rol, estado y búsqueda por nombre, apellidos o correo. */
 function adminUsersCondition({ role, status, q }: AdminUserFilters): SQL | undefined {

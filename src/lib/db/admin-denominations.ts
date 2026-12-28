@@ -3,17 +3,15 @@ import { db } from '@/db';
 import { outerColumn } from '@/lib/db/outer-column';
 import { guaranteesOfOrigin, products, wineries } from '@/db/schema';
 import type { AdminDenominationFilters } from '@/lib/admin/denominations';
-import { LIKE_ESCAPE, searchPattern } from '@/lib/catalog/search';
+import { searchPattern } from '@/lib/catalog/search';
+import { likeEscaped } from './like';
 
 /** `WHERE` del listado: región exacta y búsqueda por nombre. */
 function adminDenominationsCondition({ region, q }: AdminDenominationFilters): SQL | undefined {
     const conditions: SQL[] = [];
     if (region) conditions.push(eq(guaranteesOfOrigin.region, region));
     const pattern = searchPattern(q);
-    if (pattern)
-        conditions.push(
-            sql`${guaranteesOfOrigin.name} like ${pattern} escape ${sql.raw(`'${LIKE_ESCAPE}'`)}`,
-        );
+    if (pattern) conditions.push(likeEscaped(guaranteesOfOrigin.name, pattern));
     return conditions.length > 0 ? and(...conditions) : undefined;
 }
 

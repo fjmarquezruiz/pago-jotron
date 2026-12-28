@@ -1,30 +1,13 @@
-import {
-    and,
-    asc,
-    count,
-    desc,
-    eq,
-    gte,
-    lt,
-    not,
-    or,
-    sql,
-    type SQL,
-    type SQLWrapper,
-} from 'drizzle-orm';
+import { and, asc, count, desc, eq, gte, lt, not, or, sql, type SQL } from 'drizzle-orm';
 import { db } from '@/db';
 import { auditLogs, users } from '@/db/schema';
 import { AUDIT_KINDS, type AdminAuditFilters } from '@/lib/admin/audit';
 import { shopDayEndUtc, shopDayStartUtc } from '@/lib/orders/dates';
-import { LIKE_ESCAPE, escapeLike, searchPattern } from '@/lib/catalog/search';
+import { escapeLike, searchPattern } from '@/lib/catalog/search';
+import { likeEscaped } from './like';
 
 /** `audit_logs.logged_at` como texto `AAAA-MM-DD HH:MM:SS` (UTC), igual que el resto de fechas del panel. */
 const loggedAt = sql<string>`date_format(${auditLogs.loggedAt}, '%Y-%m-%d %H:%i:%s')`;
-
-/** `columna like patrón escape '!'` (ver `LIKE_ESCAPE`). */
-function likeEscaped(column: SQLWrapper, pattern: string): SQL {
-    return sql`${column} like ${pattern} escape ${sql.raw(`'${LIKE_ESCAPE}'`)}`;
-}
 
 /** `action` empieza por el texto (escapado, para que `_` y `%` no valgan de comodín). */
 function startsWith(prefix: string): SQL {

@@ -17,7 +17,6 @@ import {
     sql,
     sum,
     type SQL,
-    type SQLWrapper,
 } from 'drizzle-orm';
 import { alias, type MySqlSelect } from 'drizzle-orm/mysql-core';
 import { db } from '@/db';
@@ -31,7 +30,8 @@ import { NEW_PRODUCT_DAYS } from '@/lib/catalog/novelty';
 import { toPositiveInt } from '@/lib/catalog/pagination';
 import { priceRangeBounds } from '@/lib/catalog/price-range';
 import { toVintageOptions, type CatalogFilterOptions } from '@/lib/catalog/filter-options';
-import { LIKE_ESCAPE, searchPattern } from '@/lib/catalog/search';
+import { searchPattern } from '@/lib/catalog/search';
+import { likeEscaped } from './like';
 import type { Role } from '@/types/auth';
 import type { AddressInput } from '@/lib/validations/address';
 import type { ProfileInput } from '@/lib/validations/profile';
@@ -240,14 +240,6 @@ function catalogRowsQuery() {
         .innerJoin(productVariants, joinSellableVariant);
 }
 
-/**
- * `columna like patrón escape '!'`. Drizzle no deja declarar el `escape` en su `like()`, y no se
- * usa la barra por defecto para no depender del `sql_mode` (ver `LIKE_ESCAPE`).
- */
-function likeEscaped(column: SQLWrapper, pattern: string): SQL {
-    return sql`${column} like ${pattern} escape ${sql.raw(`'${LIKE_ESCAPE}'`)}`;
-}
-
 /** Condiciones SQL del listado: las que van en `where` y la que va en `having`. */
 export interface CatalogConditions {
     where: SQL;
@@ -260,7 +252,7 @@ export interface CatalogConditions {
  *
  * `where` lleva la regla de visibilidad (`visibleProductsCondition`) y los filtros que se evalúan
  * por fila de producto, todos unidos con `and`:
- * - `q`: `like` sin distinguir mayúsculas ni acentos (lo hace la collation de las columnas) sobre
+ * - `q`: `like` sin distinguir mayúsculas ni acentos (`likeEscaped`) sobre
  *   el nombre o la descripción. Los comodines de `like` que escriba la persona se escapan, y la
  *   consulta declara el carácter de escape (`escape '!'`) para no depender del `sql_mode`.
  * - `do`, `bodega`, `tipologia` y `anada`: igualdad con `guarantee_of_origin_id`, `winery_id`,
