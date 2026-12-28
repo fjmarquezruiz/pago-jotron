@@ -123,10 +123,12 @@ function RecentOrdersCard({ rows }: { rows: RecentOrder[] }) {
                 href="/admin/pedidos"
                 linkLabel="Ver todos los pedidos"
             />
-            <Table stacked size="xs">
+            <Table size="xs" className="min-w-135">
                 <TableHeader>
-                    <TableRow className="bg-transparent hover:bg-transparent">
-                        <TableHead className="w-27.5">ID</TableHead>
+                    <TableRow className="bg-inherit hover:bg-inherit">
+                        <TableHead sticky="left" className="w-27.5">
+                            ID
+                        </TableHead>
                         <TableHead>Cliente</TableHead>
                         <TableHead>Fecha</TableHead>
                         <TableHead align="right">Total</TableHead>
@@ -141,21 +143,17 @@ function RecentOrdersCard({ rows }: { rows: RecentOrder[] }) {
                     ) : (
                         rows.map((row) => (
                             <TableRow key={row.id}>
-                                <TableCell label="ID">{orderNumber(row.id)}</TableCell>
-                                <TableCell label="Cliente">
+                                <TableCell sticky="left">{orderNumber(row.id)}</TableCell>
+                                <TableCell>
                                     {customerLabel(
                                         row.customerName,
                                         row.customerLastName,
                                         row.customerEmail,
                                     )}
                                 </TableCell>
-                                <TableCell label="Fecha">
-                                    {formatShortDate(row.createdAt)}
-                                </TableCell>
-                                <TableCell label="Total" align="right">
-                                    {formatEuros(row.total)}
-                                </TableCell>
-                                <TableCell label="Estado" align="center">
+                                <TableCell>{formatShortDate(row.createdAt)}</TableCell>
+                                <TableCell align="right">{formatEuros(row.total)}</TableCell>
+                                <TableCell align="center">
                                     <OrderStatusBadge
                                         status={row.status as OrderStatus}
                                         variant="subtle"
@@ -228,9 +226,9 @@ function RecentActivityCard({ rows, now }: { rows: RecentActivity[]; now: Date }
                 href="/admin/auditoria"
                 linkLabel="Ver registro"
             />
-            <Table stacked size="xs">
+            <Table size="xs" className="min-w-130">
                 <TableHeader>
-                    <TableRow className="bg-transparent hover:bg-transparent">
+                    <TableRow className="bg-inherit hover:bg-inherit">
                         <TableHead className="w-41">Fecha</TableHead>
                         <TableHead>Actividad</TableHead>
                     </TableRow>
@@ -245,10 +243,10 @@ function RecentActivityCard({ rows, now }: { rows: RecentActivity[]; now: Date }
                     ) : (
                         rows.map((row) => (
                             <TableRow key={row.id}>
-                                <TableCell label="Fecha" className="whitespace-nowrap">
+                                <TableCell className="whitespace-nowrap">
                                     {activityAge(row.loggedAt, now)}
                                 </TableCell>
-                                <TableCell label="Actividad" className="max-w-0 truncate">
+                                <TableCell className="max-w-0 truncate">
                                     {activityText(row.action, row.details)}
                                 </TableCell>
                             </TableRow>

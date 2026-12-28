@@ -3,6 +3,7 @@ import { Eye } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
     Table,
+    TableActionsCol,
     TableBody,
     TableCell,
     TableHead,
@@ -27,8 +28,9 @@ export interface OrderHistoryRow {
 
 /**
  * Tabla del historial de pedidos (Figma: account-order-history): ID del pedido (`#PJ-4501`), Fecha,
- * Total, Estado con su `OrderStatusBadge` y Acciones (el ojo lleva al detalle). Cinco columnas del
- * mismo ancho, con la cabecera en `muted` y solo el borde de arriba y de abajo, como en el diseño.
+ * Total, Estado con su `OrderStatusBadge` y Acciones (el ojo lleva al detalle). Fecha, Total
+ * y Estado se reparten el ancho. Con la cabecera en `muted` y solo el borde de arriba y de abajo, como en el diseño.
+ * Si no cabe, se desplaza con el ID y las Acciones fijos.
  *
  * @param props.rows - Los pedidos de la página, del más reciente al más antiguo.
  *
@@ -37,69 +39,55 @@ export interface OrderHistoryRow {
  */
 export function OrderHistoryTable({ rows }: { rows: readonly OrderHistoryRow[] }) {
     return (
-        <>
-            <ul className="flex flex-col border-y md:hidden">
-                {rows.map(({ id, createdAt, total, status }) => (
-                    <li key={id} className="border-b last:border-b-0">
-                        <Link
-                            href={`/pedidos/${id}`}
-                            className="flex flex-col gap-gap-xs py-inset-md text-sm transition-colors hover:bg-muted/50"
-                        >
-                            <span className="flex items-center justify-between gap-gap-sm">
-                                <span className="font-medium">#{orderNumber(id)}</span>
+        <div className="border-y">
+            <Table bordered={false} className="min-w-160 table-fixed">
+                <colgroup>
+                    <col className="w-32" />
+                    <col />
+                    <col />
+                    <col />
+                    <TableActionsCol />
+                </colgroup>
+                <TableHeader>
+                    <TableRow className="hover:bg-background">
+                        <TableHead sticky="left" className="h-control-xs">
+                            ID del pedido
+                        </TableHead>
+                        <TableHead className="h-control-xs">Fecha</TableHead>
+                        <TableHead className="h-control-xs" align="right">
+                            Total
+                        </TableHead>
+                        <TableHead className="h-control-xs" align="center">
+                            Estado
+                        </TableHead>
+                        <TableHead sticky="right" className="h-control-xs" align="right">
+                            Acciones
+                        </TableHead>
+                    </TableRow>
+                </TableHeader>
+                <TableBody>
+                    {rows.map(({ id, createdAt, total, status }) => (
+                        <TableRow key={id}>
+                            <TableCell sticky="left">#{orderNumber(id)}</TableCell>
+                            <TableCell>{formatShortDate(createdAt)}</TableCell>
+                            <TableCell numeric>{formatEuros(total)}</TableCell>
+                            <TableCell align="center">
                                 <OrderStatusBadge status={status as OrderStatus} />
-                            </span>
-                            <span className="flex items-center justify-between gap-gap-sm text-muted-foreground">
-                                <span>{formatShortDate(createdAt)}</span>
-                                <span className="font-medium text-foreground">
-                                    {formatEuros(total)}
-                                </span>
-                            </span>
-                        </Link>
-                    </li>
-                ))}
-            </ul>
-            <div className="hidden border-y md:block">
-                <Table bordered={false} className="table-fixed">
-                    <TableHeader>
-                        <TableRow className="hover:bg-transparent">
-                            <TableHead className="h-control-xs">ID del pedido</TableHead>
-                            <TableHead className="h-control-xs">Fecha</TableHead>
-                            <TableHead className="h-control-xs" align="right">
-                                Total
-                            </TableHead>
-                            <TableHead className="h-control-xs" align="center">
-                                Estado
-                            </TableHead>
-                            <TableHead className="h-control-xs" align="right">
-                                Acciones
-                            </TableHead>
+                            </TableCell>
+                            <TableCell sticky="right" align="right">
+                                <Button asChild variant="ghost" size="icon-xxs">
+                                    <Link
+                                        href={`/pedidos/${id}`}
+                                        aria-label={`Ver pedido ${orderNumber(id)}`}
+                                    >
+                                        <Eye />
+                                    </Link>
+                                </Button>
+                            </TableCell>
                         </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                        {rows.map(({ id, createdAt, total, status }) => (
-                            <TableRow key={id}>
-                                <TableCell>#{orderNumber(id)}</TableCell>
-                                <TableCell>{formatShortDate(createdAt)}</TableCell>
-                                <TableCell numeric>{formatEuros(total)}</TableCell>
-                                <TableCell align="center">
-                                    <OrderStatusBadge status={status as OrderStatus} />
-                                </TableCell>
-                                <TableCell align="right">
-                                    <Button asChild variant="ghost" size="icon-xxs">
-                                        <Link
-                                            href={`/pedidos/${id}`}
-                                            aria-label={`Ver pedido ${orderNumber(id)}`}
-                                        >
-                                            <Eye />
-                                        </Link>
-                                    </Button>
-                                </TableCell>
-                            </TableRow>
-                        ))}
-                    </TableBody>
-                </Table>
-            </div>
-        </>
+                    ))}
+                </TableBody>
+            </Table>
+        </div>
     );
 }

@@ -130,6 +130,7 @@ export function GrapesView({
             ) : (
                 <div className="flex flex-col gap-gap-md">
                     <AdminValuesTable
+                        minWidth="min-w-160"
                         rows={rows}
                         getRowKey={(grape) => grape.id}
                         getRowName={(grape) => grape.name}
@@ -141,7 +142,7 @@ export function GrapesView({
                             {
                                 key: 'id',
                                 header: 'ID',
-                                width: 'w-27.5',
+                                width: 'w-24 md:w-27.5',
                                 strong: true,
                                 cell: (grape) => grapeNumber(grape.id),
                             },

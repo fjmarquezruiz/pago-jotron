@@ -135,7 +135,7 @@ export function CartView({ delivery }: CartViewProps) {
             </div>
             {noticeAlert}
             <div className="grid gap-x-16 gap-y-12 xl:grid-cols-3">
-                <div className="xl:col-span-2">
+                <div className="min-w-0 xl:col-span-2">
                     <CartItemsTable
                         rows={rows}
                         onQuantityChange={(line, quantity) =>

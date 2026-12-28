@@ -6,6 +6,7 @@ import { OrderStatusBadge } from '@/components/orders/order-status-badge';
 import { Button } from '@/components/ui/button';
 import {
     Table,
+    TableActionsCol,
     TableBody,
     TableCell,
     TableHead,
@@ -172,42 +173,43 @@ export function AdminUserDetail({
                             </div>
                         </div>
                     ) : (
-                        <Table stacked size="xs" className="table-fixed">
+                        <Table size="xs" className="min-w-180 table-fixed">
                             <colgroup>
-                                <col className="w-40" />
+                                <col className="w-24 md:w-40" />
                                 <col />
                                 <col className="w-40" />
                                 <col className="w-40" />
-                                <col className="w-30" />
+                                {/* Lleva dos botones, que en móvil miden 48 px. */}
+                                <TableActionsCol className="max-md:w-34" />
                             </colgroup>
                             <TableHeader>
-                                <TableRow className="bg-transparent hover:bg-transparent">
-                                    <TableHead>ID</TableHead>
+                                <TableRow className="bg-inherit hover:bg-inherit">
+                                    <TableHead sticky="left">ID</TableHead>
                                     <TableHead>Fecha</TableHead>
                                     <TableHead align="right">Total</TableHead>
                                     <TableHead align="center">Estado</TableHead>
-                                    <TableHead align="right">Acciones</TableHead>
+                                    <TableHead sticky="right" align="right">
+                                        Acciones
+                                    </TableHead>
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
                                 {orders.map((order) => (
                                     <TableRow key={order.id}>
-                                        <TableCell label="ID" className="font-semibold">
+                                        <TableCell sticky="left" className="font-semibold">
                                             #{orderNumber(order.id)}
                                         </TableCell>
-                                        <TableCell label="Fecha">
-                                            {formatShortDate(order.createdAt)}
-                                        </TableCell>
-                                        <TableCell label="Total" align="right">
+                                        <TableCell>{formatShortDate(order.createdAt)}</TableCell>
+                                        <TableCell align="right">
                                             {formatEuros(order.total)}
                                         </TableCell>
-                                        <TableCell label="Estado" align="center">
+                                        <TableCell align="center">
                                             <OrderStatusBadge
                                                 status={order.status as OrderStatus}
                                                 variant="subtle"
                                             />
                                         </TableCell>
-                                        <TableCell label="Acciones" align="right">
+                                        <TableCell sticky="right" align="right">
                                             <div className="flex items-center justify-end gap-gap-2xs">
                                                 <Button asChild variant="ghost" size="icon-xs">
                                                     <Link

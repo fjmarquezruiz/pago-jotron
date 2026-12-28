@@ -169,7 +169,7 @@ describe('OrderDetailView', () => {
     it('una línea sin añada no pinta el chip y una sin foto no pinta imagen', () => {
         const out = of(S.CONFIRMED);
         expect(out).toContain('2021');
-        // Cada línea sale en la lista móvil y en la tabla de escritorio: una foto en cada una.
-        expect((out.match(/<img/g) ?? []).length).toBe(2);
+        // Solo una de las líneas tiene foto.
+        expect((out.match(/<img/g) ?? []).length).toBe(1);
     });
 });

@@ -41,49 +41,42 @@ interface CartItemsTableProps {
  * - Cantidad: `NumberInput` de 1 al stock de esa presentación.
  * - Precio: el total de la línea y debajo "unidades × precio unitario".
  *
- * Por debajo de 1280 px (el diseño de escritorio necesita ese ancho: con menos, el nombre del producto se parte palabra a palabra) la cabecera se oculta y cada fila pasa a ser una tarjeta con el producto y
- * la papelera arriba, y la cantidad y el precio debajo. El diseño solo existe para escritorio.
+ * Si no cabe, se desplaza en horizontal con la papelera fija a la derecha. Por debajo de 1280 px lleva
+ * menos relleno, para que haga falta lo menos posible.
  *
  * @example
  * <CartItemsTable rows={rows} onQuantityChange={setQuantity} onRemove={remove} />
  */
 export function CartItemsTable({ rows, onQuantityChange, onRemove }: CartItemsTableProps) {
     return (
-        <Table role="table" bordered={false} className="max-xl:block">
-            <TableHeader role="rowgroup" className="max-xl:sr-only">
-                <TableRow role="row" className="hover:bg-transparent">
-                    <TableHead role="columnheader" className="px-inset-2xl py-inset-sm">
-                        Producto
-                    </TableHead>
-                    <TableHead role="columnheader" className="w-50 px-inset-2xl py-inset-sm">
+        <Table bordered={false} className="min-w-160">
+            <TableHeader>
+                <TableRow className="hover:bg-background">
+                    <TableHead className="px-inset-2xl py-inset-sm max-xl:px-4">Producto</TableHead>
+                    <TableHead className="w-50 px-inset-2xl py-inset-sm max-xl:w-42 max-xl:px-4">
                         Cant.
                     </TableHead>
                     <TableHead
-                        role="columnheader"
                         align="right"
-                        className="w-35 px-inset-2xl py-inset-sm"
+                        className="w-35 px-inset-2xl py-inset-sm max-xl:w-30 max-xl:px-4"
                     >
                         Precio
                     </TableHead>
-                    <TableHead role="columnheader" className="w-28 px-inset-2xl py-inset-sm">
+                    <TableHead
+                        sticky="right"
+                        className="w-28 px-inset-2xl py-inset-sm max-xl:w-20 max-xl:px-4"
+                    >
                         <span className="sr-only">Eliminar</span>
                     </TableHead>
                 </TableRow>
             </TableHeader>
-            <TableBody role="rowgroup" className="max-xl:block [&_tr:last-child]:border-b">
+            <TableBody className="[&_tr:last-child]:border-b">
                 {rows.map(({ line, quantity }) => {
                     const presentation = formatPresentation(line);
                     const href = `/productos/${line.slug}`;
                     return (
-                        <TableRow
-                            role="row"
-                            key={line.variantId}
-                            className="max-xl:grid max-xl:grid-cols-[1fr_auto] max-xl:gap-x-4 max-xl:gap-y-4 max-xl:p-4"
-                        >
-                            <TableCell
-                                role="cell"
-                                className="h-auto p-8 max-xl:col-start-1 max-xl:row-start-1 max-xl:p-0"
-                            >
+                        <TableRow key={line.variantId}>
+                            <TableCell className="h-auto p-8 max-xl:p-4">
                                 <div className="flex items-center gap-8 max-xl:gap-4">
                                     <Link
                                         href={href}
@@ -115,10 +108,7 @@ export function CartItemsTable({ rows, onQuantityChange, onRemove }: CartItemsTa
                                     </div>
                                 </div>
                             </TableCell>
-                            <TableCell
-                                role="cell"
-                                className="h-auto p-8 max-xl:col-start-1 max-xl:row-start-2 max-xl:p-0"
-                            >
+                            <TableCell className="h-auto p-8 max-xl:p-4">
                                 <NumberInput
                                     size="lg"
                                     aria-label={`Cantidad de ${line.name} (${presentation})`}
@@ -126,14 +116,10 @@ export function CartItemsTable({ rows, onQuantityChange, onRemove }: CartItemsTa
                                     onValueChange={(next) => onQuantityChange(line, next)}
                                     min={1}
                                     max={line.stock}
-                                    className="w-34 max-md:w-56"
+                                    className="w-34"
                                 />
                             </TableCell>
-                            <TableCell
-                                role="cell"
-                                numeric
-                                className="h-auto p-inset-2xl max-xl:col-start-2 max-xl:row-start-2 max-xl:p-0"
-                            >
+                            <TableCell numeric className="h-auto p-inset-2xl max-xl:p-4">
                                 <div className="flex flex-col items-end gap-1">
                                     <p className="font-medium">
                                         {formatCents(lineTotalCents(line.price, quantity))}
@@ -143,10 +129,7 @@ export function CartItemsTable({ rows, onQuantityChange, onRemove }: CartItemsTa
                                     </p>
                                 </div>
                             </TableCell>
-                            <TableCell
-                                role="cell"
-                                className="h-auto p-8 max-xl:col-start-2 max-xl:row-start-1 max-xl:self-start max-xl:p-0"
-                            >
+                            <TableCell sticky="right" className="h-auto p-8 max-xl:p-4">
                                 <IconButton
                                     variant="outline"
                                     size="lg"

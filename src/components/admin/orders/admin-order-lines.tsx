@@ -24,7 +24,7 @@ export function AdminOrderLines({ lines }: { lines: OrderDetailLine[] }) {
             title={`Artículos del pedido (${lines.length})`}
             titleId="admin-order-lines-title"
         >
-            <Table stacked size="xs" className="table-fixed">
+            <Table size="xs" className="min-w-180 table-fixed">
                 <colgroup>
                     <col className="w-30" />
                     <col />
@@ -33,7 +33,7 @@ export function AdminOrderLines({ lines }: { lines: OrderDetailLine[] }) {
                     <col className="w-35" />
                 </colgroup>
                 <TableHeader>
-                    <TableRow className="bg-transparent hover:bg-transparent">
+                    <TableRow className="bg-inherit hover:bg-inherit">
                         <TableHead className="h-auto py-inset-sm">Formato</TableHead>
                         <TableHead className="h-auto py-inset-sm">Producto</TableHead>
                         <TableHead className="h-auto py-inset-sm">Cantidad</TableHead>
@@ -48,18 +48,18 @@ export function AdminOrderLines({ lines }: { lines: OrderDetailLine[] }) {
                 <TableBody>
                     {lines.map((line) => (
                         <TableRow key={line.variantId}>
-                            <TableCell label="Formato" className="truncate font-semibold">
+                            <TableCell className="truncate font-semibold">
                                 {formatPresentation(line)}
                             </TableCell>
-                            <TableCell label="Producto" className="truncate font-medium">
+                            <TableCell className="truncate font-medium">
                                 {line.name}
                                 {line.vintage !== null && ` ${line.vintage}`}
                             </TableCell>
-                            <TableCell label="Cantidad">{line.quantity}</TableCell>
-                            <TableCell label="Precio" numeric>
+                            <TableCell>{line.quantity}</TableCell>
+                            <TableCell numeric>
                                 {formatCents(priceToCents(line.unitPrice))}
                             </TableCell>
-                            <TableCell label="Total" numeric>
+                            <TableCell numeric>
                                 {formatCents(lineTotalCents(line.unitPrice, line.quantity))}
                             </TableCell>
                         </TableRow>

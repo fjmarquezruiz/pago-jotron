@@ -430,6 +430,7 @@ export function AdminWineryForm({ data, canBlock = false }: AdminWineryFormProps
                             <RelatedEmpty />
                         ) : (
                             <AdminValuesTable
+                                minWidth="min-w-80"
                                 rows={data.products}
                                 getRowKey={(row) => row.id}
                                 getRowName={(row) => row.name}
