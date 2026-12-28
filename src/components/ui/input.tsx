@@ -54,6 +54,11 @@ export interface InputProps
     startIcon?: React.ReactNode;
     /** Icono o botón al final (por ejemplo, mostrar contraseña). */
     endIcon?: React.ReactNode;
+    /**
+     * Clases del propio campo. Con `startIcon` o `endIcon`, `className` va al contenedor; esto sirve,
+     * por ejemplo, para dejar más sitio a la derecha si al final va un texto y no un icono.
+     */
+    inputClassName?: string;
 }
 
 /**
@@ -64,7 +69,7 @@ export interface InputProps
  * <Input type="email" startIcon={<Mail />} placeholder="tu@correo.es" {...register('email')} />
  */
 const Input = React.forwardRef<HTMLInputElement, InputProps>(
-    ({ className, size, type = 'text', startIcon, endIcon, ...props }, ref) => {
+    ({ className, inputClassName, size, type = 'text', startIcon, endIcon, ...props }, ref) => {
         const s = size ?? 'md';
         const input = (
             <input
@@ -77,6 +82,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
                     endIcon && iconPadding[s].end,
                     'file:mr-gap-xs file:border-0 file:bg-transparent file:font-medium file:text-foreground',
                     !startIcon && !endIcon && className,
+                    inputClassName,
                 )}
                 {...props}
             />
