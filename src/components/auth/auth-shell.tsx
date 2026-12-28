@@ -33,7 +33,7 @@ export function AuthShell({ image, divider, children }: AuthShellProps) {
                         sizes="50vw"
                         className="object-cover"
                     />
-                    <div className="to-black/40 absolute inset-0 bg-linear-to-l from-transparent" />
+                    <div className="absolute inset-0 bg-linear-to-l from-transparent to-(--black-alpha-400)" />
                 </div>
             </div>
 
