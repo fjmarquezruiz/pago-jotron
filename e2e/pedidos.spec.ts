@@ -413,12 +413,14 @@ test.describe('Pedidos del cliente (RF8)', () => {
         await expect(page.getByRole('heading', { name: 'Historial de pedidos' })).toBeVisible();
         await expect(page.getByText(/Mostrando 1[–-]10 de 11/)).toBeVisible();
         await expect(page.locator('tbody tr')).toHaveCount(10);
-        await expect(page.locator('tbody').getByText(`#PJ-${ids[0]}`)).toBeVisible();
+        await expect(
+            page.locator('tbody').getByText(`#PJ-${ids[0]}`, { exact: true }),
+        ).toBeVisible();
 
         await page.getByRole('link', { name: 'Página 2' }).first().click();
         await expect(page).toHaveURL(/pagina=2/);
         await expect(page.locator('tbody tr')).toHaveCount(1);
-        await expect(page.locator('tbody').getByText(`#PJ-${last}`)).toBeVisible();
+        await expect(page.locator('tbody').getByText(`#PJ-${last}`, { exact: true })).toBeVisible();
 
         await page.goto('/cuenta/pedidos?estado=Entregado');
         await expect(page.locator('tbody tr')).toHaveCount(3);
