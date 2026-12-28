@@ -3,6 +3,26 @@ import { extendTailwindMerge } from 'tailwind-merge';
 
 const sizes = ['3xs', '2xs', 'xxs', 'xs', 'sm', 'md', 'lg', 'xl', '2xl', '3xl'];
 
+/** Familias de medida de `globals.css`: densidad, iconos y medidas propias de cada componente. */
+const sizeTokens = [
+    'control',
+    'inset',
+    'gap',
+    'icon',
+    'avatar',
+    'avatar-status',
+    'badge',
+    'badge-dot',
+    'switch-track-w',
+    'switch-track-h',
+    'switch-thumb',
+    'otp-w',
+    'otp-h',
+    'dropzone',
+    'spinner',
+    'progress',
+];
+
 /**
  * `tailwind-merge` con los tokens propios de Jotron DS. Sin esto no sabría que
  * `px-inset-lg` y `px-0` chocan, y dejaría las dos clases.
@@ -12,9 +32,9 @@ const twMerge = extendTailwindMerge({
         theme: {
             text: ['2xs'],
             spacing: [
-                ...sizes.map((s) => `control-${s}`),
-                ...sizes.map((s) => `inset-${s}`),
-                ...sizes.map((s) => `gap-${s}`),
+                ...sizeTokens.flatMap((token) => sizes.map((s) => `${token}-${s}`)),
+                'badge-max',
+                'tag-label-max',
             ],
             breakpoint: ['2xs', 'xs', '3xl', '4xl'],
         },
