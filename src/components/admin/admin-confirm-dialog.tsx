@@ -7,7 +7,6 @@ import {
     AlertDialogCancel,
     AlertDialogDescription,
 } from '@/components/ui/alert-dialog';
-import { buttonVariants } from '@/components/ui/button';
 
 export interface AdminConfirmDialogProps {
     open: boolean;
@@ -67,16 +66,14 @@ export function AdminConfirmDialog({
                                     event.preventDefault();
                                     onConfirm();
                                 }}
-                                className={buttonVariants({
-                                    variant: tone === 'destructive' ? 'destructive' : 'default',
-                                })}
+                                tone={tone === 'destructive' ? 'danger' : 'default'}
                             >
                                 {confirmLabel}
                             </AlertDialogAction>
                         </>
                     }
                 >
-                    <AlertDialogDescription asChild className="text-foreground">
+                    <AlertDialogDescription asChild>
                         <div className="flex flex-col gap-gap-lg text-sm text-foreground">
                             {children}
                         </div>

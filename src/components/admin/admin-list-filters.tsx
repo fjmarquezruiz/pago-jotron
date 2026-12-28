@@ -80,7 +80,6 @@ export function AdminListFilters({
                         key={label}
                         variant={variant}
                         tone={variant === 'outline' ? 'neutral' : undefined}
-                        className="max-w-none"
                     >
                         {label}
                     </Badge>
@@ -106,7 +105,7 @@ export function AdminListFilters({
                                 Filtrar
                             </Button>
                         </PopoverTrigger>
-                        <PopoverContent align="end" className="w-90">
+                        <PopoverContent align="end" hasArrow={false} className="w-90 p-inset-md">
                             {filterPanel(() => setOpen(false))}
                         </PopoverContent>
                     </Popover>

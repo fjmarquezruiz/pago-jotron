@@ -86,14 +86,10 @@ export function AdminOrdersFilters({ filters }: { filters: AdminOrderFilters }) 
         <div className="flex flex-wrap items-center justify-between gap-x-gap-md gap-y-gap-xs">
             <div className="flex flex-wrap items-center gap-gap-sm">
                 <p className={`${textSize} text-muted-foreground`}>Filtros activos:</p>
-                <Badge variant="solid" className="max-w-none">
-                    {labels.status}
-                </Badge>
-                <Badge variant="solid" className="max-w-none">
-                    {labels.date}
-                </Badge>
+                <Badge variant="solid">{labels.status}</Badge>
+                <Badge variant="solid">{labels.date}</Badge>
                 {labels.search && (
-                    <Badge variant="outline" tone="neutral" className="max-w-none">
+                    <Badge variant="outline" tone="neutral">
                         {labels.search}
                     </Badge>
                 )}
@@ -111,7 +107,7 @@ export function AdminOrdersFilters({ filters }: { filters: AdminOrderFilters }) 
                             Filtrar
                         </Button>
                     </PopoverTrigger>
-                    <PopoverContent align="end" className="w-90">
+                    <PopoverContent align="end" hasArrow={false} className="w-90 p-inset-md">
                         <form onSubmit={apply} className="flex flex-col gap-gap-md">
                             <div className="flex flex-col gap-gap-xs">
                                 <Label htmlFor={`${id}-estado`} size="sm">

@@ -4,6 +4,7 @@ import * as React from 'react';
 import { Tooltip as TooltipPrimitive } from 'radix-ui';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@/lib/utils';
+import { OverlayArrow } from '@/components/ui/overlay-arrow';
 
 /**
  * Texto breve al pasar el ratón o enfocar (Figma: Tooltip). No pongas en él
@@ -29,15 +30,15 @@ function Tooltip({
 const TooltipTrigger = TooltipPrimitive.Trigger;
 
 const tooltipVariants = cva(
-    'z-50 max-w-xs border shadow-sm data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=delayed-open]:animate-in data-[state=delayed-open]:fade-in-0',
+    'z-50 max-w-70 border shadow-sm data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=delayed-open]:animate-in data-[state=delayed-open]:fade-in-0',
     {
         variants: {
             type: {
-                default: 'border-primary bg-primary text-primary-foreground [--tip:var(--primary)]',
-                info: 'border-info bg-info-subtle text-info [--tip:var(--info)]',
-                success: 'border-success bg-success-subtle text-success [--tip:var(--success)]',
-                warning: 'border-warning bg-warning-subtle text-warning [--tip:var(--warning)]',
-                error: 'border-destructive bg-destructive-subtle text-destructive [--tip:var(--destructive)]',
+                default: 'border-primary bg-primary text-primary-foreground',
+                info: 'border-info bg-info-subtle text-info',
+                success: 'border-success bg-success-subtle text-success',
+                warning: 'border-warning bg-warning-subtle text-warning',
+                error: 'border-destructive bg-destructive-subtle text-destructive',
             },
             size: {
                 sm: 'rounded-xs px-inset-xs py-inset-xs text-xs',
@@ -48,6 +49,17 @@ const tooltipVariants = cva(
         defaultVariants: { type: 'default', size: 'md' },
     },
 );
+
+const arrowColors = {
+    default: 'fill-primary stroke-primary',
+    info: 'fill-info-subtle stroke-info',
+    success: 'fill-success-subtle stroke-success',
+    warning: 'fill-warning-subtle stroke-warning',
+    error: 'fill-destructive-subtle stroke-destructive',
+};
+
+/** Ancho y alto del pico: la mitad de un cuadrado girado de 6, 8 y 10 px. */
+const arrowSizes = { sm: [8, 4], md: [11, 5.5], lg: [14, 7] } as const;
 
 export interface TooltipContentProps
     extends
@@ -73,7 +85,15 @@ const TooltipContent = React.forwardRef<
             {...props}
         >
             {children}
-            {hasArrow && <TooltipPrimitive.Arrow className="fill-(--tip)" width={10} height={5} />}
+            {hasArrow && (
+                <TooltipPrimitive.Arrow
+                    asChild
+                    width={arrowSizes[size ?? 'md'][0]}
+                    height={arrowSizes[size ?? 'md'][1]}
+                >
+                    <OverlayArrow className={arrowColors[type ?? 'default']} />
+                </TooltipPrimitive.Arrow>
+            )}
         </TooltipPrimitive.Content>
     </TooltipPrimitive.Portal>
 ));

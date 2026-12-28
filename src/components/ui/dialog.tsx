@@ -14,7 +14,7 @@ import { cn } from '@/lib/utils';
  *     <DialogTrigger asChild><Button>Editar dirección</Button></DialogTrigger>
  *     <DialogContent>
  *         <DialogHeader><DialogTitle>Editar dirección</DialogTitle></DialogHeader>
- *         ...
+ *         <DialogBody>...</DialogBody>
  *     </DialogContent>
  * </Dialog>
  */
@@ -41,10 +41,10 @@ DialogOverlay.displayName = 'DialogOverlay';
 
 /** Clases de la superficie modal, compartidas con `AlertDialog`. */
 const dialogContentVariants = cva(
-    'fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 flex-col gap-gap-md overflow-y-auto rounded-lg border bg-popover p-inset-xl text-popover-foreground shadow-xl duration-200 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95',
+    'fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-y-auto rounded-sm border bg-popover text-popover-foreground shadow-xl duration-200 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95',
     {
         variants: {
-            size: { sm: 'max-w-sm', md: 'max-w-lg', lg: 'max-w-2xl' },
+            size: { sm: 'max-w-90', md: 'max-w-120', lg: 'max-w-160' },
         },
         defaultVariants: { size: 'md' },
     },
@@ -74,9 +74,9 @@ const DialogContent = React.forwardRef<
             {!hideClose && (
                 <DialogPrimitive.Close
                     aria-label="Cerrar"
-                    className="absolute top-inset-md right-inset-md inline-flex size-control-xs cursor-pointer items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                    className="absolute top-4 right-6 inline-flex size-control-sm cursor-pointer items-center justify-center rounded-sm transition-colors hover:bg-accent max-md:top-2.5 max-md:right-4.5"
                 >
-                    <X className="size-5" aria-hidden="true" />
+                    <X className="size-icon-xs" aria-hidden="true" />
                 </DialogPrimitive.Close>
             )}
         </DialogPrimitive.Content>
@@ -84,16 +84,34 @@ const DialogContent = React.forwardRef<
 ));
 DialogContent.displayName = 'DialogContent';
 
-/** Cabecera con título y descripción. */
+/** Cabecera con el título y una línea debajo. Deja sitio al botón de cerrar. */
 function DialogHeader({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
-    return <div className={cn('flex flex-col gap-gap-xs pr-8', className)} {...props} />;
+    return (
+        <div
+            className={cn(
+                'relative flex shrink-0 items-center gap-gap-md border-b py-inset-lg pr-16 pl-inset-xl',
+                className,
+            )}
+            {...props}
+        />
+    );
+}
+
+/** Cuerpo del modal, entre la cabecera y el pie. */
+function DialogBody({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
+    return (
+        <div className={cn('flex flex-col gap-gap-md p-inset-xl text-sm', className)} {...props} />
+    );
 }
 
 /** Pie con las acciones, alineadas a la derecha en escritorio. */
 function DialogFooter({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
     return (
         <div
-            className={cn('flex flex-col-reverse gap-gap-xs sm:flex-row sm:justify-end', className)}
+            className={cn(
+                'flex flex-col-reverse gap-gap-md border-t px-inset-xl pt-inset-lg pb-inset-xl sm:flex-row sm:justify-end',
+                className,
+            )}
             {...props}
         />
     );
@@ -104,22 +122,18 @@ const DialogTitle = React.forwardRef<
     React.ElementRef<typeof DialogPrimitive.Title>,
     React.ComponentPropsWithoutRef<typeof DialogPrimitive.Title>
 >(({ className, ...props }, ref) => (
-    <DialogPrimitive.Title
-        ref={ref}
-        className={cn('text-lg font-semibold', className)}
-        {...props}
-    />
+    <DialogPrimitive.Title ref={ref} className={cn('text-lg font-medium', className)} {...props} />
 ));
 DialogTitle.displayName = 'DialogTitle';
 
-/** Descripción del modal. */
+/** Descripción del modal. Va dentro de `DialogBody`. */
 const DialogDescription = React.forwardRef<
     React.ElementRef<typeof DialogPrimitive.Description>,
     React.ComponentPropsWithoutRef<typeof DialogPrimitive.Description>
 >(({ className, ...props }, ref) => (
     <DialogPrimitive.Description
         ref={ref}
-        className={cn('text-sm text-muted-foreground', className)}
+        className={cn('text-sm text-foreground', className)}
         {...props}
     />
 ));
@@ -133,6 +147,7 @@ export {
     DialogClose,
     DialogContent,
     DialogHeader,
+    DialogBody,
     DialogFooter,
     DialogTitle,
     DialogDescription,

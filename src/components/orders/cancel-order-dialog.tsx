@@ -14,7 +14,7 @@ import {
     AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 import { X } from 'lucide-react';
-import { Button, buttonVariants } from '@/components/ui/button';
+import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import { cancelOrderRequest } from './cancel-order-request';
 
@@ -71,7 +71,7 @@ export function CancelOrderDialog({ orderId, orderNumber, paymentMethod }: Cance
             <AlertDialogTrigger asChild>
                 <Button variant="destructive">Cancelar pedido</Button>
             </AlertDialogTrigger>
-            <AlertDialogContent className="max-w-120 gap-0 rounded-sm p-0">
+            <AlertDialogContent size="md">
                 <AlertDialogHeader className="flex-row items-center justify-between border-b px-6 py-5">
                     <AlertDialogTitle className="text-base font-medium">
                         Cancelar pedido
@@ -96,11 +96,7 @@ export function CancelOrderDialog({ orderId, orderNumber, paymentMethod }: Cance
                 </div>
                 <AlertDialogFooter className="flex-row justify-end border-t px-6 py-5">
                     <AlertDialogCancel disabled={busy}>Volver</AlertDialogCancel>
-                    <AlertDialogAction
-                        disabled={busy}
-                        onClick={confirm}
-                        className={buttonVariants({ variant: 'destructive' })}
-                    >
+                    <AlertDialogAction disabled={busy} onClick={confirm} tone="danger">
                         Cancelar pedido
                     </AlertDialogAction>
                 </AlertDialogFooter>

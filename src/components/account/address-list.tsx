@@ -7,6 +7,7 @@ import { AddressDialog } from '@/components/account/address-dialog';
 import {
     AlertDialog,
     AlertDialogAction,
+    AlertDialogBody,
     AlertDialogCancel,
     AlertDialogContent,
     AlertDialogDescription,
@@ -149,13 +150,15 @@ export function AddressList({ addresses, recipientName, defaultPhone }: AddressL
                 <AlertDialogContent>
                     <AlertDialogHeader>
                         <AlertDialogTitle>¿Eliminar esta dirección?</AlertDialogTitle>
+                    </AlertDialogHeader>
+                    <AlertDialogBody>
                         <AlertDialogDescription>
                             {toDelete
                                 ? `${formatStreetLine(toDelete)}, ${formatCityLine(toDelete)}. `
                                 : ''}
                             Tus pedidos anteriores conservan la dirección con la que se hicieron.
                         </AlertDialogDescription>
-                    </AlertDialogHeader>
+                    </AlertDialogBody>
                     <AlertDialogFooter>
                         <AlertDialogCancel disabled={deleting}>Cancelar</AlertDialogCancel>
                         <AlertDialogAction

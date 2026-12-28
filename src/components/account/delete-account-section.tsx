@@ -13,7 +13,7 @@ import {
     AlertDialogTitle,
     AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
-import { Button, buttonVariants } from '@/components/ui/button';
+import { Button } from '@/components/ui/button';
 import { Field, FieldControl, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
@@ -96,7 +96,7 @@ export function DeleteAccountSection({ blockedMessage }: DeleteAccountSectionPro
                     <AlertDialogTrigger asChild>
                         <Button variant="outline">Eliminar mi cuenta</Button>
                     </AlertDialogTrigger>
-                    <AlertDialogContent className="max-w-120 gap-0 rounded-sm p-0">
+                    <AlertDialogContent size="md">
                         <AlertDialogHeader className="flex-row items-center justify-between border-b px-6 py-5">
                             <AlertDialogTitle className="text-base font-medium">
                                 Eliminar cuenta
@@ -132,7 +132,7 @@ export function DeleteAccountSection({ blockedMessage }: DeleteAccountSectionPro
                             <AlertDialogAction
                                 disabled={busy || typed !== CONFIRM_WORD}
                                 onClick={confirm}
-                                className={buttonVariants({ variant: 'destructive' })}
+                                tone="danger"
                             >
                                 Eliminar cuenta
                             </AlertDialogAction>
