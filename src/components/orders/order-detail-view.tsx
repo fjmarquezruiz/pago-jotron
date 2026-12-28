@@ -104,7 +104,15 @@ export function OrderDetailView({ detail }: { detail: OrderDetail }) {
                 cancelledBy={detail.cancelledBy}
                 dates={orderStepDates(detail)}
             />
-            {notice && <OrderNotice kind={notice} />}
+            {notice === 'cancelled' ? (
+                <OrderNotice
+                    kind="cancelled"
+                    cancelledBy={detail.cancelledBy}
+                    paymentMethod={detail.paymentMethod}
+                />
+            ) : (
+                notice && <OrderNotice kind={notice} />
+            )}
             <div className="grid items-start gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1fr)_23.75rem]">
                 <OrderDetailLines lines={detail.lines} />
                 <OrderDetailCards detail={detail} />

@@ -224,6 +224,7 @@ test.describe('Pedidos del cliente (RF8)', () => {
         // El seguimiento cuenta la cancelación: quién y cuándo.
         const timeline = page.getByRole('list', { name: 'Estado del pedido' }).first();
         await expect(timeline.getByText('Cancelado por ti')).toBeVisible();
+        await expect(page.getByText('Has cancelado este pedido.')).toBeVisible();
         await expect(timeline.getByText(/\d{1,2} \w{3,4}, \d{2}:\d{2}/).last()).toBeVisible();
 
         const row = await orderRow(id);
