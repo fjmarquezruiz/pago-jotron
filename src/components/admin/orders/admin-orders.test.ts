@@ -90,6 +90,7 @@ const detail = (overrides: Partial<OrderDetail> = {}): OrderDetail => ({
     lines: [
         {
             variantId: 1,
+            productId: 1,
             name: 'Gran Jotrón Selección',
             vintage: 2019,
             image: null,
@@ -130,6 +131,11 @@ describe('AdminOrderDetail', () => {
     it('las líneas llevan la presentación en lugar del SKU', () => {
         expect(html).toContain('Botella 75 cl');
         expect(html).not.toContain('SKU');
+    });
+    it('el nombre del producto lleva a su ficha en el panel', () => {
+        expect(html).toMatch(
+            /<a[^>]*href="\/admin\/productos\/1"[^>]*>Gran Jotrón Selección 2019<\/a>/,
+        );
     });
     it('cliente, dirección con el código postal delante y pago', () => {
         expect(html).toContain('lucia@x.es');

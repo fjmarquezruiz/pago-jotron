@@ -30,7 +30,7 @@ interface OrderStepperProps {
  * Seguimiento de un pedido (Figma: checkout-steps de account-order-*): Confirmado, En proceso,
  * Preparado, Enviado y Entregado, con Pendiente de pago delante solo en una transferencia. Sale del
  * mismo estado que `OrderStatusBadge` (`stepperProgress`). Llega hasta el último paso alcanzado;
- * Bloqueado y Anulado no son un paso (los enseña `OrderNotice`).
+ * Bloqueado no es un paso (lo enseña `OrderNotice`) y Anulado es el paso final, en error.
  *
  * @param props.status - Estado actual.
  * @param props.blockedFrom - Estado de origen de un bloqueo.

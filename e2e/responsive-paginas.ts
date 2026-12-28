@@ -10,6 +10,7 @@ import {
     PRODUCT,
     addFromProductPage,
     clearServerCart,
+    TEST_USER_ID,
     insertOrder,
     newDevice,
     productVariant,
@@ -88,6 +89,8 @@ function casesOf(session: Session, { orderId, productId }: Ids): PageCase[] {
                 { name: 'admin-pedidos', path: '/admin/pedidos' },
                 { name: 'admin-productos', path: '/admin/productos' },
                 { name: 'admin-producto', path: `/admin/productos/${productId}` },
+                { name: 'admin-pedido', path: `/admin/pedidos/${orderId}` },
+                { name: 'admin-usuario', path: `/admin/usuarios/${TEST_USER_ID}` },
             ];
     }
 }
@@ -121,7 +124,7 @@ export async function visitPages(
         'SELECT product_id AS id FROM products WHERE slug = ?',
         [PRODUCT.slug],
     );
-    const order = session === 'cliente' ? await insertOrder() : null;
+    const order = session === 'anonimo' ? null : await insertOrder();
     const contexts: BrowserContext[] = [];
     try {
         const cases = casesOf(session, { orderId: order?.orderId ?? 0, productId });

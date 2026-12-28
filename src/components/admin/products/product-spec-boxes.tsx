@@ -11,6 +11,10 @@ import { inputToNumber, numberToInput } from './product-form-values';
 /** Relleno de los controles de 36 px del diseño (12 px a cada lado). */
 const CONTROL = 'px-inset-sm';
 
+/** Sin las flechas del navegador: salen al pasar el ratón o enfocar y tapan la unidad. */
+const NO_SPINNER =
+    '[appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none';
+
 /** El «Opcional» de la etiqueta va pegado a la derecha del campo (Figma: FormLabel). */
 const OPTIONAL_LABEL = 'w-full [&>span]:ml-auto';
 
@@ -49,7 +53,11 @@ function NumberControl({
                         inputMode="decimal"
                         size="sm"
                         step={step}
-                        className={cn(CONTROL, unit && 'pr-12')}
+                        inputClassName={cn(
+                            CONTROL,
+                            NO_SPINNER,
+                            unit && (unit.length > 2 ? 'pr-15' : 'pr-10'),
+                        )}
                         endIcon={unit && <span className="text-sm">{unit}</span>}
                         aria-label={ariaLabel}
                         value={numberToInput(field.value as number | null)}
@@ -122,7 +130,9 @@ function NumberField({
 /**
  * Caja «Ficha técnica» (Figma: AdminBox con `fieldset` de tres columnas): graduación, temperatura
  * de servicio (mínima y máxima, con un guion entre las dos), crianza y producción. Todo es
- * opcional.
+ * opcional. Figma pone las unidades (% y °C) en la etiqueta; aquí van dentro del campo, como en
+ * «Datos clave». Las tres columnas dependen del ancho de la caja: si es estrecha, los campos se
+ * apilan para que la unidad no tape el número.
  */
 export function ProductTechnicalBox({
     form,
@@ -135,41 +145,59 @@ export function ProductTechnicalBox({
     const temperatureError = errors.minTemperature?.message ?? errors.maxTemperature?.message;
     return (
         <AdminBox title="Ficha técnica" titleId="ficha-tecnica" className={className}>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                <NumberField form={form} name="alcoholContent" label="Graduación (%)" step="0.01" />
-                <Field
-                    className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_minmax(0,1fr)] gap-x-4 gap-y-2 sm:col-span-2"
-                    invalid={Boolean(temperatureError)}
-                >
-                    <FieldLabel indicator="optional" className={cn(OPTIONAL_LABEL, 'col-span-3')}>
-                        Temperatura de servicio (ºC)
-                    </FieldLabel>
-                    <div className="col-start-1 row-start-2">
-                        <NumberControl
-                            control={form.control}
-                            name="minTemperature"
-                            step="0.5"
-                            ariaLabel="Temperatura mínima de servicio (ºC)"
-                        />
-                    </div>
-                    <span
-                        aria-hidden="true"
-                        className="col-start-2 row-start-2 self-center text-sm font-medium text-muted-foreground"
+            <div className="@container">
+                <div className="grid grid-cols-1 gap-4 @md:grid-cols-3">
+                    <NumberField
+                        form={form}
+                        name="alcoholContent"
+                        label="Graduación"
+                        unit="%"
+                        step="0.01"
+                    />
+                    <Field
+                        className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] gap-x-4 gap-y-2 @md:col-span-2 @lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_minmax(0,1fr)]"
+                        invalid={Boolean(temperatureError)}
                     >
-                        -
-                    </span>
-                    <div className="col-start-3 row-start-2">
-                        <NumberControl
-                            control={form.control}
-                            name="maxTemperature"
-                            step="0.5"
-                            ariaLabel="Temperatura máxima de servicio (ºC)"
-                        />
-                    </div>
-                    <FieldMessage className="col-span-4">{temperatureError}</FieldMessage>
-                </Field>
-                <TextField form={form} name="agingTime" label="Crianza" className="sm:col-span-2" />
-                <TextField form={form} name="production" label="Producción" />
+                        <FieldLabel
+                            indicator="optional"
+                            className={cn(OPTIONAL_LABEL, 'col-span-3')}
+                        >
+                            Temperatura de servicio
+                        </FieldLabel>
+                        <div className="col-start-1 row-start-2">
+                            <NumberControl
+                                control={form.control}
+                                name="minTemperature"
+                                unit="°C"
+                                step="0.5"
+                                ariaLabel="Temperatura mínima de servicio (°C)"
+                            />
+                        </div>
+                        <span
+                            aria-hidden="true"
+                            className="col-start-2 row-start-2 self-center text-sm font-medium text-muted-foreground"
+                        >
+                            -
+                        </span>
+                        <div className="col-start-3 row-start-2">
+                            <NumberControl
+                                control={form.control}
+                                name="maxTemperature"
+                                unit="°C"
+                                step="0.5"
+                                ariaLabel="Temperatura máxima de servicio (°C)"
+                            />
+                        </div>
+                        <FieldMessage className="col-span-full">{temperatureError}</FieldMessage>
+                    </Field>
+                    <TextField
+                        form={form}
+                        name="agingTime"
+                        label="Crianza"
+                        className="@md:col-span-2"
+                    />
+                    <TextField form={form} name="production" label="Producción" />
+                </div>
             </div>
         </AdminBox>
     );

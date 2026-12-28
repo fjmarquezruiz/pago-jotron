@@ -46,10 +46,11 @@ const imageSizes = '(min-width: 640px) 288px, 240px';
  * nombre y su `::after` cubre la tarjeta, así el lector de pantalla anuncia un solo enlace con el
  * nombre del producto y el foco de teclado se dibuja alrededor de toda la tarjeta.
  *
- * Al pasar el ratón (o al enfocar con el teclado) aparece sobre el borde inferior de la imagen un
- * botón "Añadir" (como en el diseño): con una sola presentación la añade al carrito, y con varias
- * dice "Elegir formato" y lleva a la ficha (`ProductCardAddButton`). Va por encima del enlace que cubre la
- * tarjeta, así su clic no abre la ficha. En pantallas táctiles no se ve ni recibe toques. Un
+ * Lleva un botón "Añadir": con una sola presentación la añade al carrito, y con varias dice "Elegir
+ * formato" y lleva a la ficha (`ProductCardAddButton`). En la tarjeta compacta está siempre a la
+ * vista, debajo de la imagen (Figma: home-480). En la grande aparece sobre el borde inferior de la
+ * imagen al pasar el ratón o al enfocar con el teclado; ahí, en pantallas táctiles, no se ve ni
+ * recibe toques. Va por encima del enlace que cubre la tarjeta, así su clic no abre la ficha. Un
  * producto agotado no lo lleva.
  *
  * @example
@@ -93,7 +94,7 @@ export function ProductCard({ product, priority, className }: ProductCardProps) 
 
             <p className="text-lg font-medium">{productCardPrice(minPrice, variantCount)}</p>
 
-            <div className="relative flex w-full flex-col items-center overflow-clip">
+            <div className="relative flex w-full flex-col items-center gap-5 sm:overflow-clip">
                 <div className="relative aspect-square max-h-60 w-full max-w-60 sm:max-h-72 sm:max-w-72">
                     {image && (
                         <CloudinaryImage
@@ -107,7 +108,7 @@ export function ProductCard({ product, priority, className }: ProductCardProps) 
                     )}
                 </div>
                 {totalStock > 0 && (
-                    <div className="pointer-events-none absolute right-0 bottom-0 left-0 z-20 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100">
+                    <div className="relative z-20 w-full sm:pointer-events-none sm:absolute sm:inset-x-0 sm:bottom-0 sm:opacity-0 sm:transition-opacity sm:group-focus-within:opacity-100 sm:group-hover:opacity-100">
                         <ProductCardAddButton
                             slug={slug}
                             name={name}

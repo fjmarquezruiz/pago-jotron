@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ORDER_STATUS as S, type OrderStatus } from './status';
 import {
     cancellationLabel,
+    cancelledNotice,
     ORDER_NOTICES,
     orderSteps,
     STATUS_TONE,
@@ -80,13 +81,13 @@ describe('stepperProgress', () => {
         expect(card(S.BLOCKED)).toMatchObject({ current: 0, notice: 'blocked' });
     });
 
-    it('un Anulado termina en el paso Anulado, en error y sin aviso', () => {
+    it('un Anulado termina en el paso Anulado, en error y con su aviso', () => {
         const withOrigin = card(S.CANCELLED, S.PREPARED);
         expect(withOrigin.steps).toEqual([S.CONFIRMED, S.PROCESSING, S.PREPARED, S.CANCELLED]);
-        expect(withOrigin).toMatchObject({ current: 3, errorStep: 3, notice: null });
+        expect(withOrigin).toMatchObject({ current: 3, errorStep: 3, notice: 'cancelled' });
         const unknownOrigin = card(S.CANCELLED);
         expect(unknownOrigin.steps).toEqual([S.CONFIRMED, S.CANCELLED]);
-        expect(unknownOrigin).toMatchObject({ current: 1, errorStep: 1, notice: null });
+        expect(unknownOrigin).toMatchObject({ current: 1, errorStep: 1, notice: 'cancelled' });
     });
 
     it('un Anulado de transferencia empieza en Pendiente de pago', () => {
@@ -142,5 +143,36 @@ describe('ORDER_NOTICES', () => {
             title: 'Tu pedido está en revisión.',
             description: 'Nos pondremos en contacto contigo.',
         });
+    });
+});
+
+describe('cancelledNotice', () => {
+    it('dice quién anuló y, si se pagó con tarjeta, que se devuelve el importe', () => {
+        expect(cancelledNotice({ cancelledBy: 'Cliente', paymentMethod: 'Tarjeta' })).toEqual({
+            type: 'error',
+            title: 'Has cancelado este pedido.',
+            description:
+                'Te devolvemos el importe a la tarjeta con la que pagaste; puede tardar unos días.',
+        });
+        expect(
+            cancelledNotice({ cancelledBy: 'Administrador', paymentMethod: 'Tarjeta' }),
+        ).toMatchObject({
+            title: 'La tienda ha anulado este pedido.',
+            description: expect.stringContaining('Te devolvemos el importe'),
+        });
+    });
+
+    it('si lo anuló el sistema al fallar el cobro, no promete ninguna devolución', () => {
+        expect(cancelledNotice({ cancelledBy: null, paymentMethod: 'Tarjeta' })).toMatchObject({
+            title: 'Este pedido se ha anulado.',
+            description: 'No se ha hecho ningún cargo.',
+        });
+    });
+
+    it('en una transferencia no habla de dinero: no consta si se cobró', () => {
+        for (const cancelledBy of ['Cliente', 'Administrador', null] as const)
+            expect(
+                cancelledNotice({ cancelledBy, paymentMethod: 'Transferencia' }).description,
+            ).toBeUndefined();
     });
 });

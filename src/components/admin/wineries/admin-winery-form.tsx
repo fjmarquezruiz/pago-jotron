@@ -430,7 +430,7 @@ export function AdminWineryForm({ data, canBlock = false }: AdminWineryFormProps
                             <RelatedEmpty />
                         ) : (
                             <AdminValuesTable
-                                minWidth="min-w-80"
+                                minWidth="min-w-92"
                                 rows={data.products}
                                 getRowKey={(row) => row.id}
                                 getRowName={(row) => row.name}
@@ -440,7 +440,7 @@ export function AdminWineryForm({ data, canBlock = false }: AdminWineryFormProps
                                     {
                                         key: 'status',
                                         header: 'Estado',
-                                        width: 'w-30',
+                                        width: 'w-42',
                                         align: 'center',
                                         cell: (row) => (
                                             <SalesStatusBadge isBlocked={row.isBlocked} />

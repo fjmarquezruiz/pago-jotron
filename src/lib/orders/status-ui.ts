@@ -35,7 +35,7 @@ const FLOW: readonly OrderStatus[] = [
 /**
  * Pasos del seguimiento de un pedido. Son 5 (de Confirmado a Entregado); solo la transferencia
  * añade antes 'Pendiente de pago', porque un pedido de tarjeta ya nace Confirmado. Bloqueado y
- * Anulado no son pasos: se enseñan con un aviso (`stepperProgress`).
+ * Anulado no son pasos del camino normal: llevan su aviso (`stepperProgress`).
  *
  * @param paymentMethod - `orders.payment_method`.
  * @returns Los estados que son paso, en orden.
@@ -44,14 +44,18 @@ export function orderSteps(paymentMethod: PaymentMethod): OrderStatus[] {
     return paymentMethod === 'Transferencia' ? [...FLOW] : FLOW.slice(1);
 }
 
-/** Aviso que acompaña al stepper. Anulado no lleva: lo cuenta el último paso del seguimiento. */
-export type OrderNoticeKind = 'pending-payment' | 'blocked';
+/** Aviso que acompaña al stepper. */
+export type OrderNoticeKind = 'pending-payment' | 'blocked' | 'cancelled';
 
-/** Tipo de `Alert`, título en negrita y resto del texto de cada aviso. */
-export const ORDER_NOTICES: Record<
-    OrderNoticeKind,
-    { type: 'warning' | 'error'; title: string; description?: string }
-> = {
+/** Tipo de `Alert`, título en negrita y resto del texto de un aviso. */
+export interface OrderNoticeContent {
+    type: 'warning' | 'error';
+    title: string;
+    description?: string;
+}
+
+/** Avisos de texto fijo. El de Anulado depende del pedido: `cancelledNotice`. */
+export const ORDER_NOTICES: Record<Exclude<OrderNoticeKind, 'cancelled'>, OrderNoticeContent> = {
     'pending-payment': {
         type: 'warning',
         title: 'Estamos esperando tu transferencia.',
@@ -79,7 +83,8 @@ export interface StepperProgress {
  * Pasos y progreso del stepper de un pedido, y su aviso. El stepper llega hasta el último paso
  * ALCANZADO: un pedido Bloqueado se pinta hasta el estado del que venía (`blockedFrom`), y uno
  * Anulado también si se sabe (si no, solo el primero) y termina en un paso final 'Anulado', en error
- * (`errorStep`): el seguimiento cuenta la cancelación. Bloqueado no es un paso: lleva un aviso.
+ * (`errorStep`): el seguimiento cuenta la cancelación, y el aviso, qué pasa con el dinero. Bloqueado
+ * no es un paso: solo lleva un aviso.
  *
  * @param input.status - Estado actual del pedido.
  * @param input.blockedFrom - Estado que tenía antes de bloquearse (`orders.blocked_from_status_id`).
@@ -114,7 +119,7 @@ export function stepperProgress({
             steps: reachedSteps,
             current: reachedSteps.length - 1,
             errorStep: reachedSteps.length - 1,
-            notice: null,
+            notice: 'cancelled',
         };
     }
     return {
@@ -136,4 +141,40 @@ export function cancellationLabel(cancelledBy: 'Cliente' | 'Administrador' | nul
     if (cancelledBy === 'Cliente') return 'Cancelado por ti';
     if (cancelledBy === 'Administrador') return 'Anulado por la tienda';
     return 'Anulado';
+}
+
+/**
+ * Aviso de un pedido anulado (Figma: Alert de account-order-canceled): quién lo anuló y qué pasa con
+ * el dinero. El diseño dice "El importe se ha devuelto", pero el pedido no guarda si la devolución ya
+ * se hizo (si falla, se reintenta a mano): la frase es cierta en los dos casos. En una transferencia
+ * no se habla de dinero, porque no consta si llegó a cobrarse.
+ *
+ * @param order.cancelledBy - `orders.cancelled_by`; `null` si lo anuló el sistema al fallar el cobro.
+ * @param order.paymentMethod - `orders.payment_method`.
+ *
+ * @example
+ * cancelledNotice({ cancelledBy: 'Cliente', paymentMethod: 'Tarjeta' }).title; // 'Has cancelado este pedido.'
+ */
+export function cancelledNotice({
+    cancelledBy,
+    paymentMethod,
+}: {
+    cancelledBy: 'Cliente' | 'Administrador' | null;
+    paymentMethod: string;
+}): OrderNoticeContent {
+    const title =
+        cancelledBy === 'Cliente'
+            ? 'Has cancelado este pedido.'
+            : cancelledBy === 'Administrador'
+              ? 'La tienda ha anulado este pedido.'
+              : 'Este pedido se ha anulado.';
+    if (paymentMethod !== 'Tarjeta') return { type: 'error', title };
+    return {
+        type: 'error',
+        title,
+        description:
+            cancelledBy === null
+                ? 'No se ha hecho ningún cargo.'
+                : 'Te devolvemos el importe a la tarjeta con la que pagaste; puede tardar unos días.',
+    };
 }

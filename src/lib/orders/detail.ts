@@ -7,6 +7,7 @@ import { canCustomerCancel, type OrderStatus } from './status';
 /** Una línea del pedido tal como la ve el cliente: con el precio guardado y sin el IVA. */
 export interface OrderDetailLine {
     variantId: number;
+    productId: number;
     name: string;
     vintage: number | null;
     /** Imagen del producto (id de Cloudinary); `null` si no tiene. */
@@ -127,6 +128,7 @@ export function buildOrderDetail(found: UserOrder, now: Date = new Date()): Orde
         lines: lines.map((line) => ({
             variantId: line.variantId,
             name: line.name,
+            productId: line.productId,
             vintage: line.vintage,
             image: line.image,
             originName: line.originName,

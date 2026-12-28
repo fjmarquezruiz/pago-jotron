@@ -39,6 +39,7 @@ const detail = (overrides: Partial<OrderDetail> = {}): OrderDetail => ({
     lines: [
         {
             variantId: 1,
+            productId: 1,
             name: 'Payoya Negra',
             vintage: 2021,
             image: 'pago-jotron/productos/payoya',
@@ -51,6 +52,7 @@ const detail = (overrides: Partial<OrderDetail> = {}): OrderDetail => ({
         },
         {
             variantId: 2,
+            productId: 2,
             name: 'Pasas Moscatel',
             vintage: null,
             image: null,

@@ -59,7 +59,7 @@ export function AdminWineriesTable({
     return (
         <>
             <AdminValuesTable
-                minWidth="min-w-218"
+                minWidth="min-w-230"
                 rows={rows}
                 getRowKey={(row) => row.id}
                 getRowName={(row) => row.name}
@@ -102,7 +102,7 @@ export function AdminWineriesTable({
                     {
                         key: 'status',
                         header: 'Estado',
-                        width: 'w-30',
+                        width: 'w-42',
                         align: 'center',
                         cell: (row) => <SalesStatusBadge isBlocked={row.isBlocked} />,
                     },
