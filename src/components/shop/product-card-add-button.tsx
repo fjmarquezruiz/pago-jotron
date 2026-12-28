@@ -24,8 +24,8 @@ interface ProductCardAddButtonProps {
  *   dice "Elegir formato" (no "Añadir": no añade nada, y el botón debe cumplir lo que promete) y
  *   lleva a la ficha: no se mete en el carrito algo que el cliente no ha elegido.
  *
- * En pantallas táctiles el botón no se ve (aparece al pasar el ratón o al enfocar) y no recibe
- * toques: quien toca una tarjeta entra en su ficha, como siempre.
+ * Por debajo de 640 px está siempre a la vista. Desde 640 px aparece al pasar el ratón o al enfocar,
+ * así que en pantallas táctiles no se ve y no recibe toques: quien toca una tarjeta entra en su ficha.
  *
  * @example
  * <ProductCardAddButton slug="tinto-roble" name="Tinto Roble" variantCount={1} firstVariantId={4} stock={12} />
@@ -38,8 +38,8 @@ export function ProductCardAddButton({
     stock,
 }: ProductCardAddButtonProps) {
     const router = useRouter();
-    // Por encima del enlace que cubre la tarjeta; invisible y sin toques en pantallas táctiles.
-    const className = 'pointer-events-auto w-full [@media(hover:none)]:pointer-events-none';
+    // Por encima del enlace que cubre la tarjeta; desde 640 px, sin toques en pantallas táctiles (no se ve).
+    const className = 'pointer-events-auto w-full sm:[@media(hover:none)]:pointer-events-none';
 
     if (variantCount > 1) {
         return (

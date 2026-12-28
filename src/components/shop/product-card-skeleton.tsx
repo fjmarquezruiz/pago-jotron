@@ -23,6 +23,8 @@ export function ProductCardSkeleton() {
             </div>
             <Skeleton className="h-7 w-24" />
             <Skeleton className="aspect-square max-h-60 w-full max-w-60 sm:max-h-72 sm:max-w-72" />
+            {/* El botón "Añadir", que solo está siempre a la vista en la tarjeta compacta. */}
+            <Skeleton className="h-control-lg w-full sm:hidden" />
         </Card>
     );
 }
