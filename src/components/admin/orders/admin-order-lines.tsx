@@ -1,3 +1,5 @@
+import Link from 'next/link';
+import { TextLink } from '@/components/ui/link';
 import {
     Table,
     TableBody,
@@ -14,7 +16,8 @@ import { AdminOrderBox } from './admin-order-box';
 /**
  * Artículos del pedido en el panel (Figma: admin-order-detail): tabla Formato / Producto / Cantidad
  * / Precio / Total con columnas de 120 / resto / 120 / 140 / 140 px. No hay SKU en la BD: la primera
- * columna es la presentación (`Botella 75 cl`). El precio es el guardado en el pedido.
+ * columna es la presentación (`Botella 75 cl`). El nombre lleva a la ficha del producto en el panel. El
+ * precio es el guardado en el pedido.
  *
  * @param props.lines - Las líneas del pedido.
  */
@@ -52,8 +55,12 @@ export function AdminOrderLines({ lines }: { lines: OrderDetailLine[] }) {
                                 {formatPresentation(line)}
                             </TableCell>
                             <TableCell className="truncate font-medium">
-                                {line.name}
-                                {line.vintage !== null && ` ${line.vintage}`}
+                                <TextLink asChild size="xxs" className="max-md:min-h-control-lg">
+                                    <Link href={`/admin/productos/${line.productId}`}>
+                                        {line.name}
+                                        {line.vintage !== null && ` ${line.vintage}`}
+                                    </Link>
+                                </TextLink>
                             </TableCell>
                             <TableCell>{line.quantity}</TableCell>
                             <TableCell numeric>

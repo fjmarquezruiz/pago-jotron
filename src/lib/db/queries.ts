@@ -1593,6 +1593,7 @@ export function orderLinesQuery(orderId: number) {
     return db
         .select({
             variantId: orderProducts.variantId,
+            productId: productVariants.productId,
             name: products.name,
             vintage: products.vintage,
             /** Imagen del producto (id de Cloudinary), como en las tarjetas; puede faltar. */
