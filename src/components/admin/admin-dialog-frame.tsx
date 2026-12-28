@@ -1,4 +1,5 @@
 import {
+    AlertDialogBody,
     AlertDialogCancel,
     AlertDialogContent,
     AlertDialogFooter,
@@ -30,9 +31,9 @@ export function DialogFrame({
     footer: React.ReactNode;
 }) {
     return (
-        <AlertDialogContent className="max-w-120 gap-0 overflow-clip rounded-sm p-0">
-            <AlertDialogHeader className="relative flex-row items-center gap-gap-md border-b py-inset-lg pr-16 pl-inset-xl">
-                <AlertDialogTitle className="text-lg font-medium">{title}</AlertDialogTitle>
+        <AlertDialogContent size="md" className="overflow-clip">
+            <AlertDialogHeader>
+                <AlertDialogTitle>{title}</AlertDialogTitle>
                 <AlertDialogCancel
                     aria-label="Cerrar"
                     disabled={busy}
@@ -41,10 +42,8 @@ export function DialogFrame({
                     <X aria-hidden="true" className="size-4" />
                 </AlertDialogCancel>
             </AlertDialogHeader>
-            <div className="flex flex-col gap-gap-lg p-inset-xl text-sm text-foreground">
-                {children}
-            </div>
-            <AlertDialogFooter className="flex-row justify-end gap-gap-md border-t px-inset-xl pt-inset-lg pb-inset-xl">
+            <AlertDialogBody className="gap-gap-lg">{children}</AlertDialogBody>
+            <AlertDialogFooter className="flex-row justify-end border-t">
                 {footer}
             </AlertDialogFooter>
         </AlertDialogContent>

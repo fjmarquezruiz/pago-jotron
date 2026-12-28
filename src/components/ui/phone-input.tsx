@@ -13,11 +13,11 @@ import {
 
 /** Prefijos más habituales para la tienda (España primero). */
 const DEFAULT_PREFIXES = [
-    { value: '+34', label: '🇪🇸 +34' },
-    { value: '+351', label: '🇵🇹 +351' },
-    { value: '+33', label: '🇫🇷 +33' },
-    { value: '+49', label: '🇩🇪 +49' },
-    { value: '+44', label: '🇬🇧 +44' },
+    { value: '+34', label: '+34' },
+    { value: '+351', label: '+351' },
+    { value: '+33', label: '+33' },
+    { value: '+49', label: '+49' },
+    { value: '+44', label: '+44' },
 ];
 
 export interface PhoneInputProps extends Omit<InputProps, 'type' | 'startIcon' | 'endIcon'> {
@@ -51,8 +51,9 @@ const PhoneInput = React.forwardRef<HTMLInputElement, PhoneInputProps>(
                 <SelectTrigger
                     size={size}
                     variant="compact"
-                    aria-label="Prefijo"
-                    className="shrink-0"
+                    aria-label="Prefijo telefónico"
+                    aria-invalid={props['aria-invalid']}
+                    className="w-30 shrink-0 font-normal"
                 >
                     <SelectValue />
                 </SelectTrigger>

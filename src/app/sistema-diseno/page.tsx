@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 /**
  * Página de muestra del sistema de diseño Jotron DS (`/sistema-diseno`).
  * Enseña tokens y componentes en claro u oscuro y en densidad cómoda o compacta.
- * Es pública: la ruta está en `isPublicPath` de `src/middleware.ts`.
+ * Solo la ven los administradores.
  */
 export default function SistemaDisenoPage() {
     return <DesignSystemShowcase />;

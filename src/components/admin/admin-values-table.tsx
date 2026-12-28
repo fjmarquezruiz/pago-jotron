@@ -4,6 +4,7 @@ import { AdminRowMenu, type AdminRowStatus } from '@/components/admin/admin-row-
 import { IconButton } from '@/components/ui/button';
 import {
     Table,
+    TableActionsCol,
     TableBody,
     TableCell,
     TableHead,
@@ -14,7 +15,7 @@ import { cn } from '@/lib/utils';
 
 /** Una columna de `AdminValuesTable`. */
 export interface AdminValuesColumn<Row> {
-    /** Clave única de la columna. */
+    /** Clave única de la columna. La `id` se queda fija a la izquierda cuando la tabla se desplaza. */
     key: string;
     /** Cabecera. */
     header: string;
@@ -27,6 +28,8 @@ export interface AdminValuesColumn<Row> {
     strong?: boolean;
     /** Es el nombre de la fila: enlaza a `nameHref` o, sin él, hace lo mismo que Editar. */
     isName?: boolean;
+    /** El texto largo pasa a otra línea en vez de cortarse con «…». */
+    wrap?: boolean;
 }
 
 export interface AdminValuesTableProps<Row> {
@@ -48,9 +51,15 @@ export interface AdminValuesTableProps<Row> {
     canDelete?: (row: Row) => boolean;
     /** Acción de estado de la fila; `null` si no la tiene (sin permiso). */
     status?: (row: Row) => AdminRowStatus | null;
-    /** Ancho de la columna «Acciones» como clase de Tailwind; por defecto `w-25` (100 px). */
-    actionsWidth?: string;
+    /**
+     * Ancho mínimo de la tabla como clase de Tailwind. Hace falta si los anchos fijos pueden llenar
+     * la pantalla: la columna sin ancho se quedaría a 0. Por debajo, la tabla se desplaza.
+     */
+    minWidth?: string;
 }
+
+/** El ID se queda fijo a la izquierda. */
+const stickySide = (column: { key: string }) => (column.key === 'id' ? 'left' : undefined);
 
 /**
  * Tabla genérica de los listados del catálogo y de los envíos (Figma: wineries-table de
@@ -62,14 +71,13 @@ export interface AdminValuesTableProps<Row> {
  * edita en un modal (`onEdit`), un botón con el icono de Editar. Si ninguna fila necesita menú ni
  * botón, la columna «Acciones» no se pinta.
  *
- * En móvil cada fila pasa a una ficha de lista: la primera columna en negrita y las demás debajo
- * con su cabecera.
+ * Si no cabe, la tabla se desplaza en horizontal con el ID y las Acciones fijos, también en móvil.
  *
  * @example
  * <AdminValuesTable rows={wineries} getRowKey={(w) => w.id} getRowName={(w) => w.name}
  *     editHref={(w) => `/admin/bodegas/${w.id}`}
  *     columns={[
- *         { key: 'id', header: 'ID', width: 'w-27.5', strong: true, cell: (w) => entityNumber('WIN', w.id) },
+ *         { key: 'id', header: 'ID', width: 'w-24 md:w-27.5', strong: true, cell: (w) => entityNumber('WIN', w.id) },
  *         { key: 'name', header: 'Bodega', isName: true, cell: (w) => w.name },
  *     ]} />
  */
@@ -84,7 +92,7 @@ export function AdminValuesTable<Row>({
     onDelete,
     canDelete = () => true,
     status,
-    actionsWidth = 'w-25',
+    minWidth,
 }: AdminValuesTableProps<Row>) {
     const linkClass =
         'cursor-pointer text-left hover:underline max-md:inline-flex max-md:min-h-control-lg max-md:items-center';
@@ -144,81 +152,64 @@ export function AdminValuesTable<Row>({
                 aria-label={`Editar ${getRowName(row)}`}
                 onClick={() => onEdit(row)}
             >
-                <SquarePen aria-hidden="true" className="size-3.5" />
+                <SquarePen aria-hidden="true" />
             </IconButton>
         ) : null;
     };
     const hasActions = rows.some((row) => actions(row) !== null);
 
-    const [first, ...others] = columns;
     return (
-        <>
-            <ul className="flex flex-col rounded-sm border md:hidden">
-                {rows.map((row) => (
-                    <li
-                        key={getRowKey(row)}
-                        className="flex flex-col gap-gap-xs border-b p-inset-md text-xs last:border-b-0"
-                    >
-                        <span className="flex items-center justify-between gap-gap-sm">
-                            <span className="font-semibold">{content(first, row)}</span>
-                            {hasActions && (
-                                <span className="flex items-center">{actions(row)}</span>
-                            )}
-                        </span>
-                        {others.map((column) => (
-                            <span
-                                key={column.key}
-                                className="flex items-center justify-between gap-gap-sm"
-                            >
-                                <span className="text-muted-foreground">{column.header}</span>
-                                <span>{content(column, row)}</span>
-                            </span>
-                        ))}
-                    </li>
+        <Table size="xs" className={cn('table-fixed', minWidth)}>
+            <colgroup>
+                {columns.map((column) => (
+                    <col key={column.key} className={column.width} />
                 ))}
-            </ul>
-            <div className="hidden md:block">
-                <Table size="xs" className="table-fixed">
-                    <colgroup>
+                {hasActions && <TableActionsCol />}
+            </colgroup>
+            <TableHeader>
+                <TableRow className="bg-inherit hover:bg-inherit">
+                    {columns.map((column) => (
+                        <TableHead
+                            key={column.key}
+                            align={column.align}
+                            sticky={stickySide(column)}
+                        >
+                            {column.header}
+                        </TableHead>
+                    ))}
+                    {hasActions && (
+                        <TableHead sticky="right" align="right">
+                            Acciones
+                        </TableHead>
+                    )}
+                </TableRow>
+            </TableHeader>
+            <TableBody>
+                {rows.map((row) => (
+                    <TableRow key={getRowKey(row)}>
                         {columns.map((column) => (
-                            <col key={column.key} className={column.width} />
-                        ))}
-                        {hasActions && <col className={actionsWidth} />}
-                    </colgroup>
-                    <TableHeader>
-                        <TableRow className="bg-transparent hover:bg-transparent">
-                            {columns.map((column) => (
-                                <TableHead key={column.key} align={column.align}>
-                                    {column.header}
-                                </TableHead>
-                            ))}
-                            {hasActions && <TableHead align="right">Acciones</TableHead>}
-                        </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                        {rows.map((row) => (
-                            <TableRow key={getRowKey(row)}>
-                                {columns.map((column) => (
-                                    <TableCell
-                                        key={column.key}
-                                        align={column.align}
-                                        className={cn('truncate', column.strong && 'font-semibold')}
-                                    >
-                                        {content(column, row)}
-                                    </TableCell>
-                                ))}
-                                {hasActions && (
-                                    <TableCell align="right">
-                                        <div className="flex items-center justify-end gap-gap-2xs">
-                                            {actions(row)}
-                                        </div>
-                                    </TableCell>
+                            <TableCell
+                                key={column.key}
+                                align={column.align}
+                                sticky={stickySide(column)}
+                                className={cn(
+                                    !column.wrap && 'truncate',
+                                    column.strong && 'font-semibold',
                                 )}
-                            </TableRow>
+                            >
+                                {content(column, row)}
+                            </TableCell>
                         ))}
-                    </TableBody>
-                </Table>
-            </div>
-        </>
+                        {hasActions && (
+                            <TableCell sticky="right" align="right">
+                                <div className="flex items-center justify-end gap-gap-2xs">
+                                    {actions(row)}
+                                </div>
+                            </TableCell>
+                        )}
+                    </TableRow>
+                ))}
+            </TableBody>
+        </Table>
     );
 }

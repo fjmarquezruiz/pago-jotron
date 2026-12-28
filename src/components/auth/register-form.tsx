@@ -209,6 +209,7 @@ export function RegisterForm({ callbackUrl }: { callbackUrl: string }) {
                         />
                         <Label
                             htmlFor="acceptPrivacy"
+                            tone="control"
                             className="block flex-1 text-sm leading-5 max-md:min-h-control-lg"
                         >
                             He leído y acepto las{' '}

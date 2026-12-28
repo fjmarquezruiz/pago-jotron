@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { MoveLeft, MoveRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { IconButton } from '@/components/ui/button';
 
@@ -33,18 +33,20 @@ export interface CalendarProps {
     min?: Date;
     /** Último día elegible (incluido). Para la fecha de nacimiento: hoy menos 18 años. */
     max?: Date;
+    /** Último día de un rango que empieza en `selected`: pinta los días intermedios (Figma: range). */
+    rangeEnd?: Date;
     className?: string;
 }
 
 /**
  * Rejilla mensual (Figma: _Calendar / _CalendarDay). Semana de lunes a domingo,
  * selectores de mes y año para saltar rápido (útil en la fecha de nacimiento) y
- * navegación con flechas del teclado.
+ * navegación con teclado: flechas, Inicio y Fin (semana), Re Pág y Av Pág (mes; con Mayús, año).
  *
  * @example
  * <Calendar selected={fecha} onSelect={setFecha} max={hace18Anios} />
  */
-function Calendar({ selected, onSelect, min, max, className }: CalendarProps) {
+function Calendar({ selected, onSelect, min, max, rangeEnd, className }: CalendarProps) {
     const today = new Date();
     const initial = selected ?? (max && max < today ? max : today);
     const [view, setView] = React.useState(new Date(initial.getFullYear(), initial.getMonth(), 1));
@@ -72,25 +74,42 @@ function Calendar({ selected, onSelect, min, max, className }: CalendarProps) {
     };
 
     const onKeyDown = (e: React.KeyboardEvent) => {
-        const delta = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key];
-        if (delta === undefined) return;
+        const y = focused.getFullYear();
+        const m = focused.getMonth();
+        const day = focused.getDate();
+        const weekday = (focused.getDay() + 6) % 7;
+        const months = (e.key === 'PageUp' ? -1 : 1) * (e.shiftKey ? 12 : 1);
+        // El día 31 no existe en todos los meses: se queda en el último del mes de destino.
+        const lastDay = new Date(y, m + months + 1, 0).getDate();
+        const target = {
+            ArrowLeft: new Date(y, m, day - 1),
+            ArrowRight: new Date(y, m, day + 1),
+            ArrowUp: new Date(y, m, day - 7),
+            ArrowDown: new Date(y, m, day + 7),
+            Home: new Date(y, m, day - weekday),
+            End: new Date(y, m, day + 6 - weekday),
+            PageUp: new Date(y, m + months, Math.min(day, lastDay)),
+            PageDown: new Date(y, m + months, Math.min(day, lastDay)),
+        }[e.key];
+        if (!target) return;
         e.preventDefault();
-        moveFocus(new Date(focused.getFullYear(), focused.getMonth(), focused.getDate() + delta));
+        moveFocus(target);
     };
 
     const selectClass =
-        'h-control-xs cursor-pointer rounded-sm border border-input bg-card px-inset-xs text-sm capitalize hover:border-foreground/50';
+        'h-control-xs cursor-pointer rounded-sm border border-input bg-card px-inset-xs text-sm capitalize';
 
     return (
-        <div className={cn('flex w-72 flex-col gap-gap-sm', className)}>
+        <div className={cn('flex w-fit flex-col gap-2', className)}>
             <div className="flex items-center justify-between gap-gap-xs">
                 <IconButton
                     aria-label="Mes anterior"
                     variant="ghost"
-                    size="xs"
+                    size="sm"
+                    className="max-md:size-10"
                     onClick={() => setView(new Date(year, month - 1, 1))}
                 >
-                    <ChevronLeft />
+                    <MoveLeft />
                 </IconButton>
                 <div className="flex gap-gap-2xs">
                     <select
@@ -121,30 +140,28 @@ function Calendar({ selected, onSelect, min, max, className }: CalendarProps) {
                 <IconButton
                     aria-label="Mes siguiente"
                     variant="ghost"
-                    size="xs"
+                    size="sm"
+                    className="max-md:size-10"
                     onClick={() => setView(new Date(year, month + 1, 1))}
                 >
-                    <ChevronRight />
+                    <MoveRight />
                 </IconButton>
             </div>
-            <div
-                role="grid"
-                ref={gridRef}
-                onKeyDown={onKeyDown}
-                className="grid grid-cols-7 gap-0.5"
-            >
+            <div role="grid" ref={gridRef} onKeyDown={onKeyDown} className="grid grid-cols-7">
                 {WEEKDAYS.map((w, i) => (
                     <abbr
                         key={w}
                         title={WEEKDAYS_LONG[i]}
-                        className="flex h-8 items-center justify-center text-xs font-medium text-muted-foreground no-underline"
+                        className="flex h-4 items-center justify-center text-xs font-medium text-muted-foreground no-underline"
                     >
                         {w}
                     </abbr>
                 ))}
                 {days.map((d) => {
                     const outside = d.getMonth() !== month;
-                    const isSel = sameDay(d, selected);
+                    const isSel = sameDay(d, selected) || sameDay(d, rangeEnd);
+                    const inRange =
+                        !!selected && !!rangeEnd && !isSel && d > selected && d < rangeEnd;
                     const isToday = sameDay(d, today);
                     const disabled = isDisabled(d);
                     return (
@@ -164,10 +181,12 @@ function Calendar({ selected, onSelect, min, max, className }: CalendarProps) {
                                 onSelect(d);
                             }}
                             className={cn(
-                                'flex size-10 cursor-pointer items-center justify-center rounded-lg text-sm font-semibold tabular-nums transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:text-muted-foreground/50 disabled:hover:bg-transparent',
-                                outside && 'font-normal text-muted-foreground',
-                                isToday && !isSel && 'border border-ring',
-                                isSel && 'bg-brand text-brand-foreground hover:bg-brand/90',
+                                'flex size-control-md cursor-pointer items-center justify-center rounded-lg text-sm tabular-nums transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground max-md:size-10',
+                                outside && 'text-muted-foreground',
+                                isToday && !isSel && 'border border-ring font-semibold',
+                                inRange && 'rounded-none bg-brand-subtle text-brand',
+                                isSel &&
+                                    'bg-brand font-semibold text-brand-foreground hover:bg-brand/90',
                             )}
                         >
                             {d.getDate()}

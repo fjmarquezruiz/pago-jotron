@@ -50,16 +50,16 @@ export function AdminPage({
     return (
         <>
             <Breadcrumb>
-                <BreadcrumbList size="sm" className="gap-gap-2xs text-foreground">
+                <BreadcrumbList size="sm">
                     {crumbs.map(({ label, href }, i) => (
                         <Fragment key={label}>
-                            <BreadcrumbItem className="min-h-6">
+                            <BreadcrumbItem>
                                 {href ? (
                                     <BreadcrumbLink asChild>
                                         <Link href={href}>{label}</Link>
                                     </BreadcrumbLink>
                                 ) : (
-                                    <BreadcrumbPage className="font-normal">{label}</BreadcrumbPage>
+                                    <BreadcrumbPage>{label}</BreadcrumbPage>
                                 )}
                             </BreadcrumbItem>
                             {i < crumbs.length - 1 && (

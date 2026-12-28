@@ -23,48 +23,11 @@ import type { OrderDetailLine } from '@/lib/orders/detail';
  */
 export function OrderDetailLines({ lines }: { lines: OrderDetailLine[] }) {
     return (
-        <section aria-labelledby="order-lines-title" className="flex flex-col gap-gap-md">
+        <section aria-labelledby="order-lines-title" className="flex min-w-0 flex-col gap-gap-md">
             <h2 id="order-lines-title" className="text-base font-medium">
                 Artículos del pedido ({lines.length})
             </h2>
-            <ul className="flex flex-col border-y md:hidden">
-                {lines.map((line) => (
-                    <li
-                        key={line.variantId}
-                        className="flex items-center gap-4 border-b py-inset-md last:border-b-0"
-                    >
-                        <div className="relative size-16 shrink-0 overflow-hidden rounded-sm bg-muted">
-                            {line.image && (
-                                <CloudinaryImage
-                                    src={line.image}
-                                    alt=""
-                                    fill
-                                    sizes="64px"
-                                    className="object-contain"
-                                />
-                            )}
-                        </div>
-                        <div className="flex min-w-0 flex-1 flex-col gap-1">
-                            <p className="text-sm font-medium">{line.name}</p>
-                            <p className="text-sm text-muted-foreground">{line.originName}</p>
-                            <div className="flex items-center justify-between gap-gap-sm">
-                                <span className="text-xs text-muted-foreground">
-                                    {line.quantity} × {formatCents(priceToCents(line.unitPrice))}
-                                </span>
-                                <span className="text-sm font-medium">
-                                    {formatCents(lineTotalCents(line.unitPrice, line.quantity))}
-                                </span>
-                            </div>
-                            {line.vintage !== null && (
-                                <Badge tone="neutral" className="self-start">
-                                    {line.vintage}
-                                </Badge>
-                            )}
-                        </div>
-                    </li>
-                ))}
-            </ul>
-            <Table bordered={false} className="hidden border-y md:table">
+            <Table bordered={false} className="min-w-140 border-y">
                 <TableHeader>
                     <TableRow>
                         <TableHead className="h-auto py-inset-sm">Producto</TableHead>

@@ -160,7 +160,9 @@ test.describe('Estructura de la página', () => {
             }
         });
 
-        test(`la tabla apilada conserva su semántica a ${width} px`, async ({ browser }) => {
+        test(`la tabla conserva su semántica y sus Acciones a la vista a ${width} px`, async ({
+            browser,
+        }) => {
             const [{ id }] = await sql<{ id: number }>(
                 'SELECT product_id AS id FROM products WHERE slug = ?',
                 [PRODUCT.slug],
@@ -171,16 +173,8 @@ test.describe('Estructura de la página', () => {
                 const page = await device.newPage();
                 await page.setViewportSize({ width, height: 900 });
                 await page.goto(`/admin/productos/${id}`);
-                // «Presentaciones y stock» es una `<Table stacked>`: a 360 px es `display: block`.
+                // «Presentaciones y stock»: a 360 px no cabe y se desplaza dentro de su contenedor.
                 const table = page.locator('table');
-                // Roles explícitos (Safari y VoiceOver pierden la semántica de una tabla con
-                // `display: block`); Chromium la conserva, por eso se mira también el atributo.
-                await expect(table).toHaveAttribute('role', 'table');
-                await expect(table.locator('thead')).toHaveAttribute('role', 'rowgroup');
-                await expect(table.locator('tbody')).toHaveAttribute('role', 'rowgroup');
-                await expect(table.locator('th').first()).toHaveAttribute('role', 'columnheader');
-                await expect(table.locator('tbody tr').first()).toHaveAttribute('role', 'row');
-                await expect(table.locator('tbody td').first()).toHaveAttribute('role', 'cell');
                 await expect(table).toHaveCount(1);
                 const headers = table.getByRole('columnheader');
                 await expect(headers).toHaveCount(6);
@@ -190,13 +184,21 @@ test.describe('Estructura de la página', () => {
                 const dataRow = rows.filter({
                     has: page.getByLabel('Formato de la presentación 1'),
                 });
-                // Una celda por columna. Apilada (< 768 px), la de «Acciones» sin botón se oculta del todo.
-                await expect(dataRow.getByRole('cell')).toHaveCount(width < 768 ? 5 : 6);
+                await expect(dataRow.getByRole('cell')).toHaveCount(6);
                 await expect(
                     dataRow
                         .getByRole('cell')
                         .filter({ has: page.getByLabel('Formato de la presentación 1') }),
                 ).toHaveCount(1);
+                // Si hay scroll, el contenedor recibe el foco y «Acciones» sigue a la vista.
+                const box = table.locator('..');
+                const scrolls = await box.evaluate((el) => el.scrollWidth > el.clientWidth);
+                if (width < 768) expect(scrolls).toBe(true);
+                if (scrolls) await expect(box).toHaveAttribute('tabindex', '0');
+                const right = (el: Element) => el.getBoundingClientRect().right;
+                expect(await headers.last().evaluate(right)).toBeLessThanOrEqual(
+                    (await box.evaluate(right)) + 1,
+                );
             } finally {
                 await device.close();
             }

@@ -1,26 +1,67 @@
 'use client';
 
 import * as React from 'react';
-import { ArrowDown, ArrowUp, ChevronsUpDown } from 'lucide-react';
+import { ArrowDownWideNarrow, ArrowUpDown, ArrowUpNarrowWide } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Skeleton } from '@/components/ui/skeleton';
 
-/** Si la tabla es `stacked`, sus partes llevan `role` explícito (con `display: block` el navegador pierde la semántica). */
-const StackedContext = React.createContext(false);
+/** Lado al que se queda fija una columna. */
+type StickySide = 'left' | 'right';
 
-/** El `role` que lleva cada parte de una tabla apilada; `undefined` si no lo es. */
-function useStackedRole(role: string): string | undefined {
-    return React.useContext(StackedContext) ? role : undefined;
+/**
+ * Columna fija: se queda a la vista mientras el resto se desplaza por debajo, así que hereda el
+ * fondo opaco de su fila. La línea que la separa solo sale cuando hay contenido escondido en ese lado.
+ */
+const stickyClass: Record<StickySide, string> = {
+    left: 'sticky left-0 z-1 bg-inherit after:pointer-events-none after:absolute after:inset-y-0 after:right-0 after:hidden after:w-px after:bg-border group-data-hidden-left/scroll:after:block in-aria-selected:shadow-[inset_3px_0_0_var(--ring)]',
+    right: 'sticky right-0 z-1 bg-inherit after:pointer-events-none after:absolute after:inset-y-0 after:left-0 after:hidden after:w-px after:bg-border group-data-hidden-right/scroll:after:block',
+};
+
+/**
+ * Mira si la tabla se sale de su contenedor. Marca en él `data-hidden-left` y `data-hidden-right`
+ * (hay columnas escondidas en ese lado) sin volver a pintar en cada scroll.
+ *
+ * @returns La ref del contenedor y si hay scroll horizontal.
+ */
+function useHorizontalScroll() {
+    const ref = React.useRef<HTMLDivElement>(null);
+    const [scrollable, setScrollable] = React.useState(false);
+    React.useEffect(() => {
+        const box = ref.current;
+        if (!box) return;
+        const update = () => {
+            const max = box.scrollWidth - box.clientWidth;
+            box.toggleAttribute('data-hidden-left', box.scrollLeft > 1);
+            box.toggleAttribute('data-hidden-right', box.scrollLeft < max - 1);
+            setScrollable(max > 1);
+        };
+        update();
+        const observer = new ResizeObserver(update);
+        observer.observe(box);
+        if (box.firstElementChild) observer.observe(box.firstElementChild);
+        box.addEventListener('scroll', update, { passive: true });
+        return () => {
+            observer.disconnect();
+            box.removeEventListener('scroll', update);
+        };
+    }, []);
+    return { ref, scrollable };
 }
 
 /**
- * Tabla de datos (Figma: Table). Envuelve el `<table>` en un contenedor con scroll horizontal.
+ * Tabla de datos (Figma: Table). Es una tabla a cualquier ancho: si no cabe, se desplaza en
+ * horizontal dentro de su contenedor, que entonces recibe el foco para moverla con el teclado. Las
+ * columnas con `sticky` (el ID y las Acciones) se quedan fijas.
+ *
+ * Con `table-fixed`, pon también un ancho mínimo (`min-w-*`): sin él, la columna sin ancho se
+ * encoge hasta 0 antes de que aparezca el scroll.
+ *
  * Las cifras llevan `tabular-nums` en `TableCell` con `numeric`.
  *
  * @example
- * <Table>
- *     <TableHeader><TableRow><TableHead>Pedido</TableHead></TableRow></TableHeader>
- *     <TableBody><TableRow><TableCell>#1024</TableCell></TableRow></TableBody>
+ * <Table className="min-w-160">
+ *     <TableHeader><TableRow><TableHead sticky="left">Pedido</TableHead></TableRow></TableHeader>
+ *     <TableBody><TableRow><TableCell sticky="left">#1024</TableCell></TableRow></TableBody>
  * </Table>
  */
 const Table = React.forwardRef<
@@ -30,30 +71,41 @@ const Table = React.forwardRef<
         size?: 'xs' | 'sm';
         /** Borde y esquinas redondeadas alrededor de la tabla. Quítalo si va dentro de otro panel o sin marco (el carrito). */
         bordered?: boolean;
-        /**
-         * Por debajo de md (768 px) apila cada fila como una tarjeta: la cabecera queda solo para
-         * lectores de pantalla y cada celda muestra su `label` a la izquierda. Pon `label` en
-         * todas las `TableCell`. No está en Figma (solo hay frames de tabla a 1920 px).
-         */
-        stacked?: boolean;
+        /** Pie bajo la tabla, para la paginación en talla `sm` (Figma: showFooter). */
+        footer?: React.ReactNode;
     }
->(({ className, size = 'sm', bordered = true, stacked = false, ...props }, ref) => (
-    <div className={cn('relative w-full overflow-x-auto', bordered && 'rounded-sm border')}>
-        <StackedContext.Provider value={stacked}>
+>(({ className, size = 'sm', bordered = true, footer, ...props }, ref) => {
+    const { ref: scrollRef, scrollable } = useHorizontalScroll();
+    return (
+        <div
+            ref={scrollRef}
+            role={scrollable ? 'group' : undefined}
+            aria-label={
+                scrollable ? (props['aria-label'] ?? 'Tabla con scroll horizontal') : undefined
+            }
+            tabIndex={scrollable ? 0 : undefined}
+            className={cn(
+                'group/scroll relative w-full overflow-x-auto focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
+                bordered && 'rounded-sm border',
+            )}
+        >
             <table
                 ref={ref}
-                role={stacked ? 'table' : undefined}
                 data-size={size}
-                data-stacked={stacked || undefined}
                 className={cn(
-                    'group/table w-full caption-bottom text-sm data-[size=xs]:text-xs data-stacked:max-md:block',
+                    'group/table w-full caption-bottom text-sm data-[size=xs]:text-xs',
                     className,
                 )}
                 {...props}
             />
-        </StackedContext.Provider>
-    </div>
-));
+            {footer && (
+                <div className="sticky left-0 border-t bg-background px-inset-md py-inset-xs">
+                    {footer}
+                </div>
+            )}
+        </div>
+    );
+});
 Table.displayName = 'Table';
 
 /** Cabecera (`thead`). */
@@ -61,15 +113,7 @@ const TableHeader = React.forwardRef<
     HTMLTableSectionElement,
     React.HTMLAttributes<HTMLTableSectionElement>
 >(({ className, ...props }, ref) => (
-    <thead
-        ref={ref}
-        role={useStackedRole('rowgroup')}
-        className={cn(
-            'bg-muted group-data-stacked/table:max-md:sr-only [&_tr]:border-b',
-            className,
-        )}
-        {...props}
-    />
+    <thead ref={ref} className={cn('bg-muted [&_tr]:border-b', className)} {...props} />
 ));
 TableHeader.displayName = 'TableHeader';
 
@@ -80,10 +124,9 @@ const TableBody = React.forwardRef<
 >(({ className, striped = false, ...props }, ref) => (
     <tbody
         ref={ref}
-        role={useStackedRole('rowgroup')}
         className={cn(
-            'group-data-stacked/table:max-md:block [&_tr:last-child]:border-0',
-            striped && '[&_tr:nth-child(even)]:bg-muted/50',
+            '[&_tr:last-child]:border-0',
+            striped && '[&_tr:nth-child(even):not([aria-selected=true]):not(:hover)]:bg-muted',
             className,
         )}
         {...props}
@@ -96,26 +139,20 @@ const TableFooter = React.forwardRef<
     HTMLTableSectionElement,
     React.HTMLAttributes<HTMLTableSectionElement>
 >(({ className, ...props }, ref) => (
-    <tfoot
-        ref={ref}
-        role={useStackedRole('rowgroup')}
-        className={cn('border-t bg-muted font-medium', className)}
-        {...props}
-    />
+    <tfoot ref={ref} className={cn('border-t bg-muted font-medium', className)} {...props} />
 ));
 TableFooter.displayName = 'TableFooter';
 
 /**
- * Fila. Con `aria-selected` se marca con fondo y un borde izquierdo de marca
+ * Fila. Con `aria-selected` se marca con fondo y un borde izquierdo de 3 px
  * (el estado no depende solo del color).
  */
 const TableRow = React.forwardRef<HTMLTableRowElement, React.HTMLAttributes<HTMLTableRowElement>>(
     ({ className, ...props }, ref) => (
         <tr
             ref={ref}
-            role={useStackedRole('row')}
             className={cn(
-                'border-b bg-background transition-colors hover:bg-muted/50 aria-selected:bg-brand-subtle aria-selected:shadow-[inset_3px_0_0_var(--brand)] group-data-stacked/table:max-md:flex group-data-stacked/table:max-md:flex-col group-data-stacked/table:max-md:gap-gap-xs group-data-stacked/table:max-md:p-inset-md',
+                'border-b bg-background transition-colors hover:bg-accent aria-selected:bg-brand-subtle aria-selected:shadow-[inset_3px_0_0_var(--ring)]',
                 className,
             )}
             {...props}
@@ -134,6 +171,8 @@ export interface TableHeadProps extends React.ThHTMLAttributes<HTMLTableCellElem
     onSort?: () => void;
     /** Alineación del texto (Figma: align). */
     align?: 'left' | 'center' | 'right';
+    /** Deja la columna fija a ese lado cuando la tabla se desplaza. Ponlo también en sus celdas. */
+    sticky?: StickySide;
 }
 
 const alignClass = { left: 'text-left', center: 'text-center', right: 'text-right' };
@@ -143,19 +182,22 @@ const alignClass = { left: 'text-left', center: 'text-center', right: 'text-righ
  * y pone `aria-sort` en la celda.
  */
 const TableHead = React.forwardRef<HTMLTableCellElement, TableHeadProps>(
-    ({ className, sort, onSort, align = 'left', children, ...props }, ref) => {
-        const stackedRole = useStackedRole('columnheader');
+    ({ className, sort, onSort, align = 'left', sticky, children, ...props }, ref) => {
         const SortIcon =
-            sort === 'ascending' ? ArrowUp : sort === 'descending' ? ArrowDown : ChevronsUpDown;
+            sort === 'ascending'
+                ? ArrowUpNarrowWide
+                : sort === 'descending'
+                  ? ArrowDownWideNarrow
+                  : ArrowUpDown;
         return (
             <th
                 ref={ref}
-                role={stackedRole}
                 scope="col"
                 aria-sort={sort && sort !== 'none' ? sort : undefined}
                 className={cn(
-                    'h-control-md px-inset-md align-middle text-xs font-medium whitespace-nowrap text-foreground [&:has([role=checkbox])]:w-10',
+                    'h-control-md px-inset-md align-middle text-xs font-medium whitespace-nowrap text-foreground aria-selected:bg-brand-subtle [&:has([role=checkbox])]:w-10',
                     alignClass[align],
+                    sticky && stickyClass[sticky],
                     className,
                 )}
                 {...props}
@@ -164,15 +206,12 @@ const TableHead = React.forwardRef<HTMLTableCellElement, TableHeadProps>(
                     <button
                         type="button"
                         onClick={onSort}
-                        className="-mx-1 inline-flex cursor-pointer items-center gap-gap-2xs rounded-xs px-1 hover:bg-accent"
+                        className="flex w-full cursor-pointer items-center gap-gap-xs rounded-xs hover:bg-accent"
                     >
-                        {children}
+                        <span className={cn('flex-1 truncate', alignClass[align])}>{children}</span>
                         <SortIcon
                             aria-hidden="true"
-                            className={cn(
-                                'size-4',
-                                sort === 'none' ? 'text-muted-foreground' : 'text-foreground',
-                            )}
+                            className="size-icon-xs shrink-0 text-muted-foreground"
                         />
                     </button>
                 ) : (
@@ -186,7 +225,7 @@ TableHead.displayName = 'TableHead';
 
 /**
  * Celda de datos (`td`). `numeric` alinea a la derecha con cifras tabulares,
- * `align` cambia la alineación y `emphasis` pone el texto en medium (Figma: emphasis).
+ * `align` cambia la alineación y `emphasis` pone el texto en semibold (Figma: emphasis).
  */
 const TableCell = React.forwardRef<
     HTMLTableCellElement,
@@ -194,24 +233,27 @@ const TableCell = React.forwardRef<
         numeric?: boolean;
         align?: 'left' | 'center' | 'right';
         emphasis?: boolean;
-        /** Nombre de la columna: en una tabla `stacked` se muestra junto al valor en móvil. */
-        label?: string;
+        /** Sin dato: muestra «—» atenuado (Figma: type=empty). */
+        empty?: boolean;
+        /** Deja la columna fija a ese lado cuando la tabla se desplaza. Ponlo también en su cabecera. */
+        sticky?: StickySide;
     }
->(({ className, numeric = false, align, emphasis, label, ...props }, ref) => (
+>(({ className, numeric = false, align, emphasis, empty, sticky, children, ...props }, ref) => (
     <td
         ref={ref}
-        role={useStackedRole('cell')}
-        data-label={label}
         className={cn(
-            'h-12 px-inset-md py-inset-sm align-middle group-data-[size=xs]/table:h-10 group-data-[size=xs]/table:py-inset-xs',
-            'group-data-stacked/table:max-md:flex group-data-stacked/table:max-md:h-auto group-data-stacked/table:max-md:min-w-0 group-data-stacked/table:max-md:items-center group-data-stacked/table:max-md:justify-between group-data-stacked/table:max-md:gap-gap-md group-data-stacked/table:max-md:p-0 group-data-stacked/table:max-md:text-right group-data-stacked/table:max-md:before:shrink-0 group-data-stacked/table:max-md:before:text-left group-data-stacked/table:max-md:before:font-medium group-data-stacked/table:max-md:before:text-muted-foreground group-data-stacked/table:max-md:before:content-[attr(data-label)] group-data-stacked/table:max-md:empty:hidden',
+            'h-control-lg px-inset-md py-inset-sm align-middle group-data-[size=xs]/table:h-control-md group-data-[size=xs]/table:py-inset-xs',
             numeric && 'text-right tabular-nums',
             align && alignClass[align],
-            emphasis && 'font-medium',
+            emphasis && 'font-semibold',
+            empty && 'font-normal text-muted-foreground',
+            sticky && stickyClass[sticky],
             className,
         )}
         {...props}
-    />
+    >
+        {empty ? '—' : children}
+    </td>
 ));
 TableCell.displayName = 'TableCell';
 
@@ -219,16 +261,12 @@ TableCell.displayName = 'TableCell';
  * Fila de estado vacío (Figma: Table state=empty). Ocupa todas las columnas.
  *
  * @example
- * <TableBody><TableEmpty colSpan={4}><EmptyState bordered={false} className="min-h-0" title="Sin pedidos" /></TableEmpty></TableBody>
+ * <TableBody><TableEmpty colSpan={4}><EmptyState bordered={false} size="compact" title="Sin pedidos" /></TableEmpty></TableBody>
  */
 function TableEmpty({ colSpan, children }: { colSpan: number; children: React.ReactNode }) {
     return (
-        <tr role={useStackedRole('row')}>
-            <td
-                role={useStackedRole('cell')}
-                colSpan={colSpan}
-                className="px-inset-md py-inset-2xl text-center"
-            >
+        <tr>
+            <td colSpan={colSpan} className="px-0 py-inset-xl text-center">
                 {children}
             </td>
         </tr>
@@ -242,25 +280,34 @@ function TableEmpty({ colSpan, children }: { colSpan: number; children: React.Re
  * <TableBody><TableSkeleton rows={5} columns={4} /></TableBody>
  */
 function TableSkeleton({ rows = 5, columns }: { rows?: number; columns: number }) {
-    const rowRole = useStackedRole('row');
-    const cellRole = useStackedRole('cell');
     return (
         <>
             {Array.from({ length: rows }, (_, r) => (
-                <tr key={r} role={rowRole} aria-hidden="true" className="border-b last:border-0">
+                <tr key={r} aria-hidden="true" className="border-b bg-background last:border-0">
                     {Array.from({ length: columns }, (_, c) => (
                         <td
                             key={c}
-                            role={cellRole}
-                            className="h-12 px-inset-md group-data-[size=xs]/table:h-10"
+                            className="h-control-lg px-inset-md group-data-[size=xs]/table:h-control-md"
                         >
-                            <Skeleton variant="text" className="h-3 w-3/4" />
+                            <Skeleton variant="text" className="h-3 w-24 max-w-full" />
                         </td>
                     ))}
                 </tr>
             ))}
         </>
     );
+}
+
+/**
+ * Ancho de la columna «Acciones», el mismo en todas las tablas: 100 px (Figma) y 88 px en móvil, para
+ * dejar más sitio al resto. Va en el `<colgroup>`. Otra columna debe quedar sin ancho y llevarse lo
+ * que sobre; si todas lo tienen, el navegador las estira y esta deja de medir lo mismo.
+ *
+ * @example
+ * <colgroup><col className="w-24" /><col /><TableActionsCol /></colgroup>
+ */
+function TableActionsCol({ className }: { className?: string }) {
+    return <col className={cn('w-22 md:w-25', className)} />;
 }
 
 /** Título accesible de la tabla. */
@@ -287,4 +334,5 @@ export {
     TableCaption,
     TableEmpty,
     TableSkeleton,
+    TableActionsCol,
 };

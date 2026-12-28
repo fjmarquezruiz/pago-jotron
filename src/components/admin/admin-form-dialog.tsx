@@ -58,10 +58,11 @@ export function AdminFormDialog({
                 aria-describedby={undefined}
                 onInteractOutside={(event) => saving && event.preventDefault()}
                 onEscapeKeyDown={(event) => saving && event.preventDefault()}
-                className="max-w-120 gap-0 overflow-clip rounded-sm p-0"
+                size="md"
+                className="overflow-clip"
             >
-                <DialogHeader className="relative flex-row items-center gap-gap-md border-b py-inset-lg pr-16 pl-inset-xl">
-                    <DialogTitle className="text-lg font-medium">{title}</DialogTitle>
+                <DialogHeader>
+                    <DialogTitle>{title}</DialogTitle>
                     <DialogClose
                         aria-label="Cerrar"
                         disabled={saving}
@@ -81,7 +82,7 @@ export function AdminFormDialog({
                 >
                     {children}
                 </form>
-                <DialogFooter className="flex-row justify-end gap-gap-md border-t px-inset-xl pt-inset-lg pb-inset-xl">
+                <DialogFooter className="flex-row justify-end">
                     <Button
                         type="button"
                         variant="outline"

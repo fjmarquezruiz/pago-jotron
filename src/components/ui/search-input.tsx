@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import { Search, X } from 'lucide-react';
+import { IconButton } from '@/components/ui/button';
 import { Input, type InputProps } from '@/components/ui/input';
 
 export interface SearchInputProps extends Omit<InputProps, 'type' | 'startIcon' | 'endIcon'> {
@@ -27,14 +28,16 @@ const SearchInput = React.forwardRef<HTMLInputElement, SearchInputProps>(
                 startIcon={<Search />}
                 endIcon={
                     onClear && hasValue ? (
-                        <button
+                        <IconButton
                             type="button"
                             onClick={onClear}
                             aria-label="Limpiar búsqueda"
-                            className="inline-flex cursor-pointer items-center justify-center rounded-sm p-0.5 hover:bg-accent hover:text-foreground"
+                            variant="ghost"
+                            size="xxs"
+                            className="text-muted-foreground max-md:size-control-xxs"
                         >
-                            <X />
-                        </button>
+                            <X className="size-icon-3xs!" />
+                        </IconButton>
                     ) : undefined
                 }
                 className="[&_input::-webkit-search-cancel-button]:appearance-none"

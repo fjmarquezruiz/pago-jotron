@@ -37,9 +37,13 @@ function Pagination({ className, ...props }: React.ComponentProps<'nav'>) {
 /** Lista de páginas. */
 const PaginationContent = React.forwardRef<
     HTMLUListElement,
-    React.HTMLAttributes<HTMLUListElement>
->(({ className, ...props }, ref) => (
-    <ul ref={ref} className={cn('flex items-center gap-gap-2xs', className)} {...props} />
+    React.HTMLAttributes<HTMLUListElement> & { size?: 'sm' | 'md' | 'lg' }
+>(({ className, size = 'md', ...props }, ref) => (
+    <ul
+        ref={ref}
+        className={cn('flex items-center', size === 'sm' ? 'gap-gap-2xs' : 'gap-gap-xs', className)}
+        {...props}
+    />
 ));
 PaginationContent.displayName = 'PaginationContent';
 
@@ -54,8 +58,8 @@ type PaginationLinkProps = React.AnchorHTMLAttributes<HTMLAnchorElement> & {
     isActive?: boolean;
     size?: 'sm' | 'md' | 'lg';
     /**
-     * Estilo cuando no es la página actual: `outline` (por defecto, los números) o `ghost` (el
-     * "Anterior" y el "Siguiente" de la talla lg del diseño, sin borde).
+     * Estilo cuando no es la página actual: `outline` (por defecto en los números) o `ghost` (por
+     * defecto en "Anterior" y "Siguiente", sin borde).
      */
     variant?: 'outline' | 'ghost';
     /** Aplica los estilos a su hijo, por ejemplo un `Link` de `next/link`. */
@@ -83,8 +87,10 @@ function PaginationLink({
         buttonVariants({ variant: isActive ? 'brand' : variant, size: linkSizes[size] }),
         'min-w-control-xs px-inset-2xs',
         size === 'sm' && 'min-w-control-xxs',
-        size === 'lg' && 'min-w-control-lg',
+        size === 'lg' && 'min-w-control-lg px-inset-xs',
+        isActive && 'hover:bg-brand active:bg-brand',
         disabled && 'text-muted-foreground',
+        disabled && isActive && 'bg-muted hover:bg-muted active:bg-muted',
         className,
     );
 
@@ -97,6 +103,9 @@ function PaginationLink({
     const Comp = asChild ? Slot.Root : 'a';
     return <Comp aria-current={isActive ? 'page' : undefined} className={classes} {...props} />;
 }
+
+/** Relleno lateral de "Anterior" y "Siguiente". */
+const endPadding = { sm: 'px-inset-xs', md: 'px-inset-sm', lg: 'px-inset-xl' } as const;
 
 /**
  * Pone `content` como contenido del hijo (un `Link`) cuando se usa `asChild`, igual que hace
@@ -115,13 +124,14 @@ function withContent(asChild: boolean, children: React.ReactNode, content: React
 
 /**
  * Enlace a la página anterior. Con `asChild`, el hijo (un `Link` de Next) recibe la flecha y el
- * texto. En la talla lg del diseño pasa `variant="ghost"`: botón sin borde con 24 px de relleno.
+ * texto. Es un botón sin borde (`ghost`).
  */
 function PaginationPrevious({
     className,
     asChild = false,
     disabled,
-    size,
+    size = 'md',
+    variant = 'ghost',
     children,
     ...props
 }: PaginationLinkProps) {
@@ -137,7 +147,8 @@ function PaginationPrevious({
             size={size}
             disabled={disabled}
             asChild={asChild && !disabled}
-            className={cn(size === 'lg' ? 'px-inset-xl' : 'gap-1 px-inset-sm', className)}
+            variant={variant}
+            className={cn(endPadding[size], className)}
             {...props}
         >
             {withContent(asChild && !disabled, children, content)}
@@ -147,13 +158,14 @@ function PaginationPrevious({
 
 /**
  * Enlace a la página siguiente. Con `asChild`, el hijo (un `Link` de Next) recibe el texto y la
- * flecha. En la talla lg del diseño pasa `variant="ghost"`: botón sin borde con 24 px de relleno.
+ * flecha. Es un botón sin borde (`ghost`).
  */
 function PaginationNext({
     className,
     asChild = false,
     disabled,
-    size,
+    size = 'md',
+    variant = 'ghost',
     children,
     ...props
 }: PaginationLinkProps) {
@@ -169,7 +181,8 @@ function PaginationNext({
             size={size}
             disabled={disabled}
             asChild={asChild && !disabled}
-            className={cn(size === 'lg' ? 'px-inset-xl' : 'gap-1 px-inset-sm', className)}
+            variant={variant}
+            className={cn(endPadding[size], className)}
             {...props}
         >
             {withContent(asChild && !disabled, children, content)}
@@ -187,13 +200,22 @@ function PaginationNext({
 function PaginationSummary({
     page,
     total,
+    size = 'md',
     className,
     ...props
-}: React.HTMLAttributes<HTMLSpanElement> & { page: number; total: number }) {
+}: React.HTMLAttributes<HTMLSpanElement> & {
+    page: number;
+    total: number;
+    size?: 'sm' | 'md' | 'lg';
+}) {
     return (
         <span
             aria-live="polite"
-            className={cn('px-inset-sm text-sm whitespace-nowrap', className)}
+            className={cn(
+                'whitespace-nowrap',
+                { sm: 'text-xs', md: 'text-sm', lg: 'text-base' }[size],
+                className,
+            )}
             {...props}
         >
             Página {page} de {total}

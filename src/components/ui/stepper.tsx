@@ -40,19 +40,29 @@ export interface StepperProps extends React.OlHTMLAttributes<HTMLOListElement> {
 }
 
 const indicatorSizes = {
-    sm: 'size-6 text-xs [&_svg]:size-3',
-    md: 'size-8 text-sm [&_svg]:size-4',
-    lg: 'size-10 text-base [&_svg]:size-5',
-    xl: 'size-12 text-lg [&_svg]:size-6',
+    sm: 'size-6 text-xs [&_svg]:size-icon-3xs',
+    md: 'size-8 text-sm [&_svg]:size-icon-xs',
+    lg: 'size-10 text-base [&_svg]:size-icon-sm',
+    xl: 'size-control-lg text-lg [&_svg]:size-icon-md',
+};
+// El check de los pasos completados es algo mayor que el icono en sm y md.
+const completedSizes = {
+    sm: '[&_svg]:size-icon-xs',
+    md: '[&_svg]:size-icon-sm',
+    lg: '[&_svg]:size-icon-sm',
+    xl: '[&_svg]:size-icon-md',
 };
 const labelSizes = { sm: 'text-xs', md: 'text-sm', lg: 'text-base', xl: 'text-lg' };
 const descSizes = { sm: 'text-xs', md: 'text-xs', lg: 'text-sm', xl: 'text-base' };
-// Hueco entre indicador, texto y conector, y entre pasos (Figma: StepItem lg usa gap-sm, 12 px).
-const gapClass = { sm: 'gap-gap-xs', md: 'gap-gap-xs', lg: 'gap-gap-sm', xl: 'gap-gap-xs' };
-// Para centrar la primera línea del texto con el indicador: (indicador - altura de línea) / 2.
-const labelOffset = { sm: 'pt-1.5', md: 'pt-1.5', lg: 'pt-2', xl: 'pt-1.5' };
-// Para centrar el conector de 2 px con el indicador: la mitad del indicador menos 1 px.
-const connectorOffset = { sm: 'mt-3', md: 'mt-4', lg: 'mt-[19px]', xl: 'mt-6' };
+// Hueco entre pasos en horizontal.
+const listGap = { sm: 'gap-gap-xs', md: 'gap-gap-xs', lg: 'gap-gap-sm', xl: 'gap-gap-xs' };
+// Hueco entre indicador, texto y conector dentro de un paso.
+const itemGap = {
+    horizontal: { sm: 'gap-gap-xs', md: 'gap-gap-xs', lg: 'gap-gap-sm', xl: 'gap-gap-md' },
+    vertical: { sm: 'gap-gap-sm', md: 'gap-gap-md', lg: 'gap-5', xl: 'gap-gap-lg' },
+};
+// En vertical la distancia entre pasos es el relleno inferior del texto.
+const verticalPadding = { sm: 'pb-inset-xl', md: 'pb-inset-2xl', lg: 'pb-10', xl: 'pb-12' };
 
 /**
  * Pasos de un proceso (Figma: Stepper), por ejemplo el checkout.
@@ -86,14 +96,17 @@ const Stepper = React.forwardRef<HTMLOListElement, StepperProps>(
     ) => {
         const bar = variant === 'progress-bar' && orientation === 'horizontal';
         const tracking = trackingProp && !bar && orientation === 'horizontal';
+        const barHeight = size === 'lg' || size === 'xl' ? 'h-[3px]' : 'h-0.5';
         return (
             <ol
                 ref={ref}
                 className={cn(
                     'flex',
-                    tracking ? 'items-center gap-gap-sm' : gapClass[size],
                     orientation === 'horizontal' ? 'flex-row' : 'flex-col',
-                    orientation === 'horizontal' && !tracking && 'items-start',
+                    orientation === 'horizontal' && !bar && 'items-center',
+                    orientation === 'horizontal' &&
+                        !bar &&
+                        (tracking ? 'gap-gap-sm' : listGap[size]),
                     className,
                 )}
                 {...props}
@@ -110,6 +123,49 @@ const Stepper = React.forwardRef<HTMLOListElement, StepperProps>(
                     const isLast = i === steps.length - 1;
                     const isFirst = i === 0;
                     const isCurrent = i === current && status !== 'error';
+                    // Llega a un paso alcanzado: marca al 20 %; si no (por venir o con error), tinta al 10 %.
+                    const connector = cn(
+                        i + 1 <= current && i + 1 !== errorStep ? 'bg-brand/20' : 'bg-primary/10',
+                        disabled && 'opacity-40',
+                    );
+                    const indicator = (
+                        <span
+                            className={cn(
+                                'flex shrink-0 items-center justify-center rounded-full font-medium',
+                                orientation === 'vertical' && size === 'xl'
+                                    ? 'size-10 text-base [&_svg]:size-icon-sm'
+                                    : indicatorSizes[size],
+                                status === 'completed' &&
+                                    (bar ? '[&_svg]:size-icon-xs' : completedSizes[size]),
+                                bar && 'absolute',
+                                bar && status === 'upcoming' && 'border-2',
+                                bar && status === 'active' && 'ring-4 ring-brand',
+                                bar && status === 'error' && 'border-2 border-destructive',
+                                (disabled || (tracking && status === 'upcoming')) && 'opacity-40',
+                                status === 'upcoming' &&
+                                    cn(
+                                        'border-input bg-muted text-muted-foreground',
+                                        !bar && 'border',
+                                    ),
+                                (status === 'active' || status === 'completed') &&
+                                    'bg-brand text-brand-foreground',
+                                status === 'error' && 'bg-destructive-subtle text-destructive',
+                            )}
+                        >
+                            {status === 'completed' ? (
+                                <CircleCheck aria-hidden="true" />
+                            ) : (
+                                (step.icon ?? i + 1)
+                            )}
+                            <span className="sr-only">
+                                {status === 'completed'
+                                    ? ' (completado)'
+                                    : status === 'error'
+                                      ? ' (con error)'
+                                      : ''}
+                            </span>
+                        </span>
+                    );
                     return (
                         <React.Fragment key={step.label}>
                             <li
@@ -120,14 +176,14 @@ const Stepper = React.forwardRef<HTMLOListElement, StepperProps>(
                                 }
                                 className={cn(
                                     'flex',
-                                    gapClass[size],
+                                    bar ? 'gap-2' : itemGap[orientation][size],
                                     bar
                                         ? 'relative flex-1 flex-col items-center text-center'
                                         : tracking
                                           ? 'flex-none items-center'
                                           : orientation === 'horizontal'
-                                            ? 'flex-1 items-start'
-                                            : 'items-start',
+                                            ? 'flex-1 items-center'
+                                            : 'items-stretch',
                                     !bar && isLast && 'flex-none',
                                     // Figma: el último paso de tamaño lg mide 128 px fijos.
                                     !bar &&
@@ -138,13 +194,11 @@ const Stepper = React.forwardRef<HTMLOListElement, StepperProps>(
                                 )}
                             >
                                 {bar && (
-                                    <span
-                                        aria-hidden="true"
-                                        className="flex w-full items-center gap-gap-xs"
-                                    >
+                                    <span aria-hidden="true" className="flex w-full items-center">
                                         <span
                                             className={cn(
-                                                'h-0.5 flex-1 rounded-full',
+                                                barHeight,
+                                                'flex-1',
                                                 isFirst
                                                     ? 'invisible'
                                                     : i <= current
@@ -157,7 +211,8 @@ const Stepper = React.forwardRef<HTMLOListElement, StepperProps>(
                                         />
                                         <span
                                             className={cn(
-                                                'h-0.5 flex-1 rounded-full',
+                                                barHeight,
+                                                'flex-1',
                                                 isLast
                                                     ? 'invisible'
                                                     : i < current
@@ -167,38 +222,32 @@ const Stepper = React.forwardRef<HTMLOListElement, StepperProps>(
                                         />
                                     </span>
                                 )}
-                                <span
-                                    className={cn(
-                                        'flex shrink-0 items-center justify-center rounded-full font-medium',
-                                        indicatorSizes[size],
-                                        bar && 'absolute',
-                                        (disabled || (tracking && status === 'upcoming')) &&
-                                            'opacity-40',
-                                        status === 'upcoming' &&
-                                            'border border-input bg-muted text-muted-foreground',
-                                        (status === 'active' || status === 'completed') &&
-                                            'bg-brand text-brand-foreground',
-                                        status === 'error' &&
-                                            'bg-destructive-subtle text-destructive',
-                                    )}
-                                >
-                                    {status === 'completed' ? (
-                                        <CircleCheck aria-hidden="true" />
-                                    ) : (
-                                        (step.icon ?? i + 1)
-                                    )}
-                                    <span className="sr-only">
-                                        {status === 'completed'
-                                            ? ' (completado)'
-                                            : status === 'error'
-                                              ? ' (con error)'
-                                              : ''}
+                                {orientation === 'vertical' ? (
+                                    <span className="flex flex-col items-center">
+                                        {indicator}
+                                        {!isLast && (
+                                            <span
+                                                aria-hidden="true"
+                                                className={cn(
+                                                    'flex-1',
+                                                    size === 'lg' || size === 'xl'
+                                                        ? 'w-0.5'
+                                                        : 'w-px',
+                                                    connector,
+                                                )}
+                                            />
+                                        )}
                                     </span>
-                                </span>
+                                ) : (
+                                    indicator
+                                )}
                                 <span
                                     className={cn(
                                         'flex min-w-0 flex-col',
-                                        !bar && !tracking && labelOffset[size],
+                                        orientation === 'vertical' &&
+                                            !isLast &&
+                                            verticalPadding[size],
+                                        (bar || size === 'lg' || size === 'xl') && 'gap-0.5',
                                         orientation === 'horizontal' &&
                                             status !== 'active' &&
                                             !(tracking && isCurrent) &&
@@ -212,7 +261,9 @@ const Stepper = React.forwardRef<HTMLOListElement, StepperProps>(
                                             status === 'upcoming' && 'text-muted-foreground',
                                             status === 'error' && 'text-destructive',
                                             (status === 'active' || status === 'completed') &&
-                                                'text-foreground',
+                                                (disabled
+                                                    ? 'text-muted-foreground'
+                                                    : 'text-foreground'),
                                         )}
                                     >
                                         {step.label}
@@ -229,12 +280,9 @@ const Stepper = React.forwardRef<HTMLOListElement, StepperProps>(
                                     <span
                                         aria-hidden="true"
                                         className={cn(
-                                            'h-0.5 min-w-2 flex-1 rounded-full',
-                                            connectorOffset[size],
-                                            // Llega a un paso alcanzado: marca al 20 %; si no (por venir o con error), tinta al 10 %.
-                                            i + 1 <= current && i + 1 !== errorStep
-                                                ? 'bg-brand/20'
-                                                : 'bg-primary/10',
+                                            size === 'sm' ? 'h-px' : 'h-0.5',
+                                            'min-w-2 flex-1',
+                                            connector,
                                         )}
                                     />
                                 )}
@@ -244,10 +292,9 @@ const Stepper = React.forwardRef<HTMLOListElement, StepperProps>(
                                 <li
                                     aria-hidden="true"
                                     className={cn(
-                                        'h-0.5 min-w-2 flex-1 rounded-full',
-                                        i + 1 <= current && i + 1 !== errorStep
-                                            ? 'bg-brand/20'
-                                            : 'bg-primary/10',
+                                        size === 'sm' ? 'h-px' : 'h-0.5',
+                                        'min-w-2 flex-1',
+                                        connector,
                                     )}
                                 />
                             )}

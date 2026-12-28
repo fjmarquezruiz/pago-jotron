@@ -106,7 +106,7 @@ export function CartView({ delivery }: CartViewProps) {
                     type="error"
                     title="No hemos podido cargar tu carrito"
                     action={
-                        <Button variant="outline" size="sm" onClick={retry}>
+                        <Button variant="outline" size="xs" onClick={retry}>
                             Reintentar
                         </Button>
                     }
@@ -135,7 +135,7 @@ export function CartView({ delivery }: CartViewProps) {
             </div>
             {noticeAlert}
             <div className="grid gap-x-16 gap-y-12 xl:grid-cols-3">
-                <div className="xl:col-span-2">
+                <div className="min-w-0 xl:col-span-2">
                     <CartItemsTable
                         rows={rows}
                         onQuantityChange={(line, quantity) =>

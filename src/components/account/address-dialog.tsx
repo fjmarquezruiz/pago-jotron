@@ -162,7 +162,7 @@ export function AddressDialog({
     const title = address ? 'Editar dirección' : 'Nueva dirección';
     return (
         <Dialog open={open} onOpenChange={(next) => !saving && onOpenChange(next)}>
-            <DialogContent hideClose className="max-w-160 gap-0 rounded-sm p-0">
+            <DialogContent hideClose size="lg">
                 <div className="relative flex items-center border-b py-inset-lg pr-16 pl-inset-xl">
                     <DialogTitle className="text-lg leading-7 font-medium">{title}</DialogTitle>
                     <DialogDescription className="sr-only">

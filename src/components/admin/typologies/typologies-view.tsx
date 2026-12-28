@@ -145,6 +145,7 @@ export function TypologiesView({
             ) : (
                 <div className="flex flex-col gap-gap-md">
                     <AdminValuesTable
+                        minWidth="min-w-227"
                         rows={rows}
                         getRowKey={(typology) => typology.id}
                         getRowName={(typology) => typology.name}
@@ -155,7 +156,7 @@ export function TypologiesView({
                             {
                                 key: 'id',
                                 header: 'ID',
-                                width: 'w-27.5',
+                                width: 'w-24 md:w-27.5',
                                 strong: true,
                                 cell: (typology) => typologyNumber(typology.id),
                             },
@@ -168,7 +169,7 @@ export function TypologiesView({
                             {
                                 key: 'type',
                                 header: 'Tipo de producto',
-                                width: 'w-40',
+                                width: 'w-37',
                                 align: 'center',
                                 cell: (typology) => (
                                     <Badge variant="outline" tone="neutral">

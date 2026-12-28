@@ -21,7 +21,7 @@ type Row = AdminDenominationsPage['items'][number];
 /**
  * Tabla del listado de denominaciones (Figma: denominations-table de denominations-list): ID,
  * Nombre de la denominación, Clasificación, Región geográfica, Número de vinos, Estado y Acciones,
- * con las columnas de 110 / 372 / 130 / 372 / 140 / 120 / 100 px. El nombre lleva a la ficha.
+ * con las columnas de 110 / resto / 130 / 372 / 140 / 120 / 100 px. El nombre lleva a la ficha.
  * Sobre `AdminValuesTable`.
  *
  * El menú ⋯ lleva Editar, «Bloquear ventas» o «Poner a la venta» (solo para el administrador,
@@ -62,6 +62,7 @@ export function AdminDenominationsTable({
     return (
         <>
             <AdminValuesTable
+                minWidth="min-w-300"
                 rows={rows}
                 getRowKey={(row) => row.id}
                 getRowName={(row) => row.name}
@@ -83,7 +84,7 @@ export function AdminDenominationsTable({
                     {
                         key: 'id',
                         header: 'ID',
-                        width: 'w-27.5',
+                        width: 'w-24 md:w-27.5',
                         strong: true,
                         cell: (row) => denominationNumber(row.id),
                     },
@@ -91,7 +92,6 @@ export function AdminDenominationsTable({
                         key: 'name',
                         header: 'Nombre de la denominación',
                         isName: true,
-                        width: 'w-93',
                         cell: (row) => row.name,
                     },
                     {

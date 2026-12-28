@@ -47,11 +47,9 @@ export function ProductShippingInfo({ shippingTypes }: ProductShippingInfoProps)
         <div className="flex flex-col gap-4">
             <Separator />
             <Accordion type="single" collapsible variant="flush" size="lg">
-                <AccordionItem value="envio-y-devoluciones" className="border-b-0">
-                    <AccordionTrigger className="items-center gap-gap-lg px-inset-xs [&>svg]:mt-0">
-                        Envío y devoluciones
-                    </AccordionTrigger>
-                    <AccordionContent className="px-inset-xs pt-inset-2xs">
+                <AccordionItem value="envio-y-devoluciones">
+                    <AccordionTrigger>Envío y devoluciones</AccordionTrigger>
+                    <AccordionContent>
                         <div className="flex flex-col gap-6 text-sm">
                             <PolicySection title="Envío">
                                 <ul className="flex list-disc flex-col gap-2 ps-5 text-muted-foreground">

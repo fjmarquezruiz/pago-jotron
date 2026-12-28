@@ -134,6 +134,7 @@ export function GrapeDetail({ grape, wines }: { grape: AdminGrapeRow; wines: Gra
                         </p>
                     ) : (
                         <AdminValuesTable
+                            minWidth="min-w-150"
                             rows={wines}
                             getRowKey={(wine) => wine.id}
                             getRowName={(wine) => wine.name}

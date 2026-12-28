@@ -40,7 +40,7 @@ export function PaymentMethodTabs({ value, onValueChange, methods }: PaymentMeth
             orientation="horizontal"
             value={value}
             onValueChange={(next) => onValueChange(next as CheckoutPaymentMethod)}
-            className="gap-4"
+            className="gap-4 data-[orientation=horizontal]:gap-x-4"
         >
             {methods.map((method) => (
                 <RadioGroupItem

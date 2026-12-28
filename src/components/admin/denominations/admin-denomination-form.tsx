@@ -372,6 +372,7 @@ export function AdminDenominationForm({
                         ) : (
                             <div className="flex flex-col gap-gap-md">
                                 <AdminValuesTable
+                                    minWidth="min-w-210"
                                     rows={related.items}
                                     getRowKey={(row) => row.id}
                                     getRowName={(row) => row.name}
@@ -380,7 +381,7 @@ export function AdminDenominationForm({
                                         {
                                             key: 'id',
                                             header: 'ID',
-                                            width: 'w-27.5',
+                                            width: 'w-24 md:w-27.5',
                                             strong: true,
                                             cell: (row) => wineryNumber(row.id),
                                         },
@@ -399,7 +400,7 @@ export function AdminDenominationForm({
                                         {
                                             key: 'city',
                                             header: 'Región',
-                                            width: 'w-118.25',
+                                            width: 'w-100',
                                             cell: (row) => row.city ?? '—',
                                         },
                                         {

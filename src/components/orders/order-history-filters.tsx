@@ -75,12 +75,8 @@ export function OrderHistoryFilters({ filters }: { filters: HistoryFilters }) {
         <div className="flex flex-wrap items-center justify-between gap-x-gap-md gap-y-gap-xs">
             <div className="flex flex-wrap items-center gap-gap-sm">
                 <p className="text-xs text-muted-foreground">Filtros activos:</p>
-                <Badge variant="solid" className="max-w-none">
-                    {labels.status}
-                </Badge>
-                <Badge variant="solid" className="max-w-none">
-                    {labels.date}
-                </Badge>
+                <Badge variant="solid">{labels.status}</Badge>
+                <Badge variant="solid">{labels.date}</Badge>
                 <Link
                     href={ORDER_HISTORY_PATH}
                     className="inline-flex min-h-6 items-center border-b border-foreground text-xs font-medium max-md:relative max-md:after:absolute max-md:after:inset-x-0 max-md:after:-inset-y-3 max-md:after:content-['']"
@@ -94,7 +90,7 @@ export function OrderHistoryFilters({ filters }: { filters: HistoryFilters }) {
                         Filtrar
                     </Button>
                 </PopoverTrigger>
-                <PopoverContent align="end" className="w-90">
+                <PopoverContent align="end" hasArrow={false} className="w-90 p-inset-md">
                     <form onSubmit={apply} className="flex flex-col gap-gap-md">
                         <div className="flex flex-col gap-gap-xs">
                             <Label htmlFor={`${id}-estado`} size="sm">

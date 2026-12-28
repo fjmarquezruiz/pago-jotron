@@ -37,7 +37,7 @@ function useField(): FieldContextValue {
 export interface FieldProps extends React.HTMLAttributes<HTMLDivElement> {
     /** Marca el campo con error: pinta el mensaje en rojo y añade `aria-invalid` al control. */
     invalid?: boolean;
-    /** Desactiva visualmente la etiqueta y el control. */
+    /** Desactiva el control. */
     disabled?: boolean;
     /** Id del control. Si no se pasa, se genera uno. */
     id?: string;
@@ -120,6 +120,8 @@ const FieldControl = React.forwardRef<
             aria-describedby={describedBy}
             aria-invalid={invalid || undefined}
             data-disabled={disabled || undefined}
+            // `disabled` no está en las props de Slot, pero lo recibe el control.
+            {...(disabled ? { disabled: true } : undefined)}
             {...props}
         />
     );
@@ -128,19 +130,12 @@ FieldControl.displayName = 'FieldControl';
 
 /** Texto de apoyo bajo la etiqueta o el control. */
 const FieldDescription = React.forwardRef<HTMLParagraphElement, HelperTextProps>((props, ref) => {
-    const { descriptionId, size, setHasDescription } = useField();
+    const { descriptionId, setHasDescription } = useField();
     React.useEffect(() => {
         setHasDescription(true);
         return () => setHasDescription(false);
     }, [setHasDescription]);
-    return (
-        <HelperText
-            ref={ref}
-            id={descriptionId}
-            size={size === 'lg' ? 'md' : size === 'md' ? 'sm' : 'xs'}
-            {...props}
-        />
-    );
+    return <HelperText ref={ref} id={descriptionId} size="xs" {...props} />;
 });
 FieldDescription.displayName = 'FieldDescription';
 
@@ -164,7 +159,7 @@ const FieldMessage = React.forwardRef<HTMLParagraphElement, HelperTextProps>(
                 role={invalid ? 'alert' : undefined}
                 type={type ?? (invalid ? 'error' : 'default')}
                 showIcon={invalid}
-                size={size === 'lg' ? 'lg' : size === 'md' ? 'sm' : 'xs'}
+                size={size}
                 {...props}
             >
                 {children}

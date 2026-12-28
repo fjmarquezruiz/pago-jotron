@@ -27,6 +27,13 @@ export interface TimePickerProps {
     'aria-describedby'?: string;
 }
 
+const iconSizes = {
+    xs: 'size-icon-2xs',
+    sm: 'size-icon-xs',
+    md: 'size-icon-sm',
+    lg: 'size-icon-sm',
+};
+
 /** Pasa "HH:MM" a minutos desde medianoche. */
 const toMinutes = (t: string) => {
     const [h, m] = t.split(':').map(Number);
@@ -47,7 +54,7 @@ function TimePicker({
     to = '20:00',
     step = 30,
     placeholder = 'hh:mm',
-    size,
+    size = 'md',
     disabled,
     ...aria
 }: TimePickerProps) {
@@ -59,13 +66,10 @@ function TimePicker({
     }
     return (
         <Select value={value} onValueChange={onValueChange} disabled={disabled}>
-            <SelectTrigger size={size} {...aria}>
-                <span className="flex items-center gap-gap-xs">
-                    <Clock aria-hidden="true" className="size-4 text-muted-foreground" />
-                    <SelectValue placeholder={placeholder} />
-                </span>
+            <SelectTrigger size={size} endIcon={<Clock className={iconSizes[size]} />} {...aria}>
+                <SelectValue placeholder={placeholder} />
             </SelectTrigger>
-            <SelectContent className="max-h-60">
+            <SelectContent className="max-h-64.5">
                 {times.map((t) => (
                     <SelectItem key={t} value={t}>
                         {t}

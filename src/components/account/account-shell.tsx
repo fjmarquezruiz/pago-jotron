@@ -51,18 +51,16 @@ export function AccountShell({ current, breadcrumb, children }: AccountShellProp
             <main className="px-6 py-10 lg:py-20">
                 <div className="mx-auto grid w-full max-w-9xl gap-x-12 gap-y-8 lg:grid-cols-[17.5rem_minmax(0,1fr)]">
                     <Breadcrumb className="lg:col-span-2">
-                        <BreadcrumbList size="sm" className="gap-gap-2xs text-foreground">
+                        <BreadcrumbList size="sm">
                             {breadcrumb.map(({ label, href }, i) => (
                                 <Fragment key={label}>
-                                    <BreadcrumbItem className="min-h-6">
+                                    <BreadcrumbItem>
                                         {href ? (
                                             <BreadcrumbLink asChild>
                                                 <Link href={href}>{label}</Link>
                                             </BreadcrumbLink>
                                         ) : (
-                                            <BreadcrumbPage className="font-normal">
-                                                {label}
-                                            </BreadcrumbPage>
+                                            <BreadcrumbPage>{label}</BreadcrumbPage>
                                         )}
                                     </BreadcrumbItem>
                                     {i < breadcrumb.length - 1 && (

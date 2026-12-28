@@ -17,10 +17,10 @@ export interface OTPInputProps {
 }
 
 const cellSizes = {
-    xs: 'h-9 w-7 text-sm',
-    sm: 'h-11 w-9 text-base',
-    md: 'h-13 w-11 text-lg',
-    lg: 'h-16 w-13 text-xl',
+    xs: 'h-otp-h-xs w-otp-w-xs text-lg',
+    sm: 'h-otp-h-sm w-otp-w-sm text-lg',
+    md: 'h-otp-h-md w-otp-w-md text-xl',
+    lg: 'h-otp-h-lg w-otp-w-lg text-2xl',
 };
 
 /**
@@ -90,7 +90,7 @@ function OTPInput({
                         refs.current[Math.min(digits.length, length - 1)]?.focus();
                     }}
                     className={cn(
-                        'rounded-sm border border-input bg-card text-center font-medium tabular-nums transition-colors hover:border-foreground/50 focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:border-transparent disabled:bg-muted aria-invalid:border-destructive',
+                        'rounded-sm border border-input bg-card text-center font-medium tabular-nums transition-colors focus-visible:border-ring focus-visible:shadow-xs focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground aria-invalid:border-destructive aria-invalid:text-destructive',
                         cellSizes[size],
                     )}
                 />

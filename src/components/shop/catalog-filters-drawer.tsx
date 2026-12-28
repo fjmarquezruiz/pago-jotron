@@ -58,7 +58,7 @@ export function CatalogFiltersDrawer({
                 <DrawerHeader>
                     <DrawerTitle>Filtros</DrawerTitle>
                 </DrawerHeader>
-                <DrawerBody className="flex flex-col gap-gap-md">
+                <DrawerBody>
                     {SELECT_FILTER_KEYS.map((key) => (
                         <CatalogFilterSelect
                             key={key}

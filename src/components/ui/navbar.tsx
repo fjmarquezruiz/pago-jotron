@@ -26,7 +26,7 @@ const NavbarContext = React.createContext<{ inverse: boolean; plain: boolean }>(
 const navbarVariants = {
     default: 'border-b border-border bg-background',
     transparent: 'border-b border-border bg-transparent',
-    elevated: 'border-b border-border bg-background shadow-sm',
+    elevated: 'border-b border-border bg-background shadow-xs',
     inverse: 'border-b border-primary bg-primary text-primary-foreground',
 } as const;
 
@@ -96,6 +96,7 @@ const Navbar = React.forwardRef<HTMLElement, NavbarProps>(
                     <DrawerTrigger asChild>
                         <IconButton
                             variant="ghost"
+                            size={centered ? 'md' : 'xs'}
                             aria-label="Abrir menú"
                             className={cn(
                                 centered ? 'lg:hidden' : '-ml-2 md:hidden',
@@ -103,7 +104,7 @@ const Navbar = React.forwardRef<HTMLElement, NavbarProps>(
                                     'text-primary-foreground hover:bg-primary-foreground/10',
                             )}
                         >
-                            <Menu className={centered ? 'size-4' : undefined} />
+                            <Menu />
                         </IconButton>
                     </DrawerTrigger>
                     <NavbarContext.Provider value={{ inverse: false, plain: false }}>
@@ -165,7 +166,7 @@ const Navbar = React.forwardRef<HTMLElement, NavbarProps>(
                             </div>
                         </div>
                     ) : (
-                        <div className="container-main flex h-16 items-center gap-gap-md">
+                        <div className="container-main flex h-16 items-center gap-gap-lg">
                             {drawer}
                             {brand && <div className="flex shrink-0 items-center">{brand}</div>}
                             {nav}
@@ -214,7 +215,7 @@ const NavbarItem = React.forwardRef<HTMLAnchorElement, NavbarItemProps>(
                         {icon}
                     </span>
                 )}
-                {label}
+                {plain ? label : <span className="max-w-60 truncate">{label}</span>}
             </>
         );
         return (
@@ -228,13 +229,13 @@ const NavbarItem = React.forwardRef<HTMLAnchorElement, NavbarItemProps>(
                               inverse ? 'text-primary-foreground' : 'text-foreground',
                           ]
                         : [
-                              'inline-flex min-h-control-sm items-center gap-gap-xs rounded-md px-inset-sm py-inset-xs text-sm font-medium transition-colors',
+                              'inline-flex min-h-control-sm items-center gap-gap-xs rounded-md px-inset-sm py-inset-xs text-xs font-medium transition-colors aria-disabled:pointer-events-none aria-disabled:bg-transparent aria-disabled:text-muted-foreground md:min-h-0',
                               inverse
                                   ? current
                                       ? 'bg-primary-foreground/15 text-primary-foreground'
                                       : 'text-primary-foreground/80 hover:bg-primary-foreground/10 hover:text-primary-foreground'
                                   : current
-                                    ? 'bg-brand-subtle text-brand'
+                                    ? 'bg-brand-subtle text-brand hover:bg-accent'
                                     : 'text-muted-foreground hover:bg-accent hover:text-foreground',
                           ],
                     className,

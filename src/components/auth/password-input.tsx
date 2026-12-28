@@ -28,9 +28,9 @@ export const PasswordInput = forwardRef<HTMLInputElement, React.ComponentProps<t
                         size="xs"
                         onClick={() => setVisible((v) => !v)}
                         aria-label={visible ? 'Ocultar contraseña' : 'Mostrar contraseña'}
-                        className="mr-0.75"
+                        className="-mr-1.5"
                     >
-                        {visible ? <EyeOff className="size-5" /> : <Eye className="size-5" />}
+                        {visible ? <EyeOff /> : <Eye />}
                     </IconButton>
                 }
             />

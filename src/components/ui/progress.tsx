@@ -7,9 +7,9 @@ import { cn } from '@/lib/utils';
 
 const progressVariants = cva('relative w-full overflow-hidden rounded-full bg-muted', {
     variants: {
-        size: { sm: 'h-1', md: 'h-2', lg: 'h-3' },
+        size: { sm: 'h-progress-sm', md: 'h-progress-md', lg: 'h-progress-lg' },
         variant: {
-            default: '[&>div]:bg-brand',
+            default: '[&>div]:bg-foreground',
             success: '[&>div]:bg-success',
             warning: '[&>div]:bg-warning',
             error: '[&>div]:bg-destructive',
@@ -43,7 +43,9 @@ const Progress = React.forwardRef<React.ElementRef<typeof ProgressPrimitive.Root
                 <ProgressPrimitive.Indicator
                     className={cn(
                         'h-full rounded-full transition-transform',
-                        indeterminate ? 'w-1/3 animate-pulse' : 'w-full',
+                        indeterminate
+                            ? 'w-[30%] animate-progress-indeterminate motion-reduce:animate-none'
+                            : 'w-full',
                     )}
                     style={
                         indeterminate ? undefined : { transform: `translateX(-${100 - value}%)` }
@@ -55,4 +57,37 @@ const Progress = React.forwardRef<React.ElementRef<typeof ProgressPrimitive.Root
 );
 Progress.displayName = 'Progress';
 
-export { Progress };
+export interface ProgressFieldProps extends ProgressProps {
+    /** Texto visible sobre la barra; también le da su nombre accesible. */
+    label: React.ReactNode;
+}
+
+/**
+ * Barra de progreso con su etiqueta y el porcentaje encima (Figma: ProgressBar con `hasLabel`).
+ * Indeterminada, no muestra el porcentaje.
+ *
+ * @example
+ * <ProgressField label="Subiendo imágenes" value={65} />
+ */
+function ProgressField({ label, value, size, className, ...props }: ProgressFieldProps) {
+    const labelId = React.useId();
+    const small = size === 'sm';
+    return (
+        <div className={cn('flex w-full flex-col gap-gap-xs', className)}>
+            <div className="flex items-center justify-between gap-gap-sm font-medium">
+                <span
+                    id={labelId}
+                    className={cn('text-muted-foreground', small ? 'text-xs' : 'text-sm')}
+                >
+                    {label}
+                </span>
+                {value !== null && value !== undefined && (
+                    <span className={small ? 'text-sm' : 'text-base'}>{Math.round(value)} %</span>
+                )}
+            </div>
+            <Progress value={value} size={size} aria-labelledby={labelId} {...props} />
+        </div>
+    );
+}
+
+export { Progress, ProgressField };

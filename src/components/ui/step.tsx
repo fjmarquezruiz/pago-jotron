@@ -25,11 +25,12 @@ export interface StepProps extends Omit<
     error?: string;
     /** Si se pasa, muestra el botón de quitar el paso (Figma: showClose). */
     onRemove?: () => void;
-    /** Tamaño del texto: xs 12, sm y md 14, lg 16 px. */
+    /** Tamaño del título (12, 12, 14 y 14 px) y de las notas (12, 14, 16 y 16 px). */
     size?: 'xs' | 'sm' | 'md' | 'lg';
 }
 
-const textSizes = { xs: 'text-xs', sm: 'text-sm', md: 'text-sm', lg: 'text-base' };
+const titleSizes = { xs: 'text-xs', sm: 'text-xs', md: 'text-sm', lg: 'text-sm' };
+const notesSizes = { xs: 'text-xs', sm: 'text-sm', md: 'text-base', lg: 'text-base' };
 
 /**
  * Paso editable con título y notas (Figma: Step). Sirve para listas de pasos que se
@@ -65,22 +66,16 @@ const Step = React.forwardRef<HTMLTextAreaElement, StepProps>(
             <div
                 aria-current={status === 'current' ? 'step' : undefined}
                 className={cn(
-                    'flex flex-col gap-gap-xs rounded-sm border bg-card p-inset-sm transition-colors focus-within:border-ring',
-                    error ? 'border-destructive' : 'border-input hover:border-foreground/40',
-                    disabled && 'pointer-events-none opacity-50',
-                    textSizes[size],
+                    'flex flex-col gap-2 rounded-sm border bg-card transition-colors has-[textarea:focus-visible,input:focus-visible]:outline-2 has-[textarea:focus-visible,input:focus-visible]:outline-offset-2 has-[textarea:focus-visible,input:focus-visible]:outline-ring',
+                    size === 'lg' ? 'p-inset-md' : 'p-inset-sm',
+                    error ? 'border-destructive' : 'border-input',
+                    disabled && 'pointer-events-none bg-muted',
                     className,
                 )}
             >
                 <div className="flex items-center gap-gap-xs">
                     {status === 'completed' && (
                         <CircleCheck aria-hidden="true" className="size-4 shrink-0 text-success" />
-                    )}
-                    {error && (
-                        <CircleAlert
-                            aria-hidden="true"
-                            className="size-4 shrink-0 text-destructive"
-                        />
                     )}
                     {onTitleChange ? (
                         <input
@@ -93,16 +88,24 @@ const Step = React.forwardRef<HTMLTextAreaElement, StepProps>(
                             aria-label="Título del paso"
                             aria-invalid={!!error || undefined}
                             className={cn(
-                                'min-w-0 flex-1 truncate bg-transparent font-medium outline-none placeholder:text-muted-foreground',
-                                status === 'current' ? 'text-foreground' : 'text-muted-foreground',
+                                'min-w-0 flex-1 truncate bg-transparent outline-none placeholder:text-muted-foreground',
+                                titleSizes[size],
+                                status === 'current' ? 'font-semibold' : 'font-medium',
+                                status === 'current' && !disabled
+                                    ? 'text-foreground'
+                                    : 'text-muted-foreground',
                             )}
                         />
                     ) : (
                         <label
                             htmlFor={notesId}
                             className={cn(
-                                'flex-1 truncate font-medium',
-                                status === 'current' ? 'text-foreground' : 'text-muted-foreground',
+                                'flex-1 truncate',
+                                titleSizes[size],
+                                status === 'current' ? 'font-semibold' : 'font-medium',
+                                status === 'current' && !disabled
+                                    ? 'text-foreground'
+                                    : 'text-muted-foreground',
                             )}
                         >
                             {title}
@@ -131,11 +134,19 @@ const Step = React.forwardRef<HTMLTextAreaElement, StepProps>(
                     aria-label={onTitleChange ? 'Descripción del paso' : undefined}
                     aria-invalid={!!error || undefined}
                     aria-describedby={error ? errorId : undefined}
-                    className="field-sizing-content min-h-6 resize-none bg-transparent text-foreground outline-none placeholder:text-muted-foreground"
+                    className={cn(
+                        'field-sizing-content min-h-6 resize-none bg-transparent font-medium text-foreground outline-none placeholder:text-muted-foreground disabled:text-muted-foreground',
+                        notesSizes[size],
+                    )}
                     {...props}
                 />
                 {error && (
-                    <p id={errorId} role="alert" className="text-xs text-destructive">
+                    <p
+                        id={errorId}
+                        role="alert"
+                        className="flex items-center gap-gap-2xs text-xs text-destructive"
+                    >
+                        <CircleAlert aria-hidden="true" className="size-icon-xs shrink-0" />
                         {error}
                     </p>
                 )}

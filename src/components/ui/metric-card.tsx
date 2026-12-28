@@ -62,7 +62,7 @@ const MetricCard = React.forwardRef<HTMLDivElement, MetricCardProps>(
                     'flex flex-col gap-gap-xs border border-border',
                     admin
                         ? 'rounded-sm px-inset-xl py-inset-md text-foreground'
-                        : 'rounded-xl bg-card p-inset-lg text-card-foreground shadow-xs',
+                        : 'rounded-xl bg-card p-inset-lg text-card-foreground',
                     className,
                 )}
                 {...props}
@@ -73,20 +73,20 @@ const MetricCard = React.forwardRef<HTMLDivElement, MetricCardProps>(
                         admin ? 'text-xs font-medium' : 'text-sm',
                     )}
                 >
-                    <span>{label}</span>
+                    <span className={cn(!admin && 'min-w-0 truncate')}>{label}</span>
                     {icon && (
-                        <span aria-hidden="true" className="[&_svg]:size-4">
+                        <span aria-hidden="true" className="shrink-0 [&_svg]:size-4">
                             {icon}
                         </span>
                     )}
                 </div>
                 {loading ? (
                     <>
-                        <Skeleton className="h-8 w-30" />
-                        <Skeleton className="h-4 w-24" />
+                        <Skeleton className="h-8 w-30 rounded-sm" />
+                        <Skeleton className="h-4 w-24 rounded-sm" />
                     </>
                 ) : (
-                    <p className={cn('text-2xl', !admin && 'font-medium tabular-nums')}>
+                    <p className={cn('text-2xl', !admin && 'truncate font-medium tabular-nums')}>
                         {empty ? '—' : value}
                     </p>
                 )}
@@ -94,14 +94,15 @@ const MetricCard = React.forwardRef<HTMLDivElement, MetricCardProps>(
                     <p
                         className={cn(
                             'flex flex-wrap items-center text-muted-foreground',
-                            admin ? 'gap-gap-2xs text-2xs font-medium' : 'gap-gap-2xs text-xs',
+                            'gap-gap-2xs',
+                            admin ? 'text-2xs font-medium' : 'text-xs',
                         )}
                     >
                         {trend && (
                             <span
                                 className={cn(
-                                    'inline-flex items-center font-medium',
-                                    admin ? 'gap-gap-2xs' : 'gap-0.5',
+                                    'inline-flex items-center gap-gap-2xs',
+                                    admin && 'font-medium',
                                     {
                                         up: 'text-success',
                                         down: 'text-destructive',
@@ -110,7 +111,7 @@ const MetricCard = React.forwardRef<HTMLDivElement, MetricCardProps>(
                                 )}
                             >
                                 <TrendIcon
-                                    className={admin ? 'size-3' : 'size-3.5'}
+                                    className={admin ? 'size-3' : 'size-icon-xs'}
                                     aria-hidden="true"
                                 />
                                 <span className="sr-only">

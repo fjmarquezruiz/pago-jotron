@@ -22,14 +22,14 @@ const DrawerTrigger = DrawerPrimitive.Trigger;
 const DrawerClose = DrawerPrimitive.Close;
 
 const drawerVariants = cva(
-    'fixed inset-y-0 z-50 flex h-full w-full flex-col bg-popover text-popover-foreground shadow-xl transition ease-in-out data-[state=closed]:animate-out data-[state=closed]:duration-200 data-[state=open]:animate-in data-[state=open]:duration-300',
+    'fixed inset-y-0 z-50 flex h-full w-full flex-col bg-popover text-popover-foreground shadow-2xl transition ease-in-out data-[state=closed]:animate-out data-[state=closed]:duration-200 data-[state=open]:animate-in data-[state=open]:duration-300',
     {
         variants: {
             position: {
                 left: 'left-0 border-r data-[state=closed]:slide-out-to-left data-[state=open]:slide-in-from-left',
                 right: 'right-0 border-l data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right',
             },
-            size: { sm: 'sm:max-w-xs', md: 'sm:max-w-md', lg: 'sm:max-w-xl' },
+            size: { sm: 'sm:max-w-70', md: 'sm:max-w-90', lg: 'sm:max-w-120' },
         },
         defaultVariants: { position: 'right', size: 'md' },
     },
@@ -38,13 +38,16 @@ const drawerVariants = cva(
 export interface DrawerContentProps
     extends
         React.ComponentPropsWithoutRef<typeof DrawerPrimitive.Content>,
-        VariantProps<typeof drawerVariants> {}
+        VariantProps<typeof drawerVariants> {
+    /** Oculta el botón de cerrar (Figma: hasClose). */
+    hideClose?: boolean;
+}
 
 /** Contenido del panel, con overlay y botón de cerrar. */
 const DrawerContent = React.forwardRef<
     React.ElementRef<typeof DrawerPrimitive.Content>,
     DrawerContentProps
->(({ className, position, size, children, ...props }, ref) => (
+>(({ className, position, size, hideClose = false, children, ...props }, ref) => (
     <DrawerPrimitive.Portal>
         <DialogOverlay />
         <DrawerPrimitive.Content
@@ -53,12 +56,14 @@ const DrawerContent = React.forwardRef<
             {...props}
         >
             {children}
-            <DrawerPrimitive.Close
-                aria-label="Cerrar"
-                className="absolute top-inset-md right-inset-md inline-flex size-control-xs cursor-pointer items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-            >
-                <X className="size-5" aria-hidden="true" />
-            </DrawerPrimitive.Close>
+            {!hideClose && (
+                <DrawerPrimitive.Close
+                    aria-label="Cerrar"
+                    className="absolute top-inset-lg right-inset-xl inline-flex size-control-sm cursor-pointer items-center justify-center rounded-sm transition-colors hover:bg-accent max-md:top-3.5 max-md:right-4.5"
+                >
+                    <X className="size-icon-xs" aria-hidden="true" />
+                </DrawerPrimitive.Close>
+            )}
         </DrawerPrimitive.Content>
     </DrawerPrimitive.Portal>
 ));
@@ -69,7 +74,7 @@ function DrawerHeader({ className, ...props }: React.HTMLAttributes<HTMLDivEleme
     return (
         <div
             className={cn(
-                'flex flex-col gap-gap-2xs border-b px-inset-xl py-inset-md pr-14',
+                'flex min-h-19 shrink-0 flex-col justify-center gap-gap-2xs py-inset-lg pr-19 pl-inset-xl',
                 className,
             )}
             {...props}
@@ -81,7 +86,7 @@ function DrawerHeader({ className, ...props }: React.HTMLAttributes<HTMLDivEleme
 function DrawerBody({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
     return (
         <div
-            className={cn('flex-1 overflow-y-auto px-inset-xl py-inset-md', className)}
+            className={cn('flex flex-1 flex-col gap-gap-md overflow-y-auto p-inset-xl', className)}
             {...props}
         />
     );
@@ -102,11 +107,7 @@ const DrawerTitle = React.forwardRef<
     React.ElementRef<typeof DrawerPrimitive.Title>,
     React.ComponentPropsWithoutRef<typeof DrawerPrimitive.Title>
 >(({ className, ...props }, ref) => (
-    <DrawerPrimitive.Title
-        ref={ref}
-        className={cn('text-lg font-semibold', className)}
-        {...props}
-    />
+    <DrawerPrimitive.Title ref={ref} className={cn('text-xl font-medium', className)} {...props} />
 ));
 DrawerTitle.displayName = 'DrawerTitle';
 

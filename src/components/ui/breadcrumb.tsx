@@ -1,10 +1,10 @@
 import * as React from 'react';
 import { Slot } from 'radix-ui';
-import { MoreHorizontal } from 'lucide-react';
+import { Slash } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 /**
- * Ruta de navegación (Figma: Breadcrumb). El separador por defecto es una barra "/".
+ * Ruta de navegación (Figma: Breadcrumb). El separador por defecto es el icono `Slash`.
  *
  * @example
  * <Breadcrumb>
@@ -30,8 +30,12 @@ const BreadcrumbList = React.forwardRef<
     <ol
         ref={ref}
         className={cn(
-            'flex flex-wrap items-center gap-gap-xs text-muted-foreground',
-            { sm: 'text-xs', md: 'text-sm', lg: 'text-base' }[size],
+            'flex flex-wrap items-center text-foreground',
+            {
+                sm: "gap-gap-2xs text-xs [&_svg:not([class*='size-'])]:size-icon-3xs",
+                md: "gap-gap-xs text-sm [&_svg:not([class*='size-'])]:size-icon-2xs",
+                lg: "gap-gap-xs text-base [&_svg:not([class*='size-'])]:size-icon-xs",
+            }[size],
             className,
         )}
         {...props}
@@ -44,7 +48,7 @@ const BreadcrumbItem = React.forwardRef<HTMLLIElement, React.LiHTMLAttributes<HT
     ({ className, ...props }, ref) => (
         <li
             ref={ref}
-            className={cn('inline-flex items-center gap-gap-2xs', className)}
+            className={cn('inline-flex min-h-control-xxs items-center gap-gap-2xs', className)}
             {...props}
         />
     ),
@@ -61,7 +65,7 @@ const BreadcrumbLink = React.forwardRef<
         <Comp
             ref={ref}
             className={cn(
-                'inline-flex rounded-xs underline-offset-4 transition-colors hover:text-foreground hover:underline hover:decoration-2 max-md:min-h-control-lg max-md:items-center',
+                'inline-flex items-center gap-gap-2xs rounded-sm underline-offset-4 transition-colors hover:underline hover:decoration-2 aria-disabled:pointer-events-none aria-disabled:text-muted-foreground max-md:min-h-control-lg',
                 className,
             )}
             {...props}
@@ -72,14 +76,7 @@ BreadcrumbLink.displayName = 'BreadcrumbLink';
 
 /** Nivel actual (no es enlace). */
 const BreadcrumbPage = React.forwardRef<HTMLSpanElement, React.HTMLAttributes<HTMLSpanElement>>(
-    ({ className, ...props }, ref) => (
-        <span
-            ref={ref}
-            aria-current="page"
-            className={cn('font-medium text-foreground', className)}
-            {...props}
-        />
-    ),
+    (props, ref) => <span ref={ref} aria-current="page" {...props} />,
 );
 BreadcrumbPage.displayName = 'BreadcrumbPage';
 
@@ -93,10 +90,10 @@ function BreadcrumbSeparator({
         <li
             role="presentation"
             aria-hidden="true"
-            className={cn('select-none', className)}
+            className={cn('flex items-center text-muted-foreground select-none', className)}
             {...props}
         >
-            {children ?? '/'}
+            {children ?? <Slash className="size-icon-xs" />}
         </li>
     );
 }
@@ -107,10 +104,10 @@ function BreadcrumbEllipsis({ className, ...props }: React.HTMLAttributes<HTMLSp
         <span
             role="presentation"
             aria-hidden="true"
-            className={cn('flex size-5 items-center justify-center', className)}
+            className={cn('inline-flex items-center', className)}
             {...props}
         >
-            <MoreHorizontal className="size-4" />
+            …
         </span>
     );
 }

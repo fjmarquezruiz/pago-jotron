@@ -80,15 +80,17 @@ export function ProductVariantsBox({ form, defaultUnit }: ProductVariantsBoxProp
                 </Button>
             }
         >
-            <Table stacked size="xs" className="md:min-w-190">
+            <Table size="xs" className="min-w-190">
                 <TableHeader>
-                    <TableRow className="bg-transparent hover:bg-transparent">
+                    <TableRow className="bg-inherit hover:bg-inherit">
                         <TableHead>Formato</TableHead>
                         <TableHead align="right">Capacidad</TableHead>
                         <TableHead align="right">Precio (€)</TableHead>
                         <TableHead align="right">Existencias</TableHead>
                         <TableHead align="center">Estado</TableHead>
-                        <TableHead align="right">Acciones</TableHead>
+                        <TableHead sticky="right" align="right" className="w-22 md:w-25">
+                            Acciones
+                        </TableHead>
                     </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -98,7 +100,7 @@ export function ProductVariantsBox({ form, defaultUnit }: ProductVariantsBoxProp
                         const isNew = row?.variantId === undefined;
                         return (
                             <TableRow key={field.id}>
-                                <TableCell label="Formato">
+                                <TableCell>
                                     <Input
                                         size="xs"
                                         aria-label={`Formato de la presentación ${index + 1}`}
@@ -106,7 +108,7 @@ export function ProductVariantsBox({ form, defaultUnit }: ProductVariantsBoxProp
                                         {...register(`variants.${index}.format`)}
                                     />
                                 </TableCell>
-                                <TableCell label="Capacidad" align="right">
+                                <TableCell align="right">
                                     <div className="flex items-center justify-end gap-gap-xs">
                                         <Controller
                                             control={control}
@@ -155,7 +157,7 @@ export function ProductVariantsBox({ form, defaultUnit }: ProductVariantsBoxProp
                                         />
                                     </div>
                                 </TableCell>
-                                <TableCell label="Precio (€)" align="right">
+                                <TableCell align="right">
                                     <Controller
                                         control={control}
                                         name={`variants.${index}.price`}
@@ -179,7 +181,7 @@ export function ProductVariantsBox({ form, defaultUnit }: ProductVariantsBoxProp
                                         )}
                                     />
                                 </TableCell>
-                                <TableCell label="Existencias" align="right">
+                                <TableCell align="right">
                                     <Controller
                                         control={control}
                                         name={`variants.${index}.stock`}
@@ -203,7 +205,7 @@ export function ProductVariantsBox({ form, defaultUnit }: ProductVariantsBoxProp
                                         )}
                                     />
                                 </TableCell>
-                                <TableCell label="Estado" align="center">
+                                <TableCell align="center">
                                     <div className="flex items-center justify-center gap-gap-xs">
                                         <Controller
                                             control={control}
@@ -229,7 +231,7 @@ export function ProductVariantsBox({ form, defaultUnit }: ProductVariantsBoxProp
                                         )}
                                     </div>
                                 </TableCell>
-                                <TableCell label="Acciones" align="right">
+                                <TableCell sticky="right" align="right">
                                     {isNew && fields.length > 1 && (
                                         <Button
                                             type="button"

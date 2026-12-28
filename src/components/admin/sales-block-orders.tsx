@@ -75,12 +75,12 @@ export function SalesBlockOrders({ url, scope }: SalesBlockOrdersProps) {
                 <Strong>{notice.strong}</Strong>
                 {notice.after}
             </p>
-            <Table stacked size="xs" aria-label="Pedidos en curso afectados">
+            <Table size="xs" className="min-w-80" aria-label="Pedidos en curso afectados">
                 <TableHeader className="bg-muted">
                     <TableRow>
-                        <TableHead>Pedido</TableHead>
+                        <TableHead sticky="left">Pedido</TableHead>
                         <TableHead align="center">Estado</TableHead>
-                        <TableHead align="right" className="w-25">
+                        <TableHead sticky="right" align="right" className="w-22 md:w-25">
                             Acciones
                         </TableHead>
                     </TableRow>
@@ -88,13 +88,13 @@ export function SalesBlockOrders({ url, scope }: SalesBlockOrdersProps) {
                 <TableBody>
                     {state.orders.map((order) => (
                         <TableRow key={order.id}>
-                            <TableCell label="Pedido" className="font-semibold">
+                            <TableCell sticky="left" className="font-semibold">
                                 #{order.number}
                             </TableCell>
-                            <TableCell label="Estado" align="center">
+                            <TableCell align="center">
                                 <OrderStatusBadge status={order.status} variant="subtle" />
                             </TableCell>
-                            <TableCell label="Acciones" align="right">
+                            <TableCell sticky="right" align="right">
                                 <Button asChild variant="ghost" size="icon-xxs">
                                     <Link
                                         href={`/admin/pedidos/${order.id}`}

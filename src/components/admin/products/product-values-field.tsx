@@ -99,7 +99,11 @@ export function ProductValuesField({
                                 {addLabel}
                             </Button>
                         </PopoverTrigger>
-                        <PopoverContent align="start" className="flex flex-col gap-gap-xs">
+                        <PopoverContent
+                            align="start"
+                            hasArrow={false}
+                            className="flex flex-col gap-gap-xs"
+                        >
                             <label htmlFor={searchId} className="sr-only">
                                 Buscar o crear {noun}
                             </label>

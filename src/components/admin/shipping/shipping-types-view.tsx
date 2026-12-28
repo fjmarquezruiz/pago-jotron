@@ -65,6 +65,7 @@ export function ShippingTypesView({ rows }: { rows: AdminShippingTypeRow[] }) {
                 </Button>
             </div>
             <AdminValuesTable
+                minWidth="min-w-245"
                 rows={rows}
                 getRowKey={(type) => type.id}
                 getRowName={(type) => type.name}
@@ -76,12 +77,11 @@ export function ShippingTypesView({ rows }: { rows: AdminShippingTypeRow[] }) {
                     steps: shippingStatusSteps(type.name),
                     onChange: (on) => changeStatus(type, on),
                 })}
-                actionsWidth="w-35"
                 columns={[
                     {
                         key: 'id',
                         header: 'ID',
-                        width: 'w-35',
+                        width: 'w-24 md:w-35',
                         strong: true,
                         cell: (type) => shippingTypeNumber(type.id),
                     },

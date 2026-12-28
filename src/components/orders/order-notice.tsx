@@ -22,14 +22,7 @@ export function OrderNotice({ kind, className }: OrderNoticeProps) {
     const { type, title, description } = ORDER_NOTICES[kind];
     const color = type === 'error' ? 'text-destructive' : 'text-warning';
     return (
-        <Alert
-            type={type}
-            size="sm"
-            className={cn(
-                'items-center gap-x-gap-xs py-inset-xs pr-inset-xs pl-inset-sm text-sm',
-                className,
-            )}
-        >
+        <Alert type={type} size="sm" className={cn('text-sm', className)}>
             <p className={color}>
                 <strong className="font-semibold">{title}</strong>
                 {description && <span> {description}</span>}

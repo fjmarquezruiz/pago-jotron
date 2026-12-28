@@ -36,6 +36,7 @@ export function AdminProductsTable({ rows }: { rows: readonly AdminProductRow[] 
     return (
         <AdminValuesTable
             rows={rows}
+            minWidth="min-w-268"
             getRowKey={(row) => row.id}
             getRowName={(row) => row.name}
             editHref={(row) => `${ADMIN_PRODUCTS_PATH}/${row.id}`}
@@ -58,6 +59,7 @@ export function AdminProductsTable({ rows }: { rows: readonly AdminProductRow[] 
                     key: 'name',
                     header: 'Nombre',
                     isName: true,
+                    wrap: true,
                     cell: (row) => (row.vintage ? `${row.name} (${row.vintage})` : row.name),
                 },
                 {

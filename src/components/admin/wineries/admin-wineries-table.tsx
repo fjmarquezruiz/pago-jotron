@@ -59,6 +59,7 @@ export function AdminWineriesTable({
     return (
         <>
             <AdminValuesTable
+                minWidth="min-w-218"
                 rows={rows}
                 getRowKey={(row) => row.id}
                 getRowName={(row) => row.name}
@@ -80,7 +81,7 @@ export function AdminWineriesTable({
                     {
                         key: 'id',
                         header: 'ID',
-                        width: 'w-27.5',
+                        width: 'w-24 md:w-27.5',
                         strong: true,
                         cell: (row) => wineryNumber(row.id),
                     },

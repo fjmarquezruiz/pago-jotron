@@ -251,7 +251,7 @@ function LoadError({ onRetry }: { onRetry: () => void }) {
                 type="error"
                 title="No hemos podido cargar tu pedido"
                 action={
-                    <Button variant="outline" size="sm" onClick={onRetry}>
+                    <Button variant="outline" size="xs" onClick={onRetry}>
                         Reintentar
                     </Button>
                 }

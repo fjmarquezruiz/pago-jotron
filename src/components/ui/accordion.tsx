@@ -47,7 +47,7 @@ const AccordionItem = React.forwardRef<
     <AccordionPrimitive.Item
         ref={ref}
         className={cn(
-            'border-b group-data-[variant=contained]/accordion:rounded-sm group-data-[variant=contained]/accordion:border group-data-[variant=contained]/accordion:border-input group-data-[variant=contained]/accordion:bg-card',
+            'not-last:border-b group-data-[variant=contained]/accordion:rounded-sm group-data-[variant=contained]/accordion:border group-data-[variant=contained]/accordion:border-input group-data-[variant=contained]/accordion:bg-card group-data-[variant=contained]/accordion:data-disabled:bg-muted',
             className,
         )}
         {...props}
@@ -66,22 +66,24 @@ const AccordionTrigger = React.forwardRef<
         <AccordionPrimitive.Trigger
             ref={ref}
             className={cn(
-                'flex flex-1 cursor-pointer items-start justify-between gap-gap-md rounded-sm py-inset-md text-left text-sm font-medium transition-colors group-data-[size=lg]/accordion:py-inset-lg group-data-[size=lg]/accordion:text-base group-data-[size=sm]/accordion:py-inset-sm group-data-[size=sm]/accordion:text-xs group-data-[variant=contained]/accordion:px-inset-md hover:bg-accent disabled:pointer-events-none disabled:opacity-50 [&[data-state=open]>svg]:rotate-180',
+                'flex flex-1 cursor-pointer items-center justify-between gap-gap-md rounded-sm px-inset-xs py-inset-md text-left text-sm font-medium transition-colors group-data-[size=lg]/accordion:gap-gap-lg group-data-[size=lg]/accordion:py-inset-lg group-data-[size=lg]/accordion:text-base group-data-[size=sm]/accordion:gap-gap-sm group-data-[size=sm]/accordion:py-inset-sm group-data-[size=sm]/accordion:text-xs group-data-[variant=contained]/accordion:px-inset-md group-data-[variant=contained]/accordion:group-data-[size=lg]/accordion:px-inset-lg group-data-[variant=contained]/accordion:group-data-[size=sm]/accordion:px-inset-sm hover:bg-accent disabled:pointer-events-none disabled:text-muted-foreground [&[data-state=open]>svg]:rotate-180',
                 className,
             )}
             {...props}
         >
             {description ? (
-                <span className="flex flex-col gap-gap-2xs">
+                <span className="flex flex-col gap-gap-xs">
                     {children}
-                    <span className="font-normal text-muted-foreground">{description}</span>
+                    <span className="text-xs font-normal text-muted-foreground group-data-[size=lg]/accordion:text-sm">
+                        {description}
+                    </span>
                 </span>
             ) : (
                 children
             )}
             <ChevronDown
                 aria-hidden="true"
-                className="mt-0.5 size-4 shrink-0 text-muted-foreground transition-transform duration-200"
+                className="my-0.5 size-4 shrink-0 text-muted-foreground transition-transform duration-200"
             />
         </AccordionPrimitive.Trigger>
     </AccordionPrimitive.Header>
@@ -95,12 +97,12 @@ const AccordionContent = React.forwardRef<
 >(({ className, children, ...props }, ref) => (
     <AccordionPrimitive.Content
         ref={ref}
-        className="overflow-hidden text-sm group-data-[size=lg]/accordion:text-base group-data-[size=sm]/accordion:text-xs data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down"
+        className="overflow-hidden text-sm group-data-[size=lg]/accordion:text-base group-data-[size=sm]/accordion:text-xs data-disabled:text-muted-foreground data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down"
         {...props}
     >
         <div
             className={cn(
-                'pb-inset-md group-data-[variant=contained]/accordion:px-inset-md',
+                'px-inset-xs pt-inset-2xs pb-inset-sm group-data-[size=lg]/accordion:pb-inset-md group-data-[size=sm]/accordion:pb-inset-xs group-data-[variant=contained]/accordion:px-inset-md group-data-[variant=contained]/accordion:group-data-[size=lg]/accordion:px-inset-lg group-data-[variant=contained]/accordion:group-data-[size=sm]/accordion:px-inset-sm',
                 className,
             )}
         >

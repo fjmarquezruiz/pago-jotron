@@ -84,12 +84,6 @@ export function FormExtrasShowcase() {
                     </FieldControl>
                 </Field>
                 <Field>
-                    <FieldLabel>Cantidad (ancho completo)</FieldLabel>
-                    <FieldControl>
-                        <NumberInput fluid value={qty} onValueChange={setQty} min={1} max={12} />
-                    </FieldControl>
-                </Field>
-                <Field>
                     <FieldLabel>Teléfono</FieldLabel>
                     <FieldControl>
                         <PhoneInput
@@ -125,7 +119,8 @@ export function FormExtrasShowcase() {
                         <CategoryField
                             value={tags}
                             onValueChange={setTags}
-                            placeholder="Escribe y pulsa Enter"
+                            placeholder="Sin etiquetas"
+                            addLabel="Añadir etiqueta"
                         />
                     </FieldControl>
                 </Field>

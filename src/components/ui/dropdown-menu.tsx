@@ -24,10 +24,10 @@ const DropdownMenuSub = MenuPrimitive.Sub;
 const DropdownMenuRadioGroup = MenuPrimitive.RadioGroup;
 
 const surface =
-    'z-50 min-w-48 overflow-hidden rounded-sm border bg-popover p-inset-2xs text-popover-foreground shadow-lg data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0';
+    'z-50 max-w-80 min-w-45 overflow-hidden rounded-xl border bg-popover p-inset-2xs text-popover-foreground shadow-lg data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0';
 
 const itemBase =
-    "relative flex min-h-control-sm cursor-pointer items-center gap-gap-xs rounded-sm px-inset-sm py-inset-xs text-sm outline-none select-none data-disabled:pointer-events-none data-disabled:text-muted-foreground data-highlighted:bg-accent data-highlighted:text-accent-foreground [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4";
+    "relative flex min-h-control-sm cursor-pointer items-center gap-gap-xs rounded-sm px-inset-sm py-inset-xs text-sm select-none focus-visible:-outline-offset-2 data-disabled:pointer-events-none data-disabled:text-muted-foreground data-highlighted:bg-accent [&_svg]:shrink-0 [&_svg:not([class*='text-'])]:text-muted-foreground [&_svg:not([class*='size-'])]:size-4";
 
 /** Panel del menú. */
 const DropdownMenuContent = React.forwardRef<
@@ -59,9 +59,9 @@ const DropdownMenuItem = React.forwardRef<
         aria-current={selected || undefined}
         className={cn(
             itemBase,
-            selected && 'bg-brand-subtle pr-8 data-highlighted:bg-brand-subtle',
+            selected && 'bg-brand-subtle data-disabled:bg-transparent',
             variant === 'destructive' &&
-                'text-destructive data-highlighted:bg-destructive-subtle data-highlighted:text-destructive',
+                "text-destructive [&_svg:not([class*='text-'])]:text-destructive data-disabled:[&_svg:not([class*='text-'])]:text-muted-foreground",
             className,
         )}
         {...props}
@@ -70,7 +70,7 @@ const DropdownMenuItem = React.forwardRef<
         {selected ? (
             <>
                 {children}
-                <Check aria-hidden="true" className="absolute right-inset-sm text-brand" />
+                <Check aria-hidden="true" className="ml-auto" />
             </>
         ) : (
             children
@@ -84,9 +84,9 @@ const DropdownMenuCheckboxItem = React.forwardRef<
     React.ElementRef<typeof MenuPrimitive.CheckboxItem>,
     React.ComponentPropsWithoutRef<typeof MenuPrimitive.CheckboxItem>
 >(({ className, children, ...props }, ref) => (
-    <MenuPrimitive.CheckboxItem ref={ref} className={cn(itemBase, 'pr-8', className)} {...props}>
+    <MenuPrimitive.CheckboxItem ref={ref} className={cn(itemBase, className)} {...props}>
         {children}
-        <MenuPrimitive.ItemIndicator className="absolute right-inset-sm text-brand">
+        <MenuPrimitive.ItemIndicator className="ml-auto">
             <Check aria-hidden="true" />
         </MenuPrimitive.ItemIndicator>
     </MenuPrimitive.CheckboxItem>
@@ -98,9 +98,9 @@ const DropdownMenuRadioItem = React.forwardRef<
     React.ElementRef<typeof MenuPrimitive.RadioItem>,
     React.ComponentPropsWithoutRef<typeof MenuPrimitive.RadioItem>
 >(({ className, children, ...props }, ref) => (
-    <MenuPrimitive.RadioItem ref={ref} className={cn(itemBase, 'pr-8', className)} {...props}>
+    <MenuPrimitive.RadioItem ref={ref} className={cn(itemBase, className)} {...props}>
         {children}
-        <MenuPrimitive.ItemIndicator className="absolute right-inset-sm text-brand">
+        <MenuPrimitive.ItemIndicator className="ml-auto">
             <Check aria-hidden="true" />
         </MenuPrimitive.ItemIndicator>
     </MenuPrimitive.RadioItem>
@@ -128,11 +128,7 @@ const DropdownMenuSeparator = React.forwardRef<
     React.ElementRef<typeof MenuPrimitive.Separator>,
     React.ComponentPropsWithoutRef<typeof MenuPrimitive.Separator>
 >(({ className, ...props }, ref) => (
-    <MenuPrimitive.Separator
-        ref={ref}
-        className={cn('-mx-inset-2xs my-1 h-px bg-border', className)}
-        {...props}
-    />
+    <MenuPrimitive.Separator ref={ref} className={cn('h-px bg-border', className)} {...props} />
 ));
 DropdownMenuSeparator.displayName = 'DropdownMenuSeparator';
 

@@ -10,13 +10,13 @@ const avatarVariants = cva(
     {
         variants: {
             size: {
-                xs: 'size-6 text-2xs',
-                sm: 'size-8 text-xs',
-                md: 'size-10 text-xs',
-                lg: 'size-12 text-sm',
-                xl: 'size-16 text-base',
+                xs: "size-avatar-xs text-2xs [&_svg:not([class*='size-'])]:size-icon-xs",
+                sm: "size-avatar-sm text-xs [&_svg:not([class*='size-'])]:size-icon-xs",
+                md: "size-avatar-md text-xs [&_svg:not([class*='size-'])]:size-icon-sm",
+                lg: "size-avatar-lg text-sm [&_svg:not([class*='size-'])]:size-icon-md",
+                xl: "size-avatar-xl text-lg [&_svg:not([class*='size-'])]:size-icon-lg",
             },
-            shape: { circle: 'rounded-full', square: 'rounded-md' },
+            shape: { circle: 'rounded-full', square: 'rounded-lg' },
         },
         defaultVariants: { size: 'md', shape: 'circle' },
     },
@@ -36,7 +36,13 @@ const statusLabels = {
     offline: 'Desconectado',
 } as const;
 
-const statusSizes = { xs: 'size-1.5', sm: 'size-2', md: 'size-2.5', lg: 'size-3', xl: 'size-4' };
+const statusSizes = {
+    xs: 'size-avatar-status-xs',
+    sm: 'size-avatar-status-sm',
+    md: 'size-avatar-status-md',
+    lg: 'size-avatar-status-lg',
+    xl: 'size-avatar-status-xl',
+};
 
 export interface AvatarProps
     extends
@@ -54,11 +60,12 @@ export interface AvatarProps
  * <Avatar><AvatarImage src={user.image} alt={user.name} /><AvatarFallback>JM</AvatarFallback></Avatar>
  */
 const Avatar = React.forwardRef<React.ElementRef<typeof AvatarPrimitive.Root>, AvatarProps>(
-    ({ className, size, shape, status, children, ...props }, ref) => {
+    ({ className, size, shape, status, style, children, ...props }, ref) => {
         const root = (
             <AvatarPrimitive.Root
                 ref={ref}
                 className={cn(avatarVariants({ size, shape }), !status && className)}
+                style={status ? undefined : style}
                 {...props}
             >
                 {children}
@@ -66,13 +73,14 @@ const Avatar = React.forwardRef<React.ElementRef<typeof AvatarPrimitive.Root>, A
         );
         if (!status) return root;
         return (
-            <span className={cn('relative inline-flex shrink-0', className)}>
+            <span className={cn('relative inline-flex shrink-0', className)} style={style}>
                 {root}
                 <span
                     role="img"
                     aria-label={statusLabels[status]}
                     className={cn(
-                        'absolute right-0 bottom-0 rounded-full ring-2 ring-background',
+                        'absolute rounded-full ring-1 ring-border',
+                        shape === 'square' ? '-right-0.5 -bottom-0.5' : 'right-0 bottom-0',
                         statusColors[status],
                         statusSizes[size ?? 'md'],
                     )}
@@ -144,18 +152,19 @@ const AvatarGroup = React.forwardRef<HTMLDivElement, AvatarGroupProps>(
             <div
                 ref={ref}
                 role="group"
-                className={cn('flex items-center', overlap[size], className)}
+                className={cn('isolate flex items-center', overlap[size], className)}
                 {...props}
             >
-                {visible.map((child) =>
+                {visible.map((child, i) =>
                     React.cloneElement(child as React.ReactElement<AvatarProps>, {
                         size,
-                        className: cn('border-background', (child.props as AvatarProps).className),
+                        // El primero queda encima de los demás.
+                        style: { ...(child.props as AvatarProps).style, zIndex: items.length - i },
                     }),
                 )}
                 {rest > 0 && (
-                    <Avatar size={size} className="border-background" aria-label={`${rest} más`}>
-                        <AvatarFallback>+{rest}</AvatarFallback>
+                    <Avatar size={size} aria-label={`${rest} más`}>
+                        <AvatarFallback className="text-foreground">+{rest}</AvatarFallback>
                     </Avatar>
                 )}
             </div>

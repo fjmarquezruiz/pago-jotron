@@ -100,6 +100,7 @@ export function CheckoutSummary({
                                         value={String(option.id)}
                                     />
                                     <Label
+                                        tone="control"
                                         htmlFor={inputId}
                                         className="flex-col items-start justify-center gap-0 text-sm max-md:min-h-control-lg"
                                     >

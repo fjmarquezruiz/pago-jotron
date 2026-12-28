@@ -83,7 +83,11 @@ export function PaymentAddressSection({
                     checked={billingSameAsShipping}
                     onCheckedChange={(checked) => onBillingSameChange(checked === true)}
                 />
-                <Label htmlFor="pago-facturacion-igual" className="max-md:min-h-control-lg">
+                <Label
+                    tone="control"
+                    htmlFor="pago-facturacion-igual"
+                    className="max-md:min-h-control-lg"
+                >
                     La dirección de facturación es la misma que la de envío
                 </Label>
             </div>

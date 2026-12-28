@@ -103,44 +103,58 @@ const CodeBlock = React.forwardRef<HTMLDivElement, CodeBlockProps>(
             <div
                 ref={ref}
                 className={cn(
-                    'overflow-hidden border border-border bg-muted text-sm',
-                    inline ? 'rounded-sm' : 'rounded-lg',
+                    'relative overflow-hidden border border-border bg-muted text-sm has-[pre:focus-visible]:outline-2 has-[pre:focus-visible]:outline-offset-2 has-[pre:focus-visible]:outline-ring',
+                    inline ? 'rounded-sm' : 'rounded-xl',
                     className,
                 )}
                 {...props}
             >
-                {!inline && (language || copyable) && (
-                    <div className="flex items-center justify-between border-b border-border py-1 pr-1 pl-inset-sm">
-                        <span className="font-mono text-xs text-muted-foreground">{language}</span>
-                        {copyable && (
-                            <IconButton
-                                size="xs"
-                                variant="ghost"
-                                aria-label={copied ? 'Copiado' : 'Copiar código'}
-                                onClick={copy}
-                            >
-                                {copied ? <Check /> : <Copy />}
-                            </IconButton>
-                        )}
+                {!inline && language && (
+                    <div className="border-b border-border px-inset-lg py-inset-sm font-mono text-xs tracking-normal">
+                        {language}
                     </div>
                 )}
+                {!inline && copyable && (
+                    <IconButton
+                        size="sm"
+                        variant="ghost"
+                        aria-label="Copiar código"
+                        onClick={copy}
+                        className={cn(
+                            'absolute top-2 right-2 z-10 max-md:top-0 max-md:right-0',
+                            !language && 'bg-muted',
+                        )}
+                    >
+                        {copied ? <Check /> : <Copy />}
+                    </IconButton>
+                )}
+                <span aria-live="polite" className="sr-only">
+                    {copied ? 'Copiado' : ''}
+                </span>
                 <pre
+                    tabIndex={inline ? undefined : 0}
                     className={cn(
-                        'overflow-x-auto font-mono',
-                        inline ? 'px-inset-xs py-0.5 leading-5' : 'p-inset-sm leading-6',
+                        'flex font-mono leading-5 tracking-normal outline-none',
+                        inline
+                            ? 'overflow-x-auto px-inset-xs py-0.5'
+                            : 'max-h-60 overflow-auto px-inset-lg py-inset-md',
                     )}
                 >
+                    {showLineNumbers && (
+                        <span
+                            aria-hidden="true"
+                            className="pr-8 text-right text-foreground/60 select-none"
+                        >
+                            {lines.map((_, n) => (
+                                <span key={n} className="block">
+                                    {n + 1}
+                                </span>
+                            ))}
+                        </span>
+                    )}
                     <code>
                         {lines.map((line, n) => (
                             <span key={n} className="block">
-                                {showLineNumbers && (
-                                    <span
-                                        aria-hidden="true"
-                                        className="mr-4 inline-block w-6 text-right text-muted-foreground select-none"
-                                    >
-                                        {n + 1}
-                                    </span>
-                                )}
                                 {tokenize(line).map((t, k) => (
                                     <span key={k} className={tokenClass[t.type]}>
                                         {t.text}

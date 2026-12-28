@@ -2,8 +2,9 @@
 
 import * as React from 'react';
 import { Collapsible, Slot } from 'radix-ui';
-import { ChevronDown, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
+import { ChevronRight, MoveLeft, MoveRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { IconButton } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
 type SidebarVariant = 'default' | 'admin';
@@ -31,7 +32,8 @@ export interface SidebarProps extends React.HTMLAttributes<HTMLElement> {
 }
 
 /**
- * Navegación lateral del panel de administración (Figma: Sidebar). Mide 256 px,
+ * Navegación lateral del panel de administración (Figma: Sidebar). Mide 260 px
+ * (256 la variante `admin`),
  * o 64 px plegada.
  *
  * @example
@@ -59,8 +61,8 @@ const Sidebar = React.forwardRef<HTMLElement, SidebarProps>(
                     'flex h-full flex-col border-r border-sidebar-border text-sidebar-foreground transition-[width]',
                     variant === 'admin'
                         ? 'gap-gap-xl bg-muted px-inset-xl py-inset-2xl'
-                        : 'bg-sidebar',
-                    collapsed ? 'w-16' : 'w-64',
+                        : 'bg-background',
+                    collapsed ? 'w-16' : variant === 'admin' ? 'w-64' : 'w-65',
                     className,
                 )}
                 {...props}
@@ -71,21 +73,22 @@ const Sidebar = React.forwardRef<HTMLElement, SidebarProps>(
                 {variant !== 'admin' && (header || onCollapsedChange) && (
                     <div
                         className={cn(
-                            'flex h-16 shrink-0 items-center gap-gap-xs border-b border-sidebar-border',
-                            collapsed ? 'justify-center' : 'justify-between px-inset-md',
+                            'flex shrink-0 items-center gap-gap-xs py-inset-xs',
+                            collapsed ? 'justify-center' : 'justify-between px-inset-sm',
                         )}
                     >
                         {!(collapsed && onCollapsedChange) && header}
                         {onCollapsedChange && (
-                            <button
+                            <IconButton
                                 type="button"
+                                variant="ghost"
+                                size="xs"
                                 onClick={() => onCollapsedChange(!collapsed)}
                                 aria-label={collapsed ? 'Desplegar menú' : 'Plegar menú'}
                                 aria-expanded={!collapsed}
-                                className="inline-flex size-control-xs cursor-pointer items-center justify-center rounded-sm text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground [&_svg]:size-4"
                             >
-                                {collapsed ? <PanelLeftOpen /> : <PanelLeftClose />}
-                            </button>
+                                {collapsed ? <MoveRight /> : <MoveLeft />}
+                            </IconButton>
                         )}
                     </div>
                 )}
@@ -93,15 +96,15 @@ const Sidebar = React.forwardRef<HTMLElement, SidebarProps>(
                     aria-label="Panel"
                     className={cn(
                         'flex flex-1 flex-col overflow-y-auto',
-                        variant === 'admin' ? 'gap-gap-xs' : 'gap-gap-2xs p-inset-xs',
+                        variant === 'admin'
+                            ? 'gap-gap-xs'
+                            : cn('gap-1 py-inset-md', collapsed ? 'px-inset-xs' : 'px-inset-sm'),
                     )}
                 >
                     {children}
                 </nav>
                 {footer && variant !== 'admin' && (
-                    <div className="shrink-0 border-t border-sidebar-border p-inset-xs">
-                        {footer}
-                    </div>
+                    <div className="shrink-0 px-inset-sm py-inset-xs">{footer}</div>
                 )}
             </aside>
         </SidebarContext.Provider>
@@ -124,15 +127,18 @@ const SidebarGroupLabel = React.forwardRef<
 >(({ className, ...props }, ref) => {
     const { collapsed } = React.useContext(SidebarContext);
     return (
-        <p
-            ref={ref}
-            className={cn(
-                'px-inset-sm pt-inset-sm pb-1 text-xs font-medium text-muted-foreground',
-                collapsed && 'sr-only',
-                className,
-            )}
-            {...props}
-        />
+        <>
+            {collapsed && <hr aria-hidden="true" className="w-full border-border" />}
+            <p
+                ref={ref}
+                className={cn(
+                    'text-xs text-muted-foreground uppercase',
+                    collapsed && 'sr-only',
+                    className,
+                )}
+                {...props}
+            />
+        </>
     );
 });
 SidebarGroupLabel.displayName = 'SidebarGroupLabel';
@@ -142,8 +148,8 @@ export interface SidebarItemProps extends React.AnchorHTMLAttributes<HTMLAnchorE
     icon?: React.ReactNode;
     /** Página actual: añade `aria-current="page"` y el estilo de marca. */
     current?: boolean;
-    /** Nivel de anidación (1 o 2). El 2 se sangra y no lleva icono. */
-    level?: 1 | 2;
+    /** Nivel de anidación: 12, 28 y 44 px de sangrado. */
+    level?: 1 | 2 | 3;
     /** Contenido a la derecha (contador, badge). Se oculta plegada. */
     trailing?: React.ReactNode;
     /** Renderiza el hijo (por ejemplo `next/link`) en lugar de un `<a>`. */
@@ -163,8 +169,14 @@ const SidebarItem = React.forwardRef<HTMLAnchorElement, SidebarItemProps>(
         const label = child ? (child.props as { children?: React.ReactNode }).children : children;
         const content = (
             <>
-                {icon && (level === 1 || collapsed) && (
-                    <span aria-hidden="true" className="flex shrink-0 [&_svg]:size-4">
+                {icon && (
+                    <span
+                        aria-hidden="true"
+                        className={cn(
+                            'flex shrink-0',
+                            admin ? '[&_svg]:size-icon-xs' : '[&_svg]:size-icon-sm',
+                        )}
+                    >
                         {icon}
                     </span>
                 )}
@@ -189,16 +201,17 @@ const SidebarItem = React.forwardRef<HTMLAnchorElement, SidebarItemProps>(
                 className={cn(
                     admin
                         ? 'flex min-h-control-md w-full cursor-pointer items-center gap-gap-xs rounded-sm px-inset-lg py-inset-xs text-left text-sm font-medium transition-colors'
-                        : 'flex min-h-control-sm items-center gap-gap-xs rounded-lg px-inset-sm text-sm transition-colors',
-                    level === 2 && !collapsed && 'pl-9',
+                        : 'flex min-h-control-sm items-center gap-gap-xs rounded-lg px-inset-sm py-inset-xs text-xs font-medium transition-colors aria-disabled:pointer-events-none aria-disabled:bg-transparent aria-disabled:text-muted-foreground',
+                    level === 2 && !collapsed && 'pl-7',
+                    level === 3 && !collapsed && 'pl-11',
                     collapsed && 'justify-center px-0',
                     admin
                         ? current
                             ? 'bg-brand text-primary-foreground'
                             : 'text-muted-foreground hover:bg-secondary hover:text-foreground disabled:pointer-events-none disabled:opacity-50'
                         : current
-                          ? 'bg-brand-subtle font-medium text-brand'
-                          : 'text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
+                          ? 'bg-brand-subtle text-brand hover:bg-sidebar-accent'
+                          : 'text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground',
                     className,
                 )}
                 {...props}
@@ -249,27 +262,25 @@ function SidebarSubmenu({ label, icon, defaultOpen, current, children }: Sidebar
     const { collapsed } = React.useContext(SidebarContext);
     if (collapsed) return <>{children}</>;
     return (
-        <Collapsible.Root defaultOpen={defaultOpen} className="flex flex-col gap-gap-2xs">
+        <Collapsible.Root defaultOpen={defaultOpen} className="flex flex-col gap-1">
             <Collapsible.Trigger
                 className={cn(
-                    'group flex min-h-control-sm w-full cursor-pointer items-center gap-gap-xs rounded-lg px-inset-sm text-left text-sm transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
-                    current ? 'font-medium text-brand' : 'text-sidebar-foreground',
+                    'group flex min-h-control-sm w-full cursor-pointer items-center gap-gap-xs rounded-lg px-inset-sm py-inset-xs text-left text-xs font-medium transition-colors hover:bg-sidebar-accent',
+                    current ? 'text-brand' : 'text-muted-foreground hover:text-sidebar-foreground',
                 )}
             >
                 {icon && (
-                    <span aria-hidden="true" className="flex shrink-0 [&_svg]:size-4">
+                    <span aria-hidden="true" className="flex shrink-0 [&_svg]:size-icon-sm">
                         {icon}
                     </span>
                 )}
                 <span className="flex-1 truncate">{label}</span>
-                <ChevronDown
+                <ChevronRight
                     aria-hidden="true"
-                    className="size-4 shrink-0 text-muted-foreground transition-transform group-data-[state=open]:rotate-180"
+                    className="size-4 shrink-0 text-muted-foreground transition-transform group-data-[state=open]:rotate-90"
                 />
             </Collapsible.Trigger>
-            <Collapsible.Content className="flex flex-col gap-gap-2xs">
-                {children}
-            </Collapsible.Content>
+            <Collapsible.Content className="flex flex-col gap-1">{children}</Collapsible.Content>
         </Collapsible.Root>
     );
 }
