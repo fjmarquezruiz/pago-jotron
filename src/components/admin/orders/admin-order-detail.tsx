@@ -71,7 +71,7 @@ export function AdminOrderDetail({
             })}
             actions={buttons}
         >
-            <div className="grid items-start gap-12 lg:grid-cols-3">
+            <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-3">
                 <OrderStepper
                     admin
                     className="lg:col-span-3"

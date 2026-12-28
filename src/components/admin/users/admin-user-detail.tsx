@@ -86,7 +86,7 @@ export function AdminUserDetail({
                 />
             }
         >
-            <div className="grid items-start gap-12 lg:grid-cols-2">
+            <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-2">
                 <AdminOrderBox title="Información personal" titleId="admin-user-info-title">
                     <dl className="flex flex-col gap-gap-md">
                         <Field label="Nombre" value={user.name} />
