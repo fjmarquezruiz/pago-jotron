@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import { Minus, Plus } from 'lucide-react';
+import { snapToStep } from '@/lib/number-step';
 import { cn } from '@/lib/utils';
 import { inputVariants } from '@/components/ui/input';
 
@@ -19,8 +20,14 @@ export interface NumberInputProps extends Omit<
 
 /**
  * Campo numérico con botones de restar y sumar (Figma: NumberInput).
- * Pensado para la cantidad del carrito: el valor siempre queda entre `min` y `max`.
+ * Pensado para la cantidad del carrito: `onValueChange` solo recibe valores válidos (entre `min` y
+ * `max`, en un `step`). Mientras se escribe, el campo puede quedar vacío o a medias; al salir o al
+ * pulsar Intro se ajusta al valor válido más cercano y, si está vacío, vuelve al que tenía.
+ *
  * Ocupa el ancho del contenedor; para fijarlo, usa `className`.
+ *
+ * Los botones son cuadrados de la altura del campo y llegan al borde. En Figma miden 24 px y van
+ * separados por el relleno del campo, lo que dejaba los signos lejos del borde y poco sitio al número.
  *
  * @example
  * <NumberInput aria-label="Cantidad" value={qty} onValueChange={setQty} min={1} max={stock} />
@@ -36,60 +43,90 @@ const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
             size = 'md',
             className,
             disabled,
+            onBlur,
+            onKeyDown,
             ...props
         },
         ref,
     ) => {
-        const clamp = (n: number) => Math.min(max, Math.max(min, n));
-        const btn =
-            'flex size-control-xxs shrink-0 cursor-pointer items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-accent disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent max-md:h-full max-md:w-control-lg [&_svg]:size-icon-3xs';
+        /** Lo que se está escribiendo; `null` cuando el campo muestra `value`. */
+        const [draft, setDraft] = React.useState<string | null>(null);
+        const range = { min, max, step };
+
+        const change = (next: number) => {
+            if (next !== value) onValueChange(next);
+        };
+
+        const type = (text: string) => {
+            const n = text === '' ? NaN : Number(text);
+            if (n > max) {
+                setDraft(null);
+                change(snapToStep(n, range));
+                return;
+            }
+            setDraft(text);
+            // Un número a medias («1» de camino a «15» con mínimo 10) espera a salir del campo.
+            if (snapToStep(n, range) === n) change(n);
+        };
+
+        const commit = () => {
+            if (draft === null) return;
+            setDraft(null);
+            if (draft !== '') change(snapToStep(Number(draft), range));
+        };
+
+        const stepButton = (label: string, direction: 1 | -1, icon: React.ReactNode) => {
+            const atLimit = direction === 1 ? value >= max : value <= min;
+            const name = props['aria-label'];
+            return (
+                <button
+                    type="button"
+                    className="flex aspect-square h-full shrink-0 cursor-pointer items-center justify-center text-muted-foreground transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:hover:bg-transparent aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:hover:bg-transparent [&_svg]:size-icon-3xs"
+                    onClick={() => {
+                        if (!atLimit) change(snapToStep(value + direction * step, range));
+                    }}
+                    disabled={disabled}
+                    // En el límite no se usa `disabled`: el botón perdería el foco del teclado.
+                    aria-disabled={(!disabled && atLimit) || undefined}
+                    aria-label={name ? `${label}: ${name}` : label}
+                >
+                    {icon}
+                </button>
+            );
+        };
+
         return (
             <div
                 className={cn(
                     inputVariants({ size }),
-                    'flex w-full items-center gap-gap-xs overflow-hidden has-focus-visible:border-ring has-focus-visible:ring-1 has-focus-visible:ring-ring has-aria-invalid:border-destructive',
+                    'flex w-full items-center overflow-hidden px-0 has-aria-invalid:border-destructive has-[input:focus-visible]:border-ring has-[input:focus-visible]:ring-1 has-[input:focus-visible]:ring-ring',
                     disabled && 'bg-muted',
                     className,
                 )}
             >
-                <button
-                    type="button"
-                    className={btn}
-                    onClick={() => onValueChange(clamp(value - step))}
-                    disabled={disabled || value <= min}
-                    aria-label="Restar"
-                >
-                    <Minus aria-hidden="true" />
-                </button>
+                {stepButton('Restar', -1, <Minus aria-hidden="true" />)}
                 <input
                     ref={ref}
                     type="number"
-                    inputMode="numeric"
-                    role="spinbutton"
-                    aria-valuemin={min}
-                    aria-valuemax={Number.isFinite(max) ? max : undefined}
-                    aria-valuenow={value}
-                    value={value}
+                    inputMode={Number.isInteger(step) ? 'numeric' : 'decimal'}
+                    value={draft ?? value}
                     min={min}
                     max={Number.isFinite(max) ? max : undefined}
                     step={step}
                     disabled={disabled}
-                    onChange={(e) => {
-                        const n = Number(e.target.value);
-                        if (!Number.isNaN(n)) onValueChange(clamp(n));
+                    onChange={(e) => type(e.target.value)}
+                    onBlur={(e) => {
+                        commit();
+                        onBlur?.(e);
                     }}
-                    className="min-w-0 flex-1 [appearance:textfield] bg-transparent text-center tabular-nums outline-none disabled:text-muted-foreground max-md:h-full [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                    onKeyDown={(e) => {
+                        if (e.key === 'Enter') commit();
+                        onKeyDown?.(e);
+                    }}
+                    className="h-full min-w-0 flex-1 [appearance:textfield] bg-transparent text-center tabular-nums outline-none disabled:text-muted-foreground [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                     {...props}
                 />
-                <button
-                    type="button"
-                    className={btn}
-                    onClick={() => onValueChange(clamp(value + step))}
-                    disabled={disabled || value >= max}
-                    aria-label="Sumar"
-                >
-                    <Plus aria-hidden="true" />
-                </button>
+                {stepButton('Sumar', 1, <Plus aria-hidden="true" />)}
             </div>
         );
     },
