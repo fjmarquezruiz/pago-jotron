@@ -2,7 +2,7 @@
  * Consultas de lectura del catálogo de productos del panel (CU9): el listado con filtros, el
  * producto para el formulario y las opciones de los selectores.
  */
-import { and, asc, count, desc, eq, inArray, sql, type SQL } from 'drizzle-orm';
+import { and, asc, count, desc, eq, inArray, type SQL } from 'drizzle-orm';
 import { db } from '@/db';
 import {
     categories,
@@ -19,7 +19,8 @@ import {
     wineries,
 } from '@/db/schema';
 import type { AdminProductFilters } from '@/lib/admin/products';
-import { LIKE_ESCAPE, searchPattern } from '@/lib/catalog/search';
+import { searchPattern } from '@/lib/catalog/search';
+import { likeEscaped } from './like';
 
 /** `WHERE` del listado: tipología, D.O., bodega, estado de venta y búsqueda por nombre. */
 function adminProductsCondition({
@@ -35,10 +36,7 @@ function adminProductsCondition({
     if (wineryId) conditions.push(eq(products.wineryId, wineryId));
     if (status) conditions.push(eq(products.isBlocked, status === 'Bloqueado'));
     const pattern = searchPattern(q);
-    if (pattern)
-        conditions.push(
-            sql`${products.name} like ${pattern} escape ${sql.raw(`'${LIKE_ESCAPE}'`)}`,
-        );
+    if (pattern) conditions.push(likeEscaped(products.name, pattern));
     return conditions.length > 0 ? and(...conditions) : undefined;
 }
 

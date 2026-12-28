@@ -1,8 +1,9 @@
-import { and, desc, eq, gte, lt, or, sql, type SQL, type SQLWrapper } from 'drizzle-orm';
+import { and, desc, eq, gte, lt, or, sql, type SQL } from 'drizzle-orm';
 import { db } from '@/db';
 import { cancellationTypes, invoices, orders, orderStatuses, users } from '@/db/schema';
 import { parseOrderSearch, type AdminOrderFilters } from '@/lib/admin/orders';
-import { searchPattern, LIKE_ESCAPE } from '@/lib/catalog/search';
+import { searchPattern } from '@/lib/catalog/search';
+import { likeEscaped } from './like';
 import { CUSTOMER_CANCELLATION_DESCRIPTION } from '@/lib/orders/cancellation';
 import type { InvoiceDocument } from '@/lib/invoices/types';
 import { adminOrderQuery, orderLinesQuery } from './queries';
@@ -12,11 +13,6 @@ function nextDay(isoDate: string): string {
     const date = new Date(`${isoDate}T00:00:00Z`);
     date.setUTCDate(date.getUTCDate() + 1);
     return date.toISOString().slice(0, 10);
-}
-
-/** `columna like patrón escape '!'` (ver `LIKE_ESCAPE`). */
-function likeEscaped(column: SQLWrapper, pattern: string): SQL {
-    return sql`${column} like ${pattern} escape ${sql.raw(`'${LIKE_ESCAPE}'`)}`;
 }
 
 /** `WHERE` del listado: estado, fechas y búsqueda por número o por correo del cliente. */

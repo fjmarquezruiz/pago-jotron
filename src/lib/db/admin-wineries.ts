@@ -3,17 +3,15 @@ import { db } from '@/db';
 import { outerColumn } from '@/lib/db/outer-column';
 import { products, wineries } from '@/db/schema';
 import type { AdminWineryFilters } from '@/lib/admin/wineries';
-import { LIKE_ESCAPE, searchPattern } from '@/lib/catalog/search';
+import { searchPattern } from '@/lib/catalog/search';
+import { likeEscaped } from './like';
 
 /** `WHERE` del listado: ciudad exacta y búsqueda por nombre. */
 function adminWineriesCondition({ region, q }: AdminWineryFilters): SQL | undefined {
     const conditions: SQL[] = [];
     if (region) conditions.push(eq(wineries.city, region));
     const pattern = searchPattern(q);
-    if (pattern)
-        conditions.push(
-            sql`${wineries.name} like ${pattern} escape ${sql.raw(`'${LIKE_ESCAPE}'`)}`,
-        );
+    if (pattern) conditions.push(likeEscaped(wineries.name, pattern));
     return conditions.length > 0 ? and(...conditions) : undefined;
 }
 

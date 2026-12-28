@@ -4,7 +4,8 @@ import { outerColumn } from '@/lib/db/outer-column';
 import { grapes, productGrapes, products, typologies, wineries } from '@/db/schema';
 import type { AdminGrapeFilters } from '@/lib/admin/grapes';
 import type { CatalogTx } from '@/lib/admin/catalog-api';
-import { LIKE_ESCAPE, searchPattern } from '@/lib/catalog/search';
+import { searchPattern } from '@/lib/catalog/search';
+import { likeEscaped } from './like';
 
 /** Productos que usan la uva: cuenta de `product_grapes` (una fila por producto y uva). */
 const wineCount =
@@ -17,8 +18,7 @@ function adminGrapesCondition({ color, q }: AdminGrapeFilters): SQL | undefined 
     const conditions: SQL[] = [];
     if (color) conditions.push(eq(grapes.color, color));
     const pattern = searchPattern(q);
-    if (pattern)
-        conditions.push(sql`${grapes.name} like ${pattern} escape ${sql.raw(`'${LIKE_ESCAPE}'`)}`);
+    if (pattern) conditions.push(likeEscaped(grapes.name, pattern));
     return conditions.length > 0 ? and(...conditions) : undefined;
 }
 
