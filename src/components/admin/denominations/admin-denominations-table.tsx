@@ -116,7 +116,7 @@ export function AdminDenominationsTable({
                     {
                         key: 'status',
                         header: 'Estado',
-                        width: 'w-30',
+                        width: 'w-42',
                         align: 'center',
                         cell: (row) => <SalesStatusBadge isBlocked={row.isBlocked} />,
                     },
