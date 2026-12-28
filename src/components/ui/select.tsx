@@ -4,6 +4,7 @@ import * as React from 'react';
 import { Select as SelectPrimitive } from 'radix-ui';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { Check, ChevronDown, ChevronUp, X } from 'lucide-react';
+import { IconButton } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { cn } from '@/lib/utils';
 import { controlBase } from '@/components/ui/input';
@@ -25,24 +26,40 @@ const SelectValue = SelectPrimitive.Value;
 const selectTriggerVariants = cva(
     cn(
         controlBase,
-        'flex cursor-pointer items-center justify-between gap-gap-xs text-left data-placeholder:text-muted-foreground data-[state=open]:border-ring [&>span]:truncate',
+        'group/select flex cursor-pointer items-center justify-between gap-gap-xs text-left data-placeholder:text-muted-foreground data-[state=open]:border-ring [&>span]:truncate',
     ),
     {
         variants: {
             size: {
                 xs: 'h-control-xs px-inset-sm text-xs',
-                sm: 'h-control-sm px-inset-md text-sm',
+                sm: 'h-control-sm px-inset-sm text-sm',
                 md: 'h-control-md px-inset-lg text-sm',
                 lg: 'h-control-lg px-inset-xl text-base',
             },
             variant: {
                 default: '',
-                compact: 'w-auto',
+                compact: 'w-auto font-medium',
             },
         },
         defaultVariants: { size: 'md', variant: 'default' },
     },
 );
+
+/** Iconos y spinner del campo: 16 px en xs y sm, 20 en md y lg. */
+const fieldIcon = {
+    xs: 'size-icon-xs',
+    sm: 'size-icon-xs',
+    md: 'size-icon-sm',
+    lg: 'size-icon-sm',
+} as const;
+
+/** Distancia del botón de vaciar al borde: margen del campo + flecha + separación. */
+const clearPosition = {
+    xs: 'right-[calc(var(--inset-sm)+1rem+var(--gap-xs))]',
+    sm: 'right-[calc(var(--inset-sm)+1rem+var(--gap-xs))]',
+    md: 'right-[calc(var(--inset-lg)+1.25rem+var(--gap-xs))]',
+    lg: 'right-[calc(var(--inset-xl)+1.25rem+var(--gap-xs))]',
+} as const;
 
 export interface SelectTriggerProps
     extends
@@ -50,6 +67,8 @@ export interface SelectTriggerProps
         VariantProps<typeof selectTriggerVariants> {
     /** Icono a la izquierda del valor (Figma: iconLeft). */
     startIcon?: React.ReactNode;
+    /** Icono de la derecha en lugar de la flecha (el reloj de `TimePicker`). */
+    endIcon?: React.ReactNode;
     /** Muestra un spinner en lugar de la flecha mientras cargan las opciones. */
     loading?: boolean;
     /** Si se pasa, añade un botón para vaciar la selección (Figma: clearable). */
@@ -65,7 +84,18 @@ const SelectTrigger = React.forwardRef<
     SelectTriggerProps
 >(
     (
-        { className, size, variant, startIcon, loading, onClear, disabled, children, ...props },
+        {
+            className,
+            size,
+            variant,
+            startIcon,
+            endIcon,
+            loading,
+            onClear,
+            disabled,
+            children,
+            ...props
+        },
         ref,
     ) => (
         <div className={cn('relative', variant === 'compact' ? 'inline-flex' : 'flex w-full')}>
@@ -73,13 +103,22 @@ const SelectTrigger = React.forwardRef<
                 ref={ref}
                 disabled={disabled || loading}
                 aria-busy={loading || undefined}
-                className={cn(selectTriggerVariants({ size, variant }), className)}
+                className={cn(
+                    selectTriggerVariants({ size, variant }),
+                    loading && 'disabled:bg-card disabled:text-foreground',
+                    className,
+                )}
                 {...props}
             >
                 {startIcon && (
                     <span
                         aria-hidden="true"
-                        className="flex shrink-0 text-muted-foreground [&_svg]:size-5"
+                        className={cn(
+                            'flex shrink-0 group-disabled/select:text-muted-foreground',
+                            size === 'xs' || size === 'sm'
+                                ? '[&_svg]:size-icon-xs'
+                                : '[&_svg]:size-icon-sm',
+                        )}
                     >
                         {startIcon}
                     </span>
@@ -87,25 +126,41 @@ const SelectTrigger = React.forwardRef<
                 <span className="flex-1 truncate">{children}</span>
                 {onClear && <span aria-hidden="true" className="w-6 shrink-0" />}
                 {loading ? (
-                    <Spinner size="sm" variant="neutral" label="Cargando opciones" />
+                    <Spinner
+                        size={size === 'xs' || size === 'sm' ? 'icon-xs' : 'icon-sm'}
+                        variant="neutral"
+                        label="Cargando opciones"
+                    />
+                ) : endIcon ? (
+                    <span aria-hidden="true" className="flex shrink-0 text-muted-foreground">
+                        {endIcon}
+                    </span>
                 ) : (
                     <SelectPrimitive.Icon asChild>
                         <ChevronDown
                             aria-hidden="true"
-                            className="size-5 shrink-0 text-muted-foreground"
+                            className={cn(
+                                'shrink-0 transition-transform group-disabled/select:text-muted-foreground group-data-[state=open]/select:rotate-180',
+                                fieldIcon[size ?? 'md'],
+                            )}
                         />
                     </SelectPrimitive.Icon>
                 )}
             </SelectPrimitive.Trigger>
             {onClear && !loading && !disabled && (
-                <button
+                <IconButton
                     type="button"
+                    variant="ghost"
+                    size="xxs"
                     onClick={onClear}
                     aria-label="Vaciar selección"
-                    className="absolute top-1/2 right-12 inline-flex -translate-y-1/2 cursor-pointer items-center justify-center rounded-sm p-0.5 text-muted-foreground hover:bg-accent hover:text-foreground [&_svg]:size-4"
+                    className={cn(
+                        'absolute top-1/2 -translate-y-1/2 text-muted-foreground max-md:size-control-xxs',
+                        clearPosition[size ?? 'md'],
+                    )}
                 >
                     <X />
-                </button>
+                </IconButton>
             )}
         </div>
     ),
@@ -160,16 +215,24 @@ SelectLabel.displayName = 'SelectLabel';
 /** Opción del selector (Figma: _SelectOption). La seleccionada lleva fondo de marca y check. */
 const SelectItem = React.forwardRef<
     React.ElementRef<typeof SelectPrimitive.Item>,
-    React.ComponentPropsWithoutRef<typeof SelectPrimitive.Item>
->(({ className, children, ...props }, ref) => (
+    React.ComponentPropsWithoutRef<typeof SelectPrimitive.Item> & {
+        /** Icono de 16 px antes del texto (Figma: showIcon). No se copia al campo. */
+        startIcon?: React.ReactNode;
+    }
+>(({ className, startIcon, children, ...props }, ref) => (
     <SelectPrimitive.Item
         ref={ref}
         className={cn(
-            'relative flex min-h-control-md w-full cursor-pointer items-center gap-gap-xs py-inset-xs pr-9 pl-inset-sm text-sm outline-none select-none data-disabled:pointer-events-none data-disabled:text-muted-foreground data-highlighted:bg-muted data-[state=checked]:bg-brand-subtle',
+            'relative flex min-h-control-md w-full cursor-pointer items-center gap-gap-xs py-inset-xs pr-[calc(var(--inset-sm)+1rem+var(--gap-xs))] pl-inset-sm text-sm outline-none select-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset data-disabled:pointer-events-none data-disabled:text-muted-foreground data-highlighted:bg-muted data-[state=checked]:bg-brand-subtle data-[state=checked]:text-brand',
             className,
         )}
         {...props}
     >
+        {startIcon && (
+            <span aria-hidden="true" className="flex shrink-0 [&_svg]:size-icon-xs">
+                {startIcon}
+            </span>
+        )}
         <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
         <span className="absolute right-inset-sm flex size-4 items-center justify-center text-brand">
             <SelectPrimitive.ItemIndicator>

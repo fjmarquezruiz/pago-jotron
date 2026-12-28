@@ -350,6 +350,7 @@ export function CheckoutDataContent({
                                         />
                                         <Label
                                             htmlFor="checkout-billing-same"
+                                            tone="control"
                                             className="text-sm font-medium max-md:min-h-control-lg"
                                         >
                                             La dirección de facturación es la misma que la de envío

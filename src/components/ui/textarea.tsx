@@ -6,10 +6,10 @@ import { controlBase } from '@/components/ui/input';
 const textareaVariants = cva(cn(controlBase, 'field-sizing-content resize-y'), {
     variants: {
         size: {
-            xs: 'min-h-16 px-inset-sm py-inset-xs text-xs',
-            sm: 'min-h-20 px-inset-md py-inset-xs text-sm',
-            md: 'min-h-24 px-inset-lg py-inset-sm text-sm',
-            lg: 'min-h-28 px-inset-xl py-inset-sm text-base',
+            xs: 'min-h-19 px-inset-sm py-inset-xs text-xs',
+            sm: 'min-h-25 px-inset-sm py-inset-xs text-sm',
+            md: 'min-h-32.5 px-inset-lg py-inset-sm text-sm',
+            lg: 'min-h-39.25 px-inset-xl py-inset-md text-base',
         },
     },
     defaultVariants: { size: 'md' },

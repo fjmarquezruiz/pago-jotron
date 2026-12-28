@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { CalendarDays } from 'lucide-react';
+import { Calendar as CalendarIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { controlBase } from '@/components/ui/input';
 import { Calendar, type CalendarProps } from '@/components/ui/calendar';
@@ -21,9 +21,16 @@ export interface DatePickerProps extends Pick<CalendarProps, 'min' | 'max'> {
 
 const sizes = {
     xs: 'h-control-xs px-inset-sm text-xs',
-    sm: 'h-control-sm px-inset-md text-sm',
+    sm: 'h-control-sm px-inset-sm text-sm',
     md: 'h-control-md px-inset-lg text-sm',
     lg: 'h-control-lg px-inset-xl text-base',
+};
+
+const iconSizes = {
+    xs: 'size-icon-2xs',
+    sm: 'size-icon-xs',
+    md: 'size-icon-sm',
+    lg: 'size-icon-sm',
 };
 
 /**
@@ -65,13 +72,18 @@ const DatePicker = React.forwardRef<HTMLButtonElement, DatePickerProps>(
                         {...aria}
                     >
                         {value ? new Intl.DateTimeFormat('es-ES').format(value) : placeholder}
-                        <CalendarDays
+                        <CalendarIcon
                             aria-hidden="true"
-                            className="size-5 shrink-0 text-muted-foreground"
+                            className={cn('shrink-0 text-muted-foreground', iconSizes[size])}
                         />
                     </button>
                 </PopoverTrigger>
-                <PopoverContent align="start" className="w-auto max-w-none">
+                <PopoverContent
+                    align="start"
+                    hasArrow={false}
+                    sideOffset={4}
+                    className="w-auto max-w-none p-inset-sm"
+                >
                     <Calendar
                         selected={value}
                         min={min}

@@ -86,7 +86,7 @@ export function FormExtrasShowcase() {
                 <Field>
                     <FieldLabel>Cantidad (ancho completo)</FieldLabel>
                     <FieldControl>
-                        <NumberInput fluid value={qty} onValueChange={setQty} min={1} max={12} />
+                        <NumberInput value={qty} onValueChange={setQty} min={1} max={12} />
                     </FieldControl>
                 </Field>
                 <Field>

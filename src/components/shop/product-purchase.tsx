@@ -90,7 +90,7 @@ export function ProductPurchase({ variants, children }: ProductPurchaseProps) {
                             aria-labelledby={selectorLabelId}
                             value={String(variant.id)}
                             onValueChange={selectVariant}
-                            className="gap-3"
+                            className="gap-3 data-[orientation=horizontal]:gap-x-3"
                         >
                             {variants.map((item) => (
                                 <RadioGroupItem
@@ -109,7 +109,6 @@ export function ProductPurchase({ variants, children }: ProductPurchaseProps) {
                         <FieldLabel className="text-muted-foreground">Cantidad</FieldLabel>
                         <FieldControl>
                             <NumberInput
-                                fluid
                                 value={quantity}
                                 onValueChange={setQuantity}
                                 min={1}

@@ -249,6 +249,7 @@ export function AddressFormFields({ layout = 'checkout' }: { layout?: AddressFor
                                         ref={type === ADDRESS_TYPES[0] ? field.ref : undefined}
                                     />
                                     <Label
+                                        tone="control"
                                         htmlFor={`new-address-type-${type}`}
                                         className="max-md:min-h-control-lg"
                                     >

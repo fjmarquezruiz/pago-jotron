@@ -4,13 +4,13 @@ import { cn } from '@/lib/utils';
 
 /** Estilos compartidos por Input, Textarea y el trigger de Select. */
 const controlBase =
-    'w-full min-w-0 rounded-sm border border-input bg-card text-foreground transition-colors placeholder:text-muted-foreground hover:border-foreground/50 focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:border-transparent disabled:bg-muted disabled:text-muted-foreground aria-invalid:border-destructive aria-invalid:focus-visible:ring-destructive';
+    'w-full min-w-0 rounded-sm border border-input bg-card text-foreground transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground aria-invalid:border-destructive aria-invalid:focus-visible:ring-destructive';
 
 const inputVariants = cva(controlBase, {
     variants: {
         size: {
             xs: 'h-control-xs px-inset-sm text-xs',
-            sm: 'h-control-sm px-inset-md text-sm',
+            sm: 'h-control-sm px-inset-sm text-sm',
             md: 'h-control-md px-inset-lg text-sm',
             lg: 'h-control-lg px-inset-xl text-base',
         },
@@ -18,11 +18,32 @@ const inputVariants = cva(controlBase, {
     defaultVariants: { size: 'md' },
 });
 
+/** Inicio del texto: margen del campo + icono + separación. */
 const iconPadding = {
-    xs: { start: 'pl-8', end: 'pr-8' },
-    sm: { start: 'pl-9', end: 'pr-9' },
-    md: { start: 'pl-11', end: 'pr-11' },
-    lg: { start: 'pl-13', end: 'pr-13' },
+    xs: {
+        start: 'pl-[calc(var(--inset-sm)+0.875rem+var(--gap-xs))]',
+        end: 'pr-[calc(var(--inset-sm)+0.875rem+var(--gap-xs))]',
+    },
+    sm: {
+        start: 'pl-[calc(var(--inset-sm)+1rem+var(--gap-xs))]',
+        end: 'pr-[calc(var(--inset-sm)+1rem+var(--gap-xs))]',
+    },
+    md: {
+        start: 'pl-[calc(var(--inset-lg)+1.25rem+var(--gap-xs))]',
+        end: 'pr-[calc(var(--inset-lg)+1.25rem+var(--gap-xs))]',
+    },
+    lg: {
+        start: 'pl-[calc(var(--inset-xl)+1.25rem+var(--gap-xs))]',
+        end: 'pr-[calc(var(--inset-xl)+1.25rem+var(--gap-xs))]',
+    },
+} as const;
+
+/** Distancia del icono al borde (la del texto) y tamaño del icono. */
+const iconSide = {
+    xs: 'px-inset-sm [&_svg]:size-icon-2xs',
+    sm: 'px-inset-sm [&_svg]:size-icon-xs',
+    md: 'px-inset-lg [&_svg]:size-icon-sm',
+    lg: 'px-inset-xl [&_svg]:size-icon-sm',
 } as const;
 
 export interface InputProps
@@ -61,16 +82,14 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
             />
         );
         if (!startIcon && !endIcon) return input;
-        const side = s === 'xs' ? 'px-inset-xs' : 'px-inset-sm';
         return (
             <div className={cn('relative w-full', className)}>
                 {startIcon && (
                     <span
                         aria-hidden="true"
                         className={cn(
-                            'pointer-events-none absolute inset-y-0 left-0 flex items-center text-muted-foreground [&_svg]:size-5',
-                            side,
-                            s === 'xs' && '[&_svg]:size-4',
+                            'pointer-events-none absolute inset-y-0 left-0 flex items-center text-muted-foreground',
+                            iconSide[s],
                         )}
                     >
                         {startIcon}
@@ -80,9 +99,8 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
                 {endIcon && (
                     <span
                         className={cn(
-                            'absolute inset-y-0 right-0 flex items-center text-muted-foreground [&_svg]:size-5',
-                            side,
-                            s === 'xs' && '[&_svg]:size-4',
+                            'absolute inset-y-0 right-0 flex items-center text-muted-foreground',
+                            iconSide[s],
                         )}
                     >
                         {endIcon}

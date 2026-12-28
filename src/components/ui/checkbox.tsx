@@ -7,14 +7,14 @@ import { Check, Minus } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const checkboxVariants = cva(
-    'peer inline-flex shrink-0 cursor-pointer items-center justify-center rounded-sm border border-input bg-card text-brand-foreground transition-colors hover:border-foreground/50 disabled:cursor-not-allowed disabled:border-transparent disabled:bg-muted aria-invalid:border-destructive data-[state=checked]:border-brand data-[state=checked]:bg-brand data-[state=indeterminate]:border-brand data-[state=indeterminate]:bg-brand disabled:data-[state=checked]:bg-muted disabled:data-[state=checked]:text-muted-foreground',
+    'peer inline-flex shrink-0 cursor-pointer items-center justify-center rounded-sm border border-input bg-card text-brand-foreground transition-colors hover:bg-brand-subtle disabled:cursor-not-allowed disabled:bg-muted aria-invalid:border-destructive data-[state=checked]:border-brand data-[state=checked]:bg-brand data-[state=indeterminate]:border-brand data-[state=indeterminate]:bg-brand aria-invalid:data-[state=checked]:border-destructive aria-invalid:data-[state=indeterminate]:border-destructive disabled:data-[state=checked]:border-input disabled:data-[state=checked]:bg-muted disabled:data-[state=checked]:text-muted-foreground disabled:data-[state=indeterminate]:border-input disabled:data-[state=indeterminate]:bg-muted disabled:data-[state=indeterminate]:text-muted-foreground',
     {
         variants: {
             size: {
-                xs: 'size-3.5 [&_svg]:size-2.5',
+                xs: 'size-3 [&_svg]:size-2.5',
                 sm: 'size-4 [&_svg]:size-3',
-                md: 'size-5 [&_svg]:size-3.5',
-                lg: 'size-6 [&_svg]:size-4',
+                md: 'size-5 [&_svg]:size-4',
+                lg: 'size-6 [&_svg]:size-5',
             },
         },
         defaultVariants: { size: 'sm' },
@@ -42,14 +42,9 @@ const Checkbox = React.forwardRef<React.ElementRef<typeof CheckboxPrimitive.Root
             {...props}
         >
             <CheckboxPrimitive.Indicator className="group flex items-center justify-center">
-                <Check
-                    aria-hidden="true"
-                    strokeWidth={3}
-                    className="group-data-[state=indeterminate]:hidden"
-                />
+                <Check aria-hidden="true" className="group-data-[state=indeterminate]:hidden" />
                 <Minus
                     aria-hidden="true"
-                    strokeWidth={3}
                     className="hidden group-data-[state=indeterminate]:block"
                 />
             </CheckboxPrimitive.Indicator>

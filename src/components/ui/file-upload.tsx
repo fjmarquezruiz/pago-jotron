@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { CircleCheck, CircleX, FileText, Upload, X } from 'lucide-react';
+import { File as FileIcon, Upload, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { IconButton } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
@@ -34,7 +34,37 @@ export interface FileUploadProps {
     onRemove?: () => void;
 }
 
-const zoneHeights = { xs: 'min-h-24', sm: 'min-h-32', md: 'min-h-40', lg: 'min-h-48' };
+/** Medidas de cada talla (Figma: size): alto, relleno, separación, icono y textos. */
+const zoneSizes = {
+    xs: {
+        zone: 'min-h-dropzone-xs gap-2 p-inset-sm',
+        icon: 'size-icon-xs',
+        title: 'text-xs',
+        text: 'text-xs',
+        hint: 'text-xs',
+    },
+    sm: {
+        zone: 'min-h-dropzone-sm gap-4 px-inset-md py-inset-lg',
+        icon: 'size-icon-sm',
+        title: 'text-sm',
+        text: 'text-xs',
+        hint: 'text-xs',
+    },
+    md: {
+        zone: 'min-h-dropzone-md gap-2 p-inset-lg',
+        icon: 'size-icon-md',
+        title: 'text-sm',
+        text: 'text-sm',
+        hint: 'text-xs',
+    },
+    lg: {
+        zone: 'min-h-dropzone-lg gap-2 p-inset-xl',
+        icon: 'size-icon-lg',
+        title: 'text-base',
+        text: 'text-sm',
+        hint: 'text-sm',
+    },
+} as const;
 
 /**
  * Zona para arrastrar o elegir archivos (Figma: FileUpload). Es un `label` que abre
@@ -64,18 +94,21 @@ function FileUpload({
     const autoId = React.useId();
     const inputId = id ?? autoId;
     const [dragging, setDragging] = React.useState(false);
+    const sizes = zoneSizes[size];
     if (file) {
         return (
             <div
                 className={cn(
-                    'flex flex-col items-center justify-center gap-gap-xs rounded-sm border border-input bg-card p-inset-lg text-center',
-                    zoneHeights[size],
+                    'flex flex-col items-center justify-center rounded-sm border border-input bg-card text-center',
+                    sizes.zone,
                     className,
                 )}
             >
-                <FileText aria-hidden="true" className="size-6 text-muted-foreground" />
-                <span className="text-sm font-medium break-all">{file.name}</span>
-                <span className="flex items-center gap-gap-xs text-sm text-muted-foreground">
+                <FileIcon aria-hidden="true" className={cn('text-brand', sizes.icon)} />
+                <span className={cn('font-medium break-all', sizes.title)}>{file.name}</span>
+                <span
+                    className={cn('flex items-center gap-gap-xs text-muted-foreground', sizes.text)}
+                >
                     {formatBytes(file.size)}
                     {onRemove && (
                         <button
@@ -91,6 +124,7 @@ function FileUpload({
         );
     }
     const blocked = disabled || loading;
+    const hasError = invalid || !!error;
     return (
         <label
             htmlFor={inputId}
@@ -105,33 +139,62 @@ function FileUpload({
                 if (!blocked) onFiles(Array.from(e.dataTransfer.files));
             }}
             className={cn(
-                'flex cursor-pointer flex-col items-center justify-center gap-gap-xs rounded-sm border border-dashed border-input bg-card p-inset-lg text-center transition-colors hover:border-foreground/50 has-focus-visible:border-ring has-focus-visible:ring-1 has-focus-visible:ring-ring',
-                zoneHeights[size],
-                dragging && 'border-brand bg-brand-subtle',
-                (invalid || error) && 'border-destructive',
+                'group flex cursor-pointer flex-col items-center justify-center rounded-sm border border-dashed border-input bg-card text-center transition-colors has-focus-visible:border-ring has-focus-visible:ring-1 has-focus-visible:ring-ring',
+                sizes.zone,
+                !blocked && !hasError && 'hover:border-solid hover:bg-brand-subtle',
+                dragging && 'border-solid bg-brand-subtle',
+                hasError && 'border-destructive',
                 loading && 'cursor-progress',
-                disabled && 'cursor-not-allowed border-transparent bg-muted opacity-60',
+                disabled && 'cursor-not-allowed bg-muted',
                 className,
             )}
         >
             {loading ? (
-                <Spinner size="md" variant="brand" label="Subiendo archivo" />
+                <Spinner size="sm" variant="neutral" label="Subiendo archivo" />
             ) : (
-                <Upload aria-hidden="true" className="size-6 text-muted-foreground" />
-            )}
-            <span
-                className={cn('text-sm font-medium', error && 'text-destructive')}
-                role={error ? 'alert' : undefined}
-                aria-live={loading ? 'polite' : undefined}
-            >
-                {loading ? 'Subiendo archivo…' : (error ?? title)}
-            </span>
-            {!loading && !error && (
-                <span className="text-sm text-muted-foreground">
-                    o <span className="text-link underline underline-offset-4">{actionText}</span>
+                <span
+                    aria-hidden="true"
+                    className={cn(
+                        'flex items-center justify-center rounded-full text-muted-foreground transition-colors',
+                        // En sm el icono va dentro de un círculo de 48 px.
+                        size === 'sm' && 'size-12',
+                        size === 'sm' &&
+                            (disabled
+                                ? 'border border-border'
+                                : hasError
+                                  ? 'bg-destructive-subtle'
+                                  : 'bg-muted'),
+                        hasError && 'text-destructive',
+                        disabled && 'text-muted-foreground opacity-40',
+                        !blocked &&
+                            !hasError &&
+                            (size === 'sm'
+                                ? 'group-hover:bg-brand group-hover:text-brand-subtle'
+                                : 'group-hover:text-brand'),
+                        dragging && (size === 'sm' ? 'bg-brand text-brand-subtle' : 'text-brand'),
+                    )}
+                >
+                    <Upload className={sizes.icon} />
                 </span>
             )}
-            {hint && <span className="text-xs text-muted-foreground">{hint}</span>}
+            <span className="flex flex-col gap-1">
+                <span
+                    className={cn(
+                        'font-medium',
+                        sizes.title,
+                        error && 'text-destructive',
+                        disabled && 'text-muted-foreground',
+                    )}
+                    role={error ? 'alert' : undefined}
+                    aria-live={loading ? 'polite' : undefined}
+                >
+                    {loading ? 'Subiendo archivo…' : (error ?? title)}
+                </span>
+                {!loading && !error && (
+                    <span className={cn('text-muted-foreground', sizes.text)}>o {actionText}</span>
+                )}
+                {hint && <span className={cn('text-muted-foreground', sizes.hint)}>{hint}</span>}
+            </span>
             <input
                 id={inputId}
                 type="file"
@@ -159,6 +222,7 @@ export interface FileItemProps {
     progress?: number;
     error?: string;
     onRemove?: () => void;
+    disabled?: boolean;
     className?: string;
 }
 
@@ -183,38 +247,45 @@ function FileItem({
     progress,
     error,
     onRemove,
+    disabled = false,
     className,
 }: FileItemProps) {
     const statusText = {
-        default: formatBytes(size),
-        uploading: `${formatBytes(size)} · Subiendo…`,
-        success: `${formatBytes(size)} · Subido`,
+        default: undefined,
+        uploading: progress === undefined ? 'Subiendo…' : `Subiendo… ${progress} %`,
+        success: 'Subido',
         error: error ?? 'No se ha podido subir',
+    }[status];
+    const statusColor = {
+        default: 'text-muted-foreground',
+        uploading: 'text-muted-foreground',
+        success: 'text-success',
+        error: 'text-destructive',
     }[status];
     return (
         <div
             className={cn(
-                'flex items-center gap-gap-sm rounded-sm border bg-card px-inset-md py-inset-sm',
+                'flex min-h-control-xl items-center gap-gap-sm rounded-lg border bg-card px-inset-md py-inset-sm transition-colors',
                 status === 'error' && 'border-destructive',
+                disabled
+                    ? 'border-input bg-muted'
+                    : cn('hover:bg-accent', status !== 'error' && 'hover:border-input'),
                 className,
             )}
         >
-            {status === 'success' ? (
-                <CircleCheck aria-hidden="true" className="size-5 shrink-0 text-success" />
-            ) : status === 'error' ? (
-                <CircleX aria-hidden="true" className="size-5 shrink-0 text-destructive" />
-            ) : (
-                <FileText aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />
-            )}
-            <div className="flex min-w-0 flex-1 flex-col gap-gap-2xs">
-                <span className="truncate text-sm font-medium">{name}</span>
+            <FileIcon aria-hidden="true" className={cn('size-icon-sm shrink-0', statusColor)} />
+            <div className="flex min-w-0 flex-1 flex-col gap-1">
                 <span
                     className={cn(
-                        'text-xs',
-                        status === 'error' ? 'text-destructive' : 'text-muted-foreground',
+                        'truncate text-sm font-medium',
+                        disabled && 'text-muted-foreground',
                     )}
                 >
-                    {statusText}
+                    {name}
+                </span>
+                <span className="flex gap-gap-xs text-xs">
+                    <span className="shrink-0 text-muted-foreground">{formatBytes(size)}</span>
+                    {statusText && <span className={statusColor}>{statusText}</span>}
                 </span>
                 {status === 'uploading' && (
                     <Progress value={progress} size="sm" aria-label={`Subiendo ${name}`} />
@@ -225,9 +296,10 @@ function FileItem({
                     aria-label={`Quitar ${name}`}
                     variant="ghost"
                     size="xs"
+                    disabled={disabled}
                     onClick={onRemove}
                 >
-                    <X />
+                    <X className="size-icon-2xs text-muted-foreground" />
                 </IconButton>
             )}
         </div>

@@ -2,6 +2,8 @@ import * as React from 'react';
 import { cn } from '@/lib/utils';
 import { HelperText } from '@/components/ui/helper-text';
 
+const legendSizes = { xs: 'text-xs', sm: 'text-xs', md: 'text-sm', lg: 'text-base' };
+
 export interface FieldsetProps extends Omit<
     React.FieldsetHTMLAttributes<HTMLFieldSetElement>,
     'title'
@@ -11,8 +13,10 @@ export interface FieldsetProps extends Omit<
     /** Ayuda o error bajo el grupo. */
     helper?: React.ReactNode;
     invalid?: boolean;
-    /** `horizontal` coloca los controles en fila; los `SwitchGroupItem` pasan a tarjetas (Figma: orientation). */
+    /** `horizontal` coloca los controles en fila; los `SwitchGroupItem` se reparten el ancho (Figma: orientation). */
     orientation?: 'vertical' | 'horizontal';
+    /** Tamaño de la leyenda, la ayuda y las filas `SwitchGroupItem`. */
+    size?: keyof typeof legendSizes;
 }
 
 /**
@@ -31,6 +35,7 @@ const Fieldset = React.forwardRef<HTMLFieldSetElement, FieldsetProps>(
             invalid,
             disabled,
             orientation = 'vertical',
+            size = 'md',
             children,
             ...props
         },
@@ -40,23 +45,31 @@ const Fieldset = React.forwardRef<HTMLFieldSetElement, FieldsetProps>(
             ref={ref}
             disabled={disabled}
             data-orientation={orientation}
-            className={cn(
-                'group/fieldset flex min-w-0 flex-col gap-gap-sm disabled:opacity-50',
-                className,
-            )}
+            data-invalid={invalid}
+            data-size={size}
+            className={cn('group/fieldset flex min-w-0 flex-col gap-gap-xs', className)}
             {...props}
         >
-            {legend && <legend className="mb-gap-xs text-sm font-medium">{legend}</legend>}
+            {legend && (
+                <legend
+                    className={cn('mb-gap-xs font-medium text-muted-foreground', legendSizes[size])}
+                >
+                    {legend}
+                </legend>
+            )}
             <div
                 className={cn(
-                    'flex gap-gap-sm',
-                    orientation === 'horizontal' ? 'flex-row flex-wrap' : 'flex-col',
+                    'flex gap-gap-sm has-data-[slot=switch-group-item]:gap-y-0',
+                    orientation === 'horizontal'
+                        ? 'flex-row flex-wrap has-data-[slot=switch-group-item]:gap-x-gap-lg'
+                        : 'flex-col',
                 )}
             >
                 {children}
             </div>
             {helper && (
                 <HelperText
+                    size={size}
                     type={invalid ? 'error' : 'default'}
                     showIcon={invalid}
                     role={invalid ? 'alert' : undefined}
@@ -79,7 +92,8 @@ export interface SwitchGroupItemProps {
 }
 
 /**
- * Fila de un grupo de interruptores (Figma: SwitchGroupItem): texto a la izquierda y switch a la derecha.
+ * Fila de un grupo de interruptores (Figma: SwitchGroupItem): texto a la izquierda, switch a la
+ * derecha y línea debajo. El tamaño del texto sale del `size` del `Fieldset`.
  * Pasa al `Switch` el mismo `id` y `aria-describedby={`${id}-description`}` si hay descripción.
  *
  * @example
@@ -90,17 +104,24 @@ export interface SwitchGroupItemProps {
 function SwitchGroupItem({ id, label, description, children, className }: SwitchGroupItemProps) {
     return (
         <div
+            data-slot="switch-group-item"
             className={cn(
-                'flex items-start justify-between gap-gap-md group-data-[orientation=horizontal]/fieldset:w-80 group-data-[orientation=horizontal]/fieldset:max-w-full group-data-[orientation=horizontal]/fieldset:rounded-md group-data-[orientation=horizontal]/fieldset:border group-data-[orientation=horizontal]/fieldset:p-inset-sm',
+                'flex items-center justify-between gap-gap-sm border-b py-inset-sm group-data-[orientation=horizontal]/fieldset:min-w-60 group-data-[orientation=horizontal]/fieldset:flex-1',
                 className,
             )}
         >
-            <div className="flex flex-col gap-gap-2xs">
-                <label htmlFor={id} className="text-sm font-medium">
+            <div className="flex flex-col gap-0.5">
+                <label
+                    htmlFor={id}
+                    className="text-sm font-medium group-disabled/fieldset:text-muted-foreground group-data-[size=lg]/fieldset:text-base group-data-[size=xs]/fieldset:text-xs"
+                >
                     {label}
                 </label>
                 {description && (
-                    <p id={`${id}-description`} className="text-sm text-muted-foreground">
+                    <p
+                        id={`${id}-description`}
+                        className="text-xs text-muted-foreground group-data-[size=lg]/fieldset:text-sm"
+                    >
                         {description}
                     </p>
                 )}

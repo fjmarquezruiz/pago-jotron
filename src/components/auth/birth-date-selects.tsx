@@ -97,7 +97,7 @@ export function BirthDateSelects<T extends FieldValues & BirthFields>({
                                     onBlur={field.onBlur}
                                     aria-label={showLabels ? undefined : label}
                                     aria-invalid={!!fieldErrors[name] || undefined}
-                                    className="data-placeholder:text-foreground [&_svg]:text-foreground"
+                                    className="data-placeholder:text-foreground"
                                 >
                                     <SelectValue placeholder={placeholder} />
                                 </SelectTrigger>

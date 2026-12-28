@@ -120,7 +120,6 @@ export function CartItemsTable({ rows, onQuantityChange, onRemove }: CartItemsTa
                                 className="h-auto p-8 max-xl:col-start-1 max-xl:row-start-2 max-xl:p-0"
                             >
                                 <NumberInput
-                                    fluid
                                     size="lg"
                                     aria-label={`Cantidad de ${line.name} (${presentation})`}
                                     value={quantity}

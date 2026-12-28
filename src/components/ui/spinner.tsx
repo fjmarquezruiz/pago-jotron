@@ -5,15 +5,20 @@ import { cn } from '@/lib/utils';
 const spinnerVariants = cva('inline-block shrink-0 animate-spin rounded-full border-solid', {
     variants: {
         variant: {
-            brand: 'border-brand/20 border-t-brand',
+            brand: 'border-muted border-t-brand',
             neutral: 'border-muted border-t-foreground',
-            inverse: 'border-primary-foreground/30 border-t-primary-foreground',
+            inverse: 'border-border border-t-primary-foreground',
             current: 'border-current/25 border-t-current',
         },
         size: {
-            sm: 'size-4 border-[1.5px]',
-            md: 'size-6 border-2',
-            lg: 'size-12 border-3',
+            // Los `icon-*` van dentro de botones y campos y miden lo que el icono al que sustituyen.
+            'icon-3xs': 'size-icon-3xs border',
+            'icon-2xs': 'size-icon-2xs border',
+            'icon-xs': 'size-icon-xs border-[1.5px]',
+            'icon-sm': 'size-icon-sm border-[1.5px]',
+            sm: 'size-icon-md border-[1.5px]',
+            md: 'size-icon-lg border-2',
+            lg: 'size-spinner-lg border-3',
         },
     },
     defaultVariants: { variant: 'brand', size: 'md' },
@@ -27,7 +32,7 @@ export interface SpinnerProps
 
 /**
  * Indicador de carga circular (Figma: Spinner).
- * Para esperas cortas de duración desconocida. Lleva `role="status"` y un texto oculto.
+ * `sm` mide 24 px, `md` 32 y `lg` 48. Para esperas cortas de duración desconocida. Lleva `role="status"` y un texto oculto.
  *
  * @example
  * <Spinner size="lg" />
