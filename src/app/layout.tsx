@@ -18,6 +18,8 @@ const funnelDisplay = localFont({
 export const metadata: Metadata = {
     title: 'Pago de Jotrón',
     description: 'Vinos, pasas y visitas de la Bodega Pago de Jotrón y otras bodegas andaluzas.',
+    // Es una demo: pedimos a los buscadores que no la indexen.
+    robots: { index: false, follow: false },
 };
 
 /**
