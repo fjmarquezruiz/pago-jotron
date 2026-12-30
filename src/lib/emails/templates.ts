@@ -158,6 +158,19 @@ export function orderCancelledEmail(order: OrderEmailData, refund: RefundNotice)
     };
 }
 
+/** Correo de bienvenida al crear una cuenta (RF2). */
+export function welcomeEmail(): Content {
+    const intro = 'Hola, tu cuenta en la tienda de Pago de Jotrón ya está creada.';
+    const body =
+        'Entra con tu correo y tu contraseña para hacer pedidos y consultarlos en «Mi cuenta» → «Pedidos».';
+    const outro = 'Si no has creado tú esta cuenta, responde a este correo.';
+    return {
+        subject: 'Te damos la bienvenida a Pago de Jotrón',
+        html: layout('Te damos la bienvenida', [intro, body, outro].map(escapeHtml)),
+        text: plain(intro, body, outro),
+    };
+}
+
 /**
  * Correo con el enlace para restablecer la contraseña (CU16).
  *
