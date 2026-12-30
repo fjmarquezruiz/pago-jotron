@@ -1,4 +1,6 @@
 import { getUserByEmail, createUser } from '@/lib/db/queries';
+import { sendEmail } from '@/lib/emails/send';
+import { welcomeEmail } from '@/lib/emails/templates';
 import { registerSchema } from '@/lib/validations/auth';
 import bcrypt from 'bcryptjs';
 import { NextResponse } from 'next/server';
@@ -35,6 +37,8 @@ export async function POST(request: Request) {
         }
         const passwordHash = await bcrypt.hash(password, 10);
         const id = await createUser({ email, passwordHash, birthDate });
+        // `sendEmail` no lanza: si el correo falla, la cuenta ya está creada y se responde 201.
+        await sendEmail({ to: email, ...welcomeEmail() });
         return NextResponse.json({ message: 'Cuenta creada', id }, { status: 201 });
     } catch (error) {
         const code =
