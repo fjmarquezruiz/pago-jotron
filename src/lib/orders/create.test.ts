@@ -39,8 +39,10 @@ vi.mock('@/lib/db/queries', () => ({
 }));
 
 const notifyOrderConfirmed = vi.fn();
+const notifyTransferPending = vi.fn();
 vi.mock('@/lib/emails/order-emails', () => ({
     notifyOrderConfirmed: (...a: unknown[]) => notifyOrderConfirmed(...a),
+    notifyTransferPending: (...a: unknown[]) => notifyTransferPending(...a),
 }));
 
 const getAuthorization = vi.fn();
@@ -126,6 +128,7 @@ beforeEach(() => {
     upsertCartItemsQuery.mockReset().mockResolvedValue(undefined);
     insertAuditLogQuery.mockReset().mockResolvedValue(undefined);
     notifyOrderConfirmed.mockReset().mockResolvedValue(undefined);
+    notifyTransferPending.mockReset().mockResolvedValue(undefined);
     getAuthorization.mockReset().mockResolvedValue(authorized);
     capture.mockReset().mockResolvedValue({ id: 'pi_1', status: 'succeeded', amountCents: TOTAL });
     cancel.mockReset().mockResolvedValue({ id: 'pi_1', status: 'canceled', amountCents: TOTAL });
@@ -696,6 +699,7 @@ describe('createOrder: correo de pedido confirmado (RF7)', () => {
 
         expect(notifyOrderConfirmed).toHaveBeenCalledWith(12);
         expect(events).toEqual(['captura', 'correo']);
+        expect(notifyTransferPending).not.toHaveBeenCalled();
     });
 
     it('si el cobro falla y el pedido se anula, no avisa', async () => {
@@ -721,8 +725,9 @@ describe('createOrder: correo de pedido confirmado (RF7)', () => {
         expect(notifyOrderConfirmed).not.toHaveBeenCalled();
     });
 
-    it('un pedido por transferencia (Pendiente de pago) aún no avisa', async () => {
+    it('un pedido por transferencia (Pendiente de pago) manda los datos para pagar, no la confirmación', async () => {
         await createOrder(USER, transfer);
+        expect(notifyTransferPending).toHaveBeenCalledWith(12);
         expect(notifyOrderConfirmed).not.toHaveBeenCalled();
     });
 });

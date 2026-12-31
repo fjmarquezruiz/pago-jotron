@@ -27,7 +27,7 @@
  */
 import { needsShippingAddress } from '@/lib/catalog/shipping';
 import { isShippablePostalCode, UNSHIPPABLE_POSTAL_CODE_MESSAGE } from '@/lib/geo/provinces';
-import { notifyOrderConfirmed } from '@/lib/emails/order-emails';
+import { notifyOrderConfirmed, notifyTransferPending } from '@/lib/emails/order-emails';
 import { db } from '@/db';
 import { cartFingerprint } from '@/lib/orders/fingerprint';
 import { centsToDecimal, orderNumber } from '@/lib/orders/format';
@@ -389,8 +389,9 @@ export async function createOrder(
                     'No se ha podido cobrar el pago. No se ha hecho ningún cargo.',
                 );
         }
-        // El pedido de tarjeta ya está cobrado: se avisa al cliente. No lanza ni cambia la respuesta.
+        // Tarjeta: ya está cobrado. Transferencia: datos para pagar. No lanzan ni cambian la respuesta.
         if (paymentIntentId !== null) await notifyOrderConfirmed(orderId);
+        else await notifyTransferPending(orderId);
         return {
             ok: true,
             created: true,

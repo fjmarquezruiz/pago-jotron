@@ -4,6 +4,8 @@ import {
     escapeHtml,
     orderCancelledEmail,
     orderConfirmedEmail,
+    orderReadyForPickupEmail,
+    transferPendingEmail,
     transferReceivedEmail,
 } from './templates';
 
@@ -67,6 +69,26 @@ describe('transferReceivedEmail', () => {
     });
 });
 
+describe('transferPendingEmail', () => {
+    it('dice cuánto, a quién, dónde y con qué concepto pagar', () => {
+        const mail = transferPendingEmail(order, { holder: 'Bodega <S.L.>', iban: 'ES00 0000' });
+        for (const part of [
+            'Importe: 33,45',
+            'Titular: Bodega <S.L.>',
+            'IBAN: ES00 0000',
+            'Concepto: PJ-12',
+        ])
+            expect(mail.text).toContain(part);
+        expect(mail.html).toContain('Bodega &lt;S.L.&gt;');
+    });
+
+    it('sin datos bancarios los omite', () => {
+        const { text } = transferPendingEmail(order, null);
+        expect(text).not.toContain('IBAN');
+        expect(text).toContain('Concepto: PJ-12');
+    });
+});
+
 describe('orderCancelledEmail', () => {
     it('reembolso hecho: dice cuánto se devuelve', () => {
         const mail = orderCancelledEmail(order, 'done');
@@ -81,6 +103,12 @@ describe('orderCancelledEmail', () => {
         expect(mail.text).not.toContain('Te hemos devuelto');
     });
 
+    it('transferencia cobrada: hay que devolverla, no dice que no hubo cargo', () => {
+        const { text } = orderCancelledEmail(order, 'transfer');
+        expect(text).toContain('Recibimos tu transferencia de 33,45');
+        expect(text).not.toContain('No se ha hecho ningún cargo');
+    });
+
     it('sin cobro: no hay cargo', () => {
         expect(orderCancelledEmail(order, 'none').text).toContain('No se ha hecho ningún cargo');
     });
@@ -89,7 +117,7 @@ describe('orderCancelledEmail', () => {
 describe('correos de un pedido de recogida', () => {
     const pickup = { ...order, pickup: true, shippingCost: '0.00' };
 
-    it.each([orderConfirmedEmail, transferReceivedEmail])(
+    it.each([orderConfirmedEmail, transferReceivedEmail, orderReadyForPickupEmail])(
         'dicen dónde y cuándo recoger, sin línea de envío',
         (build) => {
             const mail = build(pickup);

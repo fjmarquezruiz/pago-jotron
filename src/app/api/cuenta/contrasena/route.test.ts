@@ -9,6 +9,10 @@ vi.mock('@/lib/db/account', () => ({
     getUserPasswordHash: (id: number) => getUserPasswordHash(id),
     setUserPasswordHash: (id: number, hash: string) => setUserPasswordHash(id, hash),
 }));
+const notifyPasswordChanged = vi.fn();
+vi.mock('@/lib/emails/account-emails', () => ({
+    notifyPasswordChanged: (id: number) => notifyPasswordChanged(id),
+}));
 
 import { POST } from './route';
 
@@ -23,6 +27,7 @@ beforeEach(async () => {
     getSessionUserId.mockReset().mockResolvedValue(12);
     getUserPasswordHash.mockReset().mockResolvedValue(await bcrypt.hash('Vieja123', 4));
     setUserPasswordHash.mockReset().mockResolvedValue(undefined);
+    notifyPasswordChanged.mockReset().mockResolvedValue(undefined);
     consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
 });
 afterEach(() => consoleError.mockRestore());
@@ -35,6 +40,7 @@ describe('POST /api/cuenta/contrasena', () => {
         expect(id).toBe(12);
         expect(hash).not.toBe('Nueva123!');
         expect(await bcrypt.compare('Nueva123!', hash)).toBe(true);
+        expect(notifyPasswordChanged).toHaveBeenCalledWith(12);
     });
 
     it('400 si la actual no es correcta, sin guardar', async () => {
@@ -44,6 +50,7 @@ describe('POST /api/cuenta/contrasena', () => {
             'La contraseña actual no es correcta',
         ]);
         expect(setUserPasswordHash).not.toHaveBeenCalled();
+        expect(notifyPasswordChanged).not.toHaveBeenCalled();
     });
 
     it('400 si la nueva no cumple los requisitos', async () => {
@@ -71,5 +78,6 @@ describe('POST /api/cuenta/contrasena', () => {
     it('500 ante un fallo inesperado', async () => {
         setUserPasswordHash.mockRejectedValue(new Error('db'));
         expect((await postJson(valid)).status).toBe(500);
+        expect(notifyPasswordChanged).not.toHaveBeenCalled();
     });
 });

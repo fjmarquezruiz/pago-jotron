@@ -86,6 +86,16 @@ test('recupera la contraseña con el enlace del correo, que solo sirve una vez',
         page.getByText('Contraseña actualizada. Inicia sesión con la nueva.'),
     ).toBeVisible();
 
+    // Y llega el aviso de que la contraseña ha cambiado.
+    await expect
+        .poll(async () => {
+            const search = await context.request.get(`${MAILPIT}/api/v1/search`, {
+                params: { query: `to:${EMAIL} subject:"Tu contraseña ha cambiado"` },
+            });
+            return (await search.json()).messages.length;
+        })
+        .toBe(1);
+
     await page.getByLabel('Correo electrónico').fill(EMAIL);
     await page.getByLabel('Contraseña', { exact: true }).fill('Nueva1234');
     await page.locator('form').getByRole('button', { name: 'Iniciar sesión' }).click();
