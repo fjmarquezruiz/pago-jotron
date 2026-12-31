@@ -6,6 +6,7 @@ import type { TransferDetails } from '@/lib/payments/transfer';
 import { PICKUP_POINT } from '@/lib/pickup';
 import type { OrderEmailData } from '@/lib/db/queries';
 import type { ContactValues } from '@/lib/validations/contact';
+import type { Role } from '@/types/auth';
 import type { EmailContent as Content } from './send';
 
 /**
@@ -275,6 +276,40 @@ export function passwordChangedEmail(): Content {
         subject: 'Tu contraseña ha cambiado',
         html: layout('Tu contraseña ha cambiado', [intro, body, outro].map(escapeHtml)),
         text: plain(intro, body, outro),
+    };
+}
+
+/** Lo que Administración ha cambiado en una cuenta. */
+export interface AccessNotice {
+    /** Rol nuevo, si ha cambiado. */
+    role?: { from: Role; to: Role };
+    /** Estado nuevo, si ha cambiado. */
+    isActive?: boolean;
+}
+
+/** Correo a la persona cuya cuenta ha cambiado de rol, se ha desactivado o se ha reactivado. */
+export function accessChangedEmail({ role, isActive }: AccessNotice): Content {
+    const paragraphs = [
+        ...(role ? [`Tu rol en la tienda ha pasado de ${role.from} a ${role.to}.`] : []),
+        ...(isActive === undefined
+            ? []
+            : [
+                  isActive
+                      ? 'Tu cuenta vuelve a estar activa: ya puedes iniciar sesión.'
+                      : 'Tu cuenta se ha desactivado y no puedes iniciar sesión.',
+              ]),
+        'Si crees que es un error, responde a este correo.',
+    ];
+    const title =
+        isActive === undefined
+            ? 'Tu rol ha cambiado'
+            : isActive
+              ? 'Tu cuenta se ha reactivado'
+              : 'Tu cuenta se ha desactivado';
+    return {
+        subject: title,
+        html: layout(title, paragraphs.map(escapeHtml)),
+        text: plain(...paragraphs),
     };
 }
 

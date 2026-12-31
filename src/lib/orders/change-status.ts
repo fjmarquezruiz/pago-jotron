@@ -20,6 +20,7 @@ import {
 } from '@/lib/emails/order-emails';
 import { issueInvoice } from '@/lib/invoices/issue';
 import { getInvoiceIssuer, type InvoiceIssuer } from '@/lib/invoices/issuer';
+import { notifyStaffOrderCancelled, notifyStaffPendingRefund } from '@/lib/emails/staff-emails';
 import { refund } from '@/lib/payments';
 import { CUSTOMER_CANCELLATION_DESCRIPTION } from './cancellation';
 import { orderNumber } from './format';
@@ -251,7 +252,12 @@ export async function changeOrderStatus(
             order.paymentMethod === 'Transferencia' &&
             origin !== null &&
             origin !== ORDER_STATUS.PENDING;
-        await notifyOrderCancelled(orderId, transferPaid ? 'transfer' : refunded);
+        const pendingRefund = transferPaid ? 'transfer' : refunded === 'failed' ? 'card' : null;
+        await Promise.all([
+            notifyOrderCancelled(orderId, transferPaid ? 'transfer' : refunded),
+            actor.role === 'Cliente' && notifyStaffOrderCancelled(orderId),
+            pendingRefund && notifyStaffPendingRefund(orderId, pendingRefund),
+        ]);
     }
     // A Confirmado solo se llega desde Pendiente de pago, directamente o tras un bloqueo.
     else if (to === ORDER_STATUS.CONFIRMED) await notifyTransferReceived(orderId);

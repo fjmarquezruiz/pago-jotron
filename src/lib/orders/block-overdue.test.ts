@@ -6,6 +6,10 @@ vi.mock('@/lib/db/queries', () => ({
 }));
 const blockOrder = vi.fn();
 vi.mock('./block', () => ({ blockOrder: (...a: unknown[]) => blockOrder(...a) }));
+const notifyStaffBlockedOrders = vi.fn();
+vi.mock('@/lib/emails/staff-emails', () => ({
+    notifyStaffBlockedOrders: (...a: unknown[]) => notifyStaffBlockedOrders(...a),
+}));
 
 import { blockOverdueOrders } from './block-overdue';
 
@@ -15,6 +19,7 @@ let consoleError: ReturnType<typeof vi.spyOn>;
 beforeEach(() => {
     getBlockCandidateIds.mockReset().mockResolvedValue([]);
     blockOrder.mockReset().mockResolvedValue({ ok: true, from: 'Confirmado' });
+    notifyStaffBlockedOrders.mockReset().mockResolvedValue(undefined);
     consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
 });
 afterEach(() => consoleError.mockRestore());
@@ -60,6 +65,8 @@ describe('blockOverdueOrders', () => {
             failed: [8],
         });
         expect(consoleError).toHaveBeenCalledWith(expect.stringContaining('8'), expect.any(Error));
+        expect(notifyStaffBlockedOrders).toHaveBeenCalledTimes(1);
+        expect(notifyStaffBlockedOrders).toHaveBeenCalledWith({ blocked: [3, 9], failed: [8] });
     });
 
     it('sin candidatos no hace nada', async () => {

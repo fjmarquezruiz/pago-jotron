@@ -34,6 +34,13 @@ vi.mock('@/lib/invoices/issue', () => ({ issueInvoice: (...a: unknown[]) => issu
 const getInvoiceIssuer = vi.fn();
 vi.mock('@/lib/invoices/issuer', () => ({ getInvoiceIssuer: () => getInvoiceIssuer() }));
 
+const notifyStaffOrderCancelled = vi.fn();
+const notifyStaffPendingRefund = vi.fn();
+vi.mock('@/lib/emails/staff-emails', () => ({
+    notifyStaffOrderCancelled: (...a: unknown[]) => notifyStaffOrderCancelled(...a),
+    notifyStaffPendingRefund: (...a: unknown[]) => notifyStaffPendingRefund(...a),
+}));
+
 const notifyOrderCancelled = vi.fn();
 const notifyTransferReceived = vi.fn();
 const notifyOrderDelivered = vi.fn();
@@ -108,6 +115,8 @@ beforeEach(() => {
     insertAuditLogQuery.mockReset().mockResolvedValue(undefined);
     notifyOrderCancelled.mockReset().mockResolvedValue(undefined);
     notifyTransferReceived.mockReset().mockResolvedValue(undefined);
+    notifyStaffOrderCancelled.mockReset().mockResolvedValue(undefined);
+    notifyStaffPendingRefund.mockReset().mockResolvedValue(undefined);
     notifyOrderDelivered.mockReset().mockResolvedValue(undefined);
     notifyOrderPrepared.mockReset().mockResolvedValue(undefined);
     notifyOrderShipped.mockReset().mockResolvedValue(undefined);
@@ -564,12 +573,16 @@ describe('changeOrderStatus: correos (RF8)', () => {
         await changeOrderStatus(5, S.CANCELLED, ADMIN, { cancellationTypeId: 2, now: NOW });
         expect(notifyOrderCancelled).toHaveBeenCalledWith(5, 'done');
         expect(calls).toEqual(['refund', 'mail']);
+        // Lo anula Administración y el dinero ya está devuelto: a la bodega no se le avisa.
+        expect(notifyStaffOrderCancelled).not.toHaveBeenCalled();
+        expect(notifyStaffPendingRefund).not.toHaveBeenCalled();
     });
 
     it('si el reembolso falla, el correo lo dice', async () => {
         refund.mockRejectedValue(new Error('stripe caído'));
         await changeOrderStatus(5, S.CANCELLED, ADMIN, { cancellationTypeId: 2, now: NOW });
         expect(notifyOrderCancelled).toHaveBeenCalledWith(5, 'failed');
+        expect(notifyStaffPendingRefund).toHaveBeenCalledWith(5, 'card');
     });
 
     it('una anulación sin nada que devolver avisa con none', async () => {
@@ -582,6 +595,8 @@ describe('changeOrderStatus: correos (RF8)', () => {
         );
         await changeOrderStatus(5, S.CANCELLED, OWNER, { now: NOW });
         expect(notifyOrderCancelled).toHaveBeenCalledWith(5, 'none');
+        expect(notifyStaffOrderCancelled).toHaveBeenCalledWith(5);
+        expect(notifyStaffPendingRefund).not.toHaveBeenCalled();
     });
 
     it('Pendiente de pago → Confirmado avisa de que llegó la transferencia', async () => {
@@ -627,6 +642,9 @@ describe('changeOrderStatus: correos (RF8)', () => {
             );
             await changeOrderStatus(5, S.CANCELLED, ADMIN, { cancellationTypeId: 2, now: NOW });
             expect(notifyOrderCancelled).toHaveBeenCalledWith(5, notice);
+            expect(notifyStaffPendingRefund.mock.calls).toEqual(
+                notice === 'transfer' ? [[5, 'transfer']] : [],
+            );
         },
     );
 

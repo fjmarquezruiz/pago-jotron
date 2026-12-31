@@ -8,7 +8,7 @@ vi.mock('@/lib/db/account', () => ({
 const sendEmail = vi.fn();
 vi.mock('./send', () => ({ sendEmail: (m: unknown) => sendEmail(m) }));
 
-import { notifyPasswordChanged } from './account-emails';
+import { notifyAccessChanged, notifyPasswordChanged } from './account-emails';
 
 let consoleError: ReturnType<typeof vi.spyOn>;
 
@@ -18,6 +18,29 @@ beforeEach(() => {
     consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
 });
 afterEach(() => consoleError.mockRestore());
+
+describe('notifyAccessChanged', () => {
+    it.each([
+        [{ role: { from: 'Cliente', to: 'Editor' } }, 'Tu rol ha cambiado', 'de Cliente a Editor'],
+        [{ isActive: false }, 'Tu cuenta se ha desactivado', 'no puedes iniciar sesión'],
+        [{ isActive: true }, 'Tu cuenta se ha reactivado', 'ya puedes iniciar sesión'],
+    ] as const)('%j', async (notice, subject, text) => {
+        await notifyAccessChanged(7, notice);
+        expect(sendEmail).toHaveBeenCalledWith(
+            expect.objectContaining({
+                to: 'ana@x.es',
+                subject,
+                text: expect.stringContaining(text),
+            }),
+        );
+    });
+
+    it('a una cuenta eliminada no se le escribe', async () => {
+        getUserEmail.mockResolvedValue('eliminado-7@invalid');
+        await notifyAccessChanged(7, { isActive: true });
+        expect(sendEmail).not.toHaveBeenCalled();
+    });
+});
 
 describe('notifyPasswordChanged', () => {
     it('escribe al correo de la cuenta', async () => {
