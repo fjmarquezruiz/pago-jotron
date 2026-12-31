@@ -1,6 +1,8 @@
 import { db } from '@/db';
 import { insertAuditLogQuery } from '@/lib/db/queries';
 import { lockActiveAdminIds, lockUserAccess, updateUserAccess } from '@/lib/db/admin-users';
+import { notifyAccessChanged } from '@/lib/emails/account-emails';
+import type { AccessNotice } from '@/lib/emails/templates';
 import { userNumber } from '@/lib/admin/users';
 import { leavesNoAdmin, type AccessChange } from './last-admin';
 
@@ -32,7 +34,8 @@ function describe(before: { role: string; isActive: boolean }, change: AccessCha
  * Todo en UNA transacción: se bloquean (`SELECT … FOR UPDATE`) los administradores activos y la
  * cuenta, se rechaza (`last_admin`) el cambio que dejaría la tienda sin ninguno (degradar,
  * desactivar a otro o a uno mismo, ver `leavesNoAdmin`), se aplica y se anota en `audit_logs`. Un
- * cambio que no cambia nada responde `ok` con `changed: false` y no deja asiento.
+ * cambio que no cambia nada responde `ok` con `changed: false` y no deja asiento. Tras el `COMMIT` se
+ * avisa por correo al titular de la cuenta.
  *
  * @param actorId - Cuenta del administrador que lo pide (la de la sesión).
  * @param targetId - Cuenta que se cambia.
@@ -45,14 +48,15 @@ export async function changeUserAccess(
     targetId: number,
     change: AccessChange,
 ): Promise<ChangeAccessResult> {
-    return db.transaction(async (tx) => {
+    const notice: AccessNotice = {};
+    const result = await db.transaction(async (tx): Promise<ChangeAccessResult> => {
         // Siempre en este orden (administradores y luego la cuenta) para que dos cambios no se bloqueen entre sí.
         const activeAdminIds = await lockActiveAdminIds(tx);
         const target = await lockUserAccess(tx, targetId);
         if (target === null) return fail('not_found', 'El usuario no existe');
 
         const parts = describe(target, change);
-        if (parts.length === 0) return { ok: true, changed: false } as const;
+        if (parts.length === 0) return { ok: true, changed: false };
 
         if (leavesNoAdmin({ activeAdminIds, target, change }))
             return fail('last_admin', 'Siempre debe quedar al menos un administrador');
@@ -68,6 +72,12 @@ export async function changeUserAccess(
                 targetId === actorId ? ' sobre su propia cuenta' : ''
             }`,
         });
-        return { ok: true, changed: true } as const;
+        if (change.role !== undefined && change.role !== target.role)
+            notice.role = { from: target.role, to: change.role };
+        if (change.isActive !== undefined && change.isActive !== target.isActive)
+            notice.isActive = change.isActive;
+        return { ok: true, changed: true };
     });
+    if (result.ok && result.changed) await notifyAccessChanged(targetId, notice);
+    return result;
 }

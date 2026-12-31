@@ -6,6 +6,10 @@ const consumeResetToken = vi.fn();
 vi.mock('@/lib/db/password-reset', () => ({
     consumeResetToken: (...a: unknown[]) => consumeResetToken(...a),
 }));
+const notifyPasswordChanged = vi.fn();
+vi.mock('@/lib/emails/account-emails', () => ({
+    notifyPasswordChanged: (id: number) => notifyPasswordChanged(id),
+}));
 
 import { POST } from './route';
 
@@ -18,7 +22,8 @@ const post = (body: unknown) =>
     );
 
 beforeEach(() => {
-    consumeResetToken.mockReset().mockResolvedValue(true);
+    consumeResetToken.mockReset().mockResolvedValue(7);
+    notifyPasswordChanged.mockReset().mockResolvedValue(undefined);
 });
 
 describe('POST /api/auth/restablecer', () => {
@@ -27,11 +32,13 @@ describe('POST /api/auth/restablecer', () => {
         const [tokenHash, passwordHash] = consumeResetToken.mock.calls[0];
         expect(tokenHash).toBe(hashResetToken('abc'));
         expect(await bcrypt.compare('Nueva1234', passwordHash)).toBe(true);
+        expect(notifyPasswordChanged).toHaveBeenCalledWith(7);
     });
 
     it('410 si el enlace ya no sirve', async () => {
-        consumeResetToken.mockResolvedValue(false);
+        consumeResetToken.mockResolvedValue(null);
         expect((await post({ token: 'abc', password: 'Nueva1234' })).status).toBe(410);
+        expect(notifyPasswordChanged).not.toHaveBeenCalled();
     });
 
     it.each(['Corta1', 'sinmayuscula1', 'SINMINUSCULA1', 'SinNumeros'])(

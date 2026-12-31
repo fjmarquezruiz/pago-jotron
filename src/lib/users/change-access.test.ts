@@ -18,6 +18,10 @@ const insertAuditLogQuery = vi.fn();
 vi.mock('@/lib/db/queries', () => ({
     insertAuditLogQuery: (...a: unknown[]) => insertAuditLogQuery(...a),
 }));
+const notifyAccessChanged = vi.fn();
+vi.mock('@/lib/emails/account-emails', () => ({
+    notifyAccessChanged: (...a: unknown[]) => notifyAccessChanged(...a),
+}));
 
 import { changeUserAccess } from './change-access';
 
@@ -25,6 +29,7 @@ const calls: string[] = [];
 
 beforeEach(() => {
     calls.length = 0;
+    notifyAccessChanged.mockReset().mockResolvedValue(undefined);
     transaction.mockReset().mockImplementation((run) => run(tx));
     lockActiveAdminIds.mockReset().mockImplementation(async () => {
         calls.push('admins');
@@ -43,6 +48,15 @@ beforeEach(() => {
 });
 
 describe('changeUserAccess', () => {
+    it('avisa al titular solo de lo que ha cambiado', async () => {
+        await changeUserAccess(1, 3, { role: 'Editor', isActive: true });
+        expect(notifyAccessChanged).toHaveBeenCalledWith(3, {
+            role: { from: 'Cliente', to: 'Editor' },
+        });
+        await changeUserAccess(1, 3, { isActive: false });
+        expect(notifyAccessChanged).toHaveBeenLastCalledWith(3, { isActive: false });
+    });
+
     it('cambia el rol y lo anota en la auditoría, dentro de la misma transacción', async () => {
         await expect(changeUserAccess(1, 3, { role: 'Editor' })).resolves.toEqual({
             ok: true,
@@ -83,6 +97,7 @@ describe('changeUserAccess', () => {
         });
         expect(updateUserAccess).not.toHaveBeenCalled();
         expect(insertAuditLogQuery).not.toHaveBeenCalled();
+        expect(notifyAccessChanged).not.toHaveBeenCalled();
     });
 
     it('404 si la cuenta no existe', async () => {
@@ -113,6 +128,7 @@ describe('changeUserAccess', () => {
             await expect(changeUserAccess(actor, 1, change)).resolves.toEqual(rejected);
             expect(updateUserAccess).not.toHaveBeenCalled();
             expect(insertAuditLogQuery).not.toHaveBeenCalled();
+            expect(notifyAccessChanged).not.toHaveBeenCalled();
         });
 
         it('rechaza degradar o desactivar al único administrador aunque lo pida otra cuenta', async () => {

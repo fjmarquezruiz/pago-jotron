@@ -1,15 +1,19 @@
 import { formatCents, lineTotalCents, priceToCents } from '@/lib/cart/totals';
 import { formatOrderMoment } from '@/lib/orders/dates';
+import { transferParagraphs } from '@/lib/checkout/confirmation';
 import { orderNumber } from '@/lib/orders/format';
+import type { TransferDetails } from '@/lib/payments/transfer';
 import { PICKUP_POINT } from '@/lib/pickup';
 import type { OrderEmailData } from '@/lib/db/queries';
 import type { ContactValues } from '@/lib/validations/contact';
-import type { EmailMessage } from './send';
+import type { Role } from '@/types/auth';
+import type { EmailContent as Content } from './send';
 
-/** Qué pasó con el dinero de un pedido anulado (`RefundOutcome` de `changeOrderStatus`). */
-export type RefundNotice = 'none' | 'done' | 'failed';
-
-type Content = Omit<EmailMessage, 'to'>;
+/**
+ * Qué pasa con el dinero de un pedido anulado: el `RefundOutcome` de `changeOrderStatus` o
+ * `transfer`, una transferencia ya cobrada que se devuelve a mano.
+ */
+export type RefundNotice = 'none' | 'done' | 'failed' | 'transfer';
 
 /** Escapa el texto que viene de la BD antes de ponerlo en HTML. */
 export function escapeHtml(text: string): string {
@@ -25,7 +29,7 @@ const lineLabel = ({ name, vintage }: OrderEmailData['lines'][number]) =>
     vintage === null ? name : `${name} ${vintage}`;
 
 /** Marco común: tabla de una columna, estilos en línea (los clientes de correo ignoran las hojas). */
-function layout(title: string, paragraphs: string[], extra = ''): string {
+export function layout(title: string, paragraphs: string[], extra = ''): string {
     return `<!doctype html>
 <html lang="es"><body style="margin:0;background:#f5f5f4;font-family:Helvetica,Arial,sans-serif;color:#1c1917">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 12px">
@@ -39,7 +43,7 @@ ${extra}
 }
 
 /** Tabla con las líneas del pedido, el envío y el total. */
-function summary(order: OrderEmailData): { html: string; text: string } {
+export function summary(order: OrderEmailData): { html: string; text: string } {
     const rows = order.lines.map((line) => ({
         label: lineLabel(line),
         detail: `${line.quantity} × ${formatCents(priceToCents(line.unitPrice))}`,
@@ -80,7 +84,7 @@ function pickupInfo({ pickup }: OrderEmailData): { html: string; text: string[] 
 const greeting = ({ name }: OrderEmailData) => (name?.trim() ? `Hola ${name.trim()},` : 'Hola,');
 
 /** Une los párrafos de texto plano. */
-const plain = (...blocks: string[]) => blocks.join('\n\n');
+export const plain = (...blocks: string[]) => blocks.join('\n\n');
 
 /**
  * Correo de pedido confirmado (RF7): el pedido está hecho y, con tarjeta, cobrado.
@@ -94,7 +98,8 @@ export function orderConfirmedEmail(order: OrderEmailData): Content {
     const { html, text } = summary(order);
     const pickup = pickupInfo(order);
     const intro = `${greeting(order)} hemos recibido tu pedido ${number} del ${date} y ya lo estamos preparando.`;
-    const outro = 'Te avisaremos cuando cambie su estado. Puedes verlo en «Mi cuenta» → «Pedidos».';
+    const next = order.pickup ? 'esté listo para recoger' : 'salga de la bodega';
+    const outro = `Te avisaremos cuando ${next}. Puedes ver su estado en «Mi cuenta» → «Pedidos».`;
     return {
         subject: `Pedido ${number} confirmado`,
         html: layout(
@@ -124,6 +129,74 @@ export function transferReceivedEmail(order: OrderEmailData): Content {
     };
 }
 
+/**
+ * Correo de pedido por transferencia registrado: cuánto pagar, dónde y con qué concepto.
+ *
+ * @param order - Datos del pedido (`getOrderEmailData`).
+ * @param details - Titular e IBAN, o `null` si no están configurados (se omiten).
+ */
+export function transferPendingEmail(
+    order: OrderEmailData,
+    details: TransferDetails | null,
+): Content {
+    const number = orderNumber(order.orderId);
+    const { html, text } = summary(order);
+    const [pending, ...data] = transferParagraphs(number, details);
+    const intro = `${greeting(order)} hemos registrado tu pedido.`;
+    const payment = [`Importe: ${formatCents(priceToCents(order.total))}`, ...data];
+    return {
+        subject: `Pedido ${number} pendiente de pago`,
+        html: layout(
+            `Pedido ${number} pendiente de pago`,
+            [escapeHtml(intro), escapeHtml(pending), payment.map(escapeHtml).join('<br>')],
+            html,
+        ),
+        text: plain(intro, pending, payment.join('\n'), text),
+    };
+}
+
+/** Correo de pedido enviado a domicilio. */
+export function orderShippedEmail(order: OrderEmailData): Content {
+    const number = orderNumber(order.orderId);
+    const { html, text } = summary(order);
+    const intro = `${greeting(order)} tu pedido ${number} ha salido de la bodega y va de camino.`;
+    return {
+        subject: `Pedido ${number} enviado`,
+        html: layout(`Pedido ${number} enviado`, [escapeHtml(intro)], html),
+        text: plain(intro, text),
+    };
+}
+
+/** Correo de pedido preparado que se recoge en la bodega, con dónde y cuándo. */
+export function orderReadyForPickupEmail(order: OrderEmailData): Content {
+    const number = orderNumber(order.orderId);
+    const { html, text } = summary(order);
+    const pickup = pickupInfo(order);
+    const intro = `${greeting(order)} tu pedido ${number} ya está listo para recoger.`;
+    return {
+        subject: `Pedido ${number} listo para recoger`,
+        html: layout(
+            `Pedido ${number} listo para recoger`,
+            [escapeHtml(intro)],
+            `${html}${pickup.html}`,
+        ),
+        text: plain(intro, text, ...pickup.text),
+    };
+}
+
+/** Correo de pedido entregado: dice dónde está la factura, que se emite al entregar. */
+export function orderDeliveredEmail(order: OrderEmailData): Content {
+    const number = orderNumber(order.orderId);
+    const intro = `${greeting(order)} tu pedido ${number} consta como entregado. ¡Gracias por tu compra!`;
+    const invoice = 'Puedes descargar la factura en «Mi cuenta» → «Pedidos».';
+    const outro = 'Si hay algún problema con tu pedido, responde a este correo.';
+    return {
+        subject: `Pedido ${number} entregado`,
+        html: layout(`Pedido ${number} entregado`, [intro, invoice, outro].map(escapeHtml)),
+        text: plain(intro, invoice, outro),
+    };
+}
+
 /** Frase sobre el dinero de un pedido anulado. */
 function refundSentence(refund: RefundNotice, total: string): string {
     const amount = formatCents(priceToCents(total));
@@ -131,6 +204,8 @@ function refundSentence(refund: RefundNotice, total: string): string {
         return `Te hemos devuelto ${amount} a la tarjeta con la que pagaste. Tu banco puede tardar unos días en mostrarlo.`;
     if (refund === 'failed')
         return `Estamos tramitando la devolución de ${amount} a tu tarjeta y te la haremos llegar lo antes posible.`;
+    if (refund === 'transfer')
+        return `Recibimos tu transferencia de ${amount}. Nos pondremos en contacto contigo para devolvértela.`;
     return 'No se ha hecho ningún cargo por este pedido.';
 }
 
@@ -138,8 +213,8 @@ function refundSentence(refund: RefundNotice, total: string): string {
  * Correo de pedido anulado, con el aviso del reembolso (RF8).
  *
  * @param order - Datos del pedido (`getOrderEmailData`).
- * @param refund - Qué pasó con el dinero: devuelto, pendiente (falló y se reintenta a mano) o
- * nada que devolver.
+ * @param refund - Qué pasó con el dinero: devuelto, pendiente (falló y se reintenta a mano),
+ * transferencia por devolver o nada que devolver.
  * @returns Asunto y cuerpo (HTML y texto).
  */
 export function orderCancelledEmail(order: OrderEmailData, refund: RefundNotice): Content {
@@ -188,6 +263,66 @@ export function passwordResetEmail(url: string): Content {
             escapeHtml(outro),
         ]),
         text: plain(intro, url, outro),
+    };
+}
+
+/** Correo de aviso de que la contraseña ha cambiado (con el enlace o desde «Mi cuenta»). */
+export function passwordChangedEmail(): Content {
+    const intro = 'La contraseña de tu cuenta en la tienda de Pago de Jotrón se ha cambiado.';
+    const body = 'Si has sido tú, no tienes que hacer nada.';
+    const outro =
+        'Si no has sido tú, crea una nueva con «¿Olvidaste tu contraseña?» en el inicio de sesión y responde a este correo.';
+    return {
+        subject: 'Tu contraseña ha cambiado',
+        html: layout('Tu contraseña ha cambiado', [intro, body, outro].map(escapeHtml)),
+        text: plain(intro, body, outro),
+    };
+}
+
+/** Lo que Administración ha cambiado en una cuenta. */
+export interface AccessNotice {
+    /** Rol nuevo, si ha cambiado. */
+    role?: { from: Role; to: Role };
+    /** Estado nuevo, si ha cambiado. */
+    isActive?: boolean;
+}
+
+/** Correo a la persona cuya cuenta ha cambiado de rol, se ha desactivado o se ha reactivado. */
+export function accessChangedEmail({ role, isActive }: AccessNotice): Content {
+    const paragraphs = [
+        ...(role ? [`Tu rol en la tienda ha pasado de ${role.from} a ${role.to}.`] : []),
+        ...(isActive === undefined
+            ? []
+            : [
+                  isActive
+                      ? 'Tu cuenta vuelve a estar activa: ya puedes iniciar sesión.'
+                      : 'Tu cuenta se ha desactivado y no puedes iniciar sesión.',
+              ]),
+        'Si crees que es un error, responde a este correo.',
+    ];
+    const title =
+        isActive === undefined
+            ? 'Tu rol ha cambiado'
+            : isActive
+              ? 'Tu cuenta se ha reactivado'
+              : 'Tu cuenta se ha desactivado';
+    return {
+        subject: title,
+        html: layout(title, paragraphs.map(escapeHtml)),
+        text: plain(...paragraphs),
+    };
+}
+
+/** Último correo de una cuenta: el cliente la ha eliminado. */
+export function accountDeletedEmail(): Content {
+    const intro =
+        'Hemos eliminado tu cuenta en la tienda de Pago de Jotrón y ya no se puede entrar con ella.';
+    const body = 'Conservamos los datos de tus pedidos y facturas.';
+    const outro = 'Si no lo has pedido tú, responde a este correo.';
+    return {
+        subject: 'Tu cuenta se ha eliminado',
+        html: layout('Tu cuenta se ha eliminado', [intro, body, outro].map(escapeHtml)),
+        text: plain(intro, body, outro),
     };
 }
 

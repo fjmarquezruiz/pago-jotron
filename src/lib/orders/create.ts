@@ -27,7 +27,12 @@
  */
 import { needsShippingAddress } from '@/lib/catalog/shipping';
 import { isShippablePostalCode, UNSHIPPABLE_POSTAL_CODE_MESSAGE } from '@/lib/geo/provinces';
-import { notifyOrderConfirmed } from '@/lib/emails/order-emails';
+import { notifyOrderConfirmed, notifyTransferPending } from '@/lib/emails/order-emails';
+import {
+    notifyStaffLowStock,
+    notifyStaffNewOrder,
+    notifyStaffPaymentIssue,
+} from '@/lib/emails/staff-emails';
 import { db } from '@/db';
 import { cartFingerprint } from '@/lib/orders/fingerprint';
 import { centsToDecimal, orderNumber } from '@/lib/orders/format';
@@ -171,6 +176,7 @@ async function settlePayment(input: SettleInput): Promise<'captured' | 'undone'>
             'Estado del cobro desconocido',
             `pedido ${orderId}, PaymentIntent ${paymentIntentId}: la captura falló y Stripe no responde. El pedido se ha dejado como está; revisar a mano.`,
         );
+        await notifyStaffPaymentIssue(orderId, paymentIntentId, 'unknown');
         return 'captured';
     }
     if (status === 'succeeded') return 'captured';
@@ -203,6 +209,7 @@ async function settlePayment(input: SettleInput): Promise<'captured' | 'undone'>
             `[CRÍTICO] No se pudo anular el pedido ${orderId} tras fallar el cobro (PaymentIntent ${paymentIntentId}): queda 'Confirmado' sin cobrar`,
             undoError,
         );
+        await notifyStaffPaymentIssue(orderId, paymentIntentId, 'not_undone');
         throw undoError;
     }
     await cancelQuietly(paymentIntentId);
@@ -389,8 +396,15 @@ export async function createOrder(
                     'No se ha podido cobrar el pago. No se ha hecho ningún cargo.',
                 );
         }
-        // El pedido de tarjeta ya está cobrado: se avisa al cliente. No lanza ni cambia la respuesta.
-        if (paymentIntentId !== null) await notifyOrderConfirmed(orderId);
+        // Tarjeta: ya está cobrado. Transferencia: datos para pagar. Ningún aviso lanza ni cambia la
+        // respuesta, y van a la vez para no hacer esperar al cliente.
+        await Promise.all([
+            paymentIntentId !== null
+                ? notifyOrderConfirmed(orderId)
+                : notifyTransferPending(orderId),
+            notifyStaffNewOrder(orderId),
+            notifyStaffLowStock(items),
+        ]);
         return {
             ok: true,
             created: true,

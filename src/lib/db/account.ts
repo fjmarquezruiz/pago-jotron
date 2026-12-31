@@ -22,6 +22,21 @@ export async function getUserBirthDate(userId: number): Promise<string | null> {
 }
 
 /**
+ * Correo de la cuenta.
+ *
+ * @param reader - El cliente de BD o la transacción.
+ * @param userId - Id del usuario.
+ * @returns El correo, o `null` si la cuenta no existe.
+ */
+export async function getUserEmail(reader: Reader, userId: number): Promise<string | null> {
+    const [row] = await reader
+        .select({ email: users.email })
+        .from(users)
+        .where(eq(users.id, userId));
+    return row?.email ?? null;
+}
+
+/**
  * Hash de la contraseña de la cuenta. Solo para comprobar la contraseña actual en el servidor: no
  * debe salir nunca en una respuesta.
  *

@@ -12,6 +12,9 @@ export interface EmailMessage {
     replyTo?: string;
 }
 
+/** Un correo sin destinatario: lo que construyen las plantillas. */
+export type EmailContent = Omit<EmailMessage, 'to'>;
+
 /**
  * Envía un correo por SMTP. NUNCA lanza: un correo que falla no debe deshacer ni frenar lo que lo
  * originó (un pedido ya cobrado, una anulación ya hecha). Si no hay configuración o el servidor

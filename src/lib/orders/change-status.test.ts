@@ -34,11 +34,24 @@ vi.mock('@/lib/invoices/issue', () => ({ issueInvoice: (...a: unknown[]) => issu
 const getInvoiceIssuer = vi.fn();
 vi.mock('@/lib/invoices/issuer', () => ({ getInvoiceIssuer: () => getInvoiceIssuer() }));
 
+const notifyStaffOrderCancelled = vi.fn();
+const notifyStaffPendingRefund = vi.fn();
+vi.mock('@/lib/emails/staff-emails', () => ({
+    notifyStaffOrderCancelled: (...a: unknown[]) => notifyStaffOrderCancelled(...a),
+    notifyStaffPendingRefund: (...a: unknown[]) => notifyStaffPendingRefund(...a),
+}));
+
 const notifyOrderCancelled = vi.fn();
 const notifyTransferReceived = vi.fn();
+const notifyOrderDelivered = vi.fn();
+const notifyOrderPrepared = vi.fn();
+const notifyOrderShipped = vi.fn();
 vi.mock('@/lib/emails/order-emails', () => ({
     notifyOrderCancelled: (...a: unknown[]) => notifyOrderCancelled(...a),
     notifyTransferReceived: (...a: unknown[]) => notifyTransferReceived(...a),
+    notifyOrderDelivered: (...a: unknown[]) => notifyOrderDelivered(...a),
+    notifyOrderPrepared: (...a: unknown[]) => notifyOrderPrepared(...a),
+    notifyOrderShipped: (...a: unknown[]) => notifyOrderShipped(...a),
 }));
 
 const refund = vi.fn();
@@ -102,6 +115,11 @@ beforeEach(() => {
     insertAuditLogQuery.mockReset().mockResolvedValue(undefined);
     notifyOrderCancelled.mockReset().mockResolvedValue(undefined);
     notifyTransferReceived.mockReset().mockResolvedValue(undefined);
+    notifyStaffOrderCancelled.mockReset().mockResolvedValue(undefined);
+    notifyStaffPendingRefund.mockReset().mockResolvedValue(undefined);
+    notifyOrderDelivered.mockReset().mockResolvedValue(undefined);
+    notifyOrderPrepared.mockReset().mockResolvedValue(undefined);
+    notifyOrderShipped.mockReset().mockResolvedValue(undefined);
     refund.mockReset().mockResolvedValue({ id: 're_1', status: 'succeeded', amountCents: 3345 });
     consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
 });
@@ -555,12 +573,16 @@ describe('changeOrderStatus: correos (RF8)', () => {
         await changeOrderStatus(5, S.CANCELLED, ADMIN, { cancellationTypeId: 2, now: NOW });
         expect(notifyOrderCancelled).toHaveBeenCalledWith(5, 'done');
         expect(calls).toEqual(['refund', 'mail']);
+        // Lo anula Administración y el dinero ya está devuelto: a la bodega no se le avisa.
+        expect(notifyStaffOrderCancelled).not.toHaveBeenCalled();
+        expect(notifyStaffPendingRefund).not.toHaveBeenCalled();
     });
 
     it('si el reembolso falla, el correo lo dice', async () => {
         refund.mockRejectedValue(new Error('stripe caído'));
         await changeOrderStatus(5, S.CANCELLED, ADMIN, { cancellationTypeId: 2, now: NOW });
         expect(notifyOrderCancelled).toHaveBeenCalledWith(5, 'failed');
+        expect(notifyStaffPendingRefund).toHaveBeenCalledWith(5, 'card');
     });
 
     it('una anulación sin nada que devolver avisa con none', async () => {
@@ -573,6 +595,8 @@ describe('changeOrderStatus: correos (RF8)', () => {
         );
         await changeOrderStatus(5, S.CANCELLED, OWNER, { now: NOW });
         expect(notifyOrderCancelled).toHaveBeenCalledWith(5, 'none');
+        expect(notifyStaffOrderCancelled).toHaveBeenCalledWith(5);
+        expect(notifyStaffPendingRefund).not.toHaveBeenCalled();
     });
 
     it('Pendiente de pago → Confirmado avisa de que llegó la transferencia', async () => {
@@ -588,8 +612,63 @@ describe('changeOrderStatus: correos (RF8)', () => {
         expect(notifyOrderCancelled).not.toHaveBeenCalled();
     });
 
-    it('otros cambios no mandan correo', async () => {
+    it('una transferencia que llega con el pedido Bloqueado también se avisa', async () => {
+        getOrderForStatusChange.mockResolvedValue(
+            order({
+                statusId: STATUS_IDS[S.BLOCKED],
+                blockedFromStatusId: STATUS_IDS[S.PENDING],
+                paymentMethod: 'Transferencia',
+                paymentIntentId: null,
+            }),
+        );
+        await changeOrderStatus(5, S.CONFIRMED, ADMIN, { now: NOW });
+        expect(notifyTransferReceived).toHaveBeenCalledWith(5);
+    });
+
+    it.each([
+        [S.CONFIRMED, null, 'transfer'],
+        [S.BLOCKED, S.PROCESSING, 'transfer'],
+        [S.BLOCKED, S.PENDING, 'none'],
+    ] as const)(
+        'al anular una transferencia en %s (antes %s) avisa con %s',
+        async (from, blockedFrom, notice) => {
+            getOrderForStatusChange.mockResolvedValue(
+                order({
+                    statusId: STATUS_IDS[from],
+                    blockedFromStatusId: blockedFrom && STATUS_IDS[blockedFrom],
+                    paymentMethod: 'Transferencia',
+                    paymentIntentId: null,
+                }),
+            );
+            await changeOrderStatus(5, S.CANCELLED, ADMIN, { cancellationTypeId: 2, now: NOW });
+            expect(notifyOrderCancelled).toHaveBeenCalledWith(5, notice);
+            expect(notifyStaffPendingRefund.mock.calls).toEqual(
+                notice === 'transfer' ? [[5, 'transfer']] : [],
+            );
+        },
+    );
+
+    it.each([
+        [S.PROCESSING, S.PREPARED, notifyOrderPrepared],
+        [S.PREPARED, S.SHIPPED, notifyOrderShipped],
+        [S.SHIPPED, S.DELIVERED, notifyOrderDelivered],
+    ] as const)('%s → %s manda solo su aviso', async (from, to, expected) => {
+        getOrderForStatusChange.mockResolvedValue(order({ statusId: STATUS_IDS[from] }));
+        await changeOrderStatus(5, to, ADMIN, { now: NOW });
+        for (const notify of [
+            notifyOrderPrepared,
+            notifyOrderShipped,
+            notifyOrderDelivered,
+            notifyOrderCancelled,
+            notifyTransferReceived,
+        ])
+            expect(notify).toHaveBeenCalledTimes(notify === expected ? 1 : 0);
+    });
+
+    it('pasar a En proceso no manda correo', async () => {
         await changeOrderStatus(5, S.PROCESSING, ADMIN, { now: NOW });
+        for (const notify of [notifyOrderPrepared, notifyOrderShipped, notifyOrderDelivered])
+            expect(notify).not.toHaveBeenCalled();
         expect(notifyTransferReceived).not.toHaveBeenCalled();
         expect(notifyOrderCancelled).not.toHaveBeenCalled();
     });
@@ -598,6 +677,7 @@ describe('changeOrderStatus: correos (RF8)', () => {
         await changeOrderStatus(5, S.DELIVERED, ADMIN, { now: NOW });
         changeOrderStatusQuery.mockResolvedValue([{ affectedRows: 0 }]);
         await changeOrderStatus(5, S.CANCELLED, ADMIN, { cancellationTypeId: 2, now: NOW });
+        expect(notifyOrderDelivered).not.toHaveBeenCalled();
         expect(notifyOrderCancelled).not.toHaveBeenCalled();
     });
 });

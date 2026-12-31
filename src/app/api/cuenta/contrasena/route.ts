@@ -2,6 +2,7 @@ import bcrypt from 'bcryptjs';
 import { NextResponse } from 'next/server';
 import { getSessionUserId } from '@/lib/auth/session';
 import { getUserPasswordHash, setUserPasswordHash } from '@/lib/db/account';
+import { notifyPasswordChanged } from '@/lib/emails/account-emails';
 import { passwordChangeSchema } from '@/lib/validations/password';
 
 // Depende de la sesión de cada petición: nunca se genera ni se guarda de antemano.
@@ -65,6 +66,7 @@ export async function POST(request: Request) {
             userId,
             await bcrypt.hash(parsed.data.newPassword, BCRYPT_ROUNDS),
         );
+        await notifyPasswordChanged(userId);
         return respond({ message: 'Contraseña actualizada' });
     } catch (error) {
         console.error(error);

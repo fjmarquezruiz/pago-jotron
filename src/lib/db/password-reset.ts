@@ -63,9 +63,12 @@ export async function isResetLinkValid(tokenHash: string): Promise<boolean> {
  *
  * @param tokenHash - Huella del token del enlace.
  * @param passwordHash - Hash bcrypt de la contraseña nueva.
- * @returns `false` si el enlace ya no sirve (no se cambia nada).
+ * @returns El id de la cuenta, o `null` si el enlace ya no sirve (no se cambia nada).
  */
-export async function consumeResetToken(tokenHash: string, passwordHash: string): Promise<boolean> {
+export async function consumeResetToken(
+    tokenHash: string,
+    passwordHash: string,
+): Promise<number | null> {
     return db.transaction(async (tx) => {
         const [row] = await tx
             .select(tokenColumns)
@@ -73,13 +76,13 @@ export async function consumeResetToken(tokenHash: string, passwordHash: string)
             .innerJoin(users, eq(users.id, passwordResetTokens.userId))
             .where(eq(passwordResetTokens.tokenHash, tokenHash))
             .for('update');
-        if (!row || !row.isActive || !isResetTokenUsable(row)) return false;
+        if (!row || !row.isActive || !isResetTokenUsable(row)) return null;
 
         await tx
             .update(passwordResetTokens)
             .set({ usedAt: sql`CURRENT_TIMESTAMP` })
             .where(eq(passwordResetTokens.tokenHash, tokenHash));
         await tx.update(users).set({ passwordHash }).where(eq(users.id, row.userId));
-        return true;
+        return row.userId;
     });
 }

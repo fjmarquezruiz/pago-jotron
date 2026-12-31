@@ -2,6 +2,7 @@ import bcrypt from 'bcryptjs';
 import { NextResponse } from 'next/server';
 import { hashResetToken } from '@/lib/auth/reset-token';
 import { consumeResetToken } from '@/lib/db/password-reset';
+import { notifyPasswordChanged } from '@/lib/emails/account-emails';
 import { resetPasswordSchema } from '@/lib/validations/auth';
 
 /** Rondas de bcrypt: las mismas que el registro (`/api/auth/registro`). */
@@ -18,9 +19,11 @@ export async function POST(request: Request) {
 
     try {
         const passwordHash = await bcrypt.hash(parsed.data.password, BCRYPT_ROUNDS);
-        if (!(await consumeResetToken(hashResetToken(parsed.data.token), passwordHash)))
+        const userId = await consumeResetToken(hashResetToken(parsed.data.token), passwordHash);
+        if (userId === null)
             return NextResponse.json({ message: 'El enlace ha caducado' }, { status: 410 });
 
+        await notifyPasswordChanged(userId);
         return NextResponse.json({ message: 'Contraseña actualizada' });
     } catch (error) {
         console.error(error);

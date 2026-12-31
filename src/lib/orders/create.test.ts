@@ -38,9 +38,19 @@ vi.mock('@/lib/db/queries', () => ({
     insertAuditLogQuery: (...a: unknown[]) => insertAuditLogQuery(...a),
 }));
 
+const notifyStaffLowStock = vi.fn();
+const notifyStaffNewOrder = vi.fn();
+const notifyStaffPaymentIssue = vi.fn();
+vi.mock('@/lib/emails/staff-emails', () => ({
+    notifyStaffLowStock: (...a: unknown[]) => notifyStaffLowStock(...a),
+    notifyStaffNewOrder: (...a: unknown[]) => notifyStaffNewOrder(...a),
+    notifyStaffPaymentIssue: (...a: unknown[]) => notifyStaffPaymentIssue(...a),
+}));
 const notifyOrderConfirmed = vi.fn();
+const notifyTransferPending = vi.fn();
 vi.mock('@/lib/emails/order-emails', () => ({
     notifyOrderConfirmed: (...a: unknown[]) => notifyOrderConfirmed(...a),
+    notifyTransferPending: (...a: unknown[]) => notifyTransferPending(...a),
 }));
 
 const getAuthorization = vi.fn();
@@ -126,6 +136,10 @@ beforeEach(() => {
     upsertCartItemsQuery.mockReset().mockResolvedValue(undefined);
     insertAuditLogQuery.mockReset().mockResolvedValue(undefined);
     notifyOrderConfirmed.mockReset().mockResolvedValue(undefined);
+    notifyTransferPending.mockReset().mockResolvedValue(undefined);
+    notifyStaffLowStock.mockReset().mockResolvedValue(undefined);
+    notifyStaffNewOrder.mockReset().mockResolvedValue(undefined);
+    notifyStaffPaymentIssue.mockReset().mockResolvedValue(undefined);
     getAuthorization.mockReset().mockResolvedValue(authorized);
     capture.mockReset().mockResolvedValue({ id: 'pi_1', status: 'succeeded', amountCents: TOTAL });
     cancel.mockReset().mockResolvedValue({ id: 'pi_1', status: 'canceled', amountCents: TOTAL });
@@ -438,6 +452,7 @@ describe('createOrder con tarjeta', () => {
                 expect.anything(),
                 expect.objectContaining({ action: 'Estado del cobro desconocido' }),
             );
+            expect(notifyStaffPaymentIssue).toHaveBeenCalledWith(12, 'pi_1', 'unknown');
         });
 
         it('si la compensación falla, propaga el error, no cancela la reserva y lo registra como crítico', async () => {
@@ -451,6 +466,7 @@ describe('createOrder con tarjeta', () => {
                 expect.stringContaining('[CRÍTICO]'),
                 expect.any(Error),
             );
+            expect(notifyStaffPaymentIssue).toHaveBeenCalledWith(12, 'pi_1', 'not_undone');
         });
 
         it('si otro proceso ya movió el pedido, no devuelve el stock dos veces', async () => {
@@ -696,6 +712,10 @@ describe('createOrder: correo de pedido confirmado (RF7)', () => {
 
         expect(notifyOrderConfirmed).toHaveBeenCalledWith(12);
         expect(events).toEqual(['captura', 'correo']);
+        expect(notifyTransferPending).not.toHaveBeenCalled();
+        expect(notifyStaffNewOrder).toHaveBeenCalledWith(12);
+        expect(notifyStaffLowStock).toHaveBeenCalledWith(items);
+        expect(notifyStaffPaymentIssue).not.toHaveBeenCalled();
     });
 
     it('si el cobro falla y el pedido se anula, no avisa', async () => {
@@ -708,6 +728,8 @@ describe('createOrder: correo de pedido confirmado (RF7)', () => {
 
         expect(result).toMatchObject({ ok: false, code: 'payment_failed' });
         expect(notifyOrderConfirmed).not.toHaveBeenCalled();
+        expect(notifyStaffNewOrder).not.toHaveBeenCalled();
+        expect(notifyStaffLowStock).not.toHaveBeenCalled();
     });
 
     it('un reintento de un pedido ya existente no repite el correo', async () => {
@@ -721,8 +743,10 @@ describe('createOrder: correo de pedido confirmado (RF7)', () => {
         expect(notifyOrderConfirmed).not.toHaveBeenCalled();
     });
 
-    it('un pedido por transferencia (Pendiente de pago) aún no avisa', async () => {
+    it('un pedido por transferencia (Pendiente de pago) manda los datos para pagar, no la confirmación', async () => {
         await createOrder(USER, transfer);
+        expect(notifyTransferPending).toHaveBeenCalledWith(12);
+        expect(notifyStaffNewOrder).toHaveBeenCalledWith(12);
         expect(notifyOrderConfirmed).not.toHaveBeenCalled();
     });
 });

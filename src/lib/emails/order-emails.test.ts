@@ -7,7 +7,15 @@ vi.mock('@/lib/db/queries', () => ({
 const sendEmail = vi.fn();
 vi.mock('./send', () => ({ sendEmail: (...a: unknown[]) => sendEmail(...a) }));
 
-import { notifyOrderCancelled, notifyOrderConfirmed, notifyTransferReceived } from './order-emails';
+import {
+    notifyOrderCancelled,
+    notifyOrderConfirmed,
+    notifyOrderDelivered,
+    notifyOrderPrepared,
+    notifyOrderShipped,
+    notifyTransferPending,
+    notifyTransferReceived,
+} from './order-emails';
 
 const order = {
     orderId: 12,
@@ -26,7 +34,10 @@ beforeEach(() => {
     sendEmail.mockReset().mockResolvedValue(true);
     consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
 });
-afterEach(() => consoleError.mockRestore());
+afterEach(() => {
+    consoleError.mockRestore();
+    vi.unstubAllEnvs();
+});
 
 describe('avisos de pedido', () => {
     it('confirmado: escribe al correo de la cuenta', async () => {
@@ -42,6 +53,36 @@ describe('avisos de pedido', () => {
         expect(sendEmail).toHaveBeenCalledWith(
             expect.objectContaining({ subject: 'Transferencia recibida: pedido PJ-12' }),
         );
+    });
+
+    it('transferencia pendiente: lleva los datos bancarios del entorno', async () => {
+        vi.stubEnv('BANK_TRANSFER_ENABLED', 'true');
+        vi.stubEnv('BANK_TRANSFER_HOLDER', 'Titular de prueba');
+        vi.stubEnv('BANK_TRANSFER_IBAN', 'ES00 0000');
+        await notifyTransferPending(12);
+        const { subject, text } = sendEmail.mock.calls[0][0];
+        expect(subject).toBe('Pedido PJ-12 pendiente de pago');
+        expect(text).toContain('IBAN: ES00 0000');
+    });
+
+    it('a domicilio avisa al enviar, no al preparar', async () => {
+        await notifyOrderPrepared(12);
+        expect(sendEmail).not.toHaveBeenCalled();
+        await notifyOrderShipped(12);
+        expect(sendEmail.mock.calls[0][0].subject).toBe('Pedido PJ-12 enviado');
+    });
+
+    it('con recogida avisa al preparar, no al enviar', async () => {
+        getOrderEmailData.mockResolvedValue({ ...order, pickup: true });
+        await notifyOrderShipped(12);
+        expect(sendEmail).not.toHaveBeenCalled();
+        await notifyOrderPrepared(12);
+        expect(sendEmail.mock.calls[0][0].subject).toBe('Pedido PJ-12 listo para recoger');
+    });
+
+    it('entregado', async () => {
+        await notifyOrderDelivered(12);
+        expect(sendEmail.mock.calls[0][0].subject).toBe('Pedido PJ-12 entregado');
     });
 
     it('anulado: pasa el resultado del reembolso al texto', async () => {

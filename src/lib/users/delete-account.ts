@@ -1,8 +1,10 @@
 import { db } from '@/db';
-import { anonymizeUser, getOpenOrder } from '@/lib/db/account';
+import { anonymizeUser, getOpenOrder, getUserEmail } from '@/lib/db/account';
 import { lockActiveAdminIds, lockUserAccess } from '@/lib/db/admin-users';
 import { deleteResetTokens } from '@/lib/db/password-reset';
 import { insertAuditLogQuery } from '@/lib/db/queries';
+import { sendEmail } from '@/lib/emails/send';
+import { accountDeletedEmail } from '@/lib/emails/templates';
 import { userNumber } from '@/lib/admin/users';
 import { orderNumber } from '@/lib/orders/format';
 import { leavesNoAdmin } from './last-admin';
@@ -37,7 +39,7 @@ export function openOrdersMessage(order: { id: number; status: string }): string
  * Todo en UNA transacción, en el mismo orden que `changeUserAccess` (administradores y luego la
  * cuenta): se rechaza si tiene un pedido en curso (`open_orders`: no Entregado ni Anulado) o si es el
  * último administrador activo (`last_admin`, RF12), y se anota en `audit_logs`. Una cuenta que ya
- * estaba desactivada responde `not_found`.
+ * estaba desactivada responde `not_found`. Tras el `COMMIT` se avisa al correo que tenía la cuenta.
  *
  * @param userId - Cuenta de la sesión.
  * @returns El resultado, sin lanzar por reglas de negocio.
@@ -48,7 +50,8 @@ export function openOrdersMessage(order: { id: number; status: string }): string
  * if (!result.ok) return respond({ message: result.message }, 409);
  */
 export async function deleteOwnAccount(userId: number): Promise<DeleteAccountResult> {
-    return db.transaction(async (tx) => {
+    let email: string | null = null;
+    const result = await db.transaction(async (tx): Promise<DeleteAccountResult> => {
         const activeAdminIds = await lockActiveAdminIds(tx);
         const account = await lockUserAccess(tx, userId);
         if (account === null || !account.isActive) return fail('not_found', 'La cuenta no existe');
@@ -59,6 +62,8 @@ export async function deleteOwnAccount(userId: number): Promise<DeleteAccountRes
         if (leavesNoAdmin({ activeAdminIds, target: account, change: { isActive: false } }))
             return fail('last_admin', 'Siempre debe quedar al menos un administrador');
 
+        // Antes de anonimizar: después ya no hay a quién escribir.
+        email = await getUserEmail(tx, userId);
         await anonymizeUser(tx, userId);
         await deleteResetTokens(tx, userId);
         await insertAuditLogQuery(tx, {
@@ -66,6 +71,9 @@ export async function deleteOwnAccount(userId: number): Promise<DeleteAccountRes
             action: `Usuario ${userNumber(userId)}: desactivada`,
             details: `cuenta ${userId}; la elimina el propio cliente desde Datos personales; datos personales anonimizados`,
         });
-        return { ok: true } as const;
+        return { ok: true };
     });
+    // `sendEmail` no lanza: si el correo falla, la cuenta ya está eliminada.
+    if (result.ok && email !== null) await sendEmail({ to: email, ...accountDeletedEmail() });
+    return result;
 }
