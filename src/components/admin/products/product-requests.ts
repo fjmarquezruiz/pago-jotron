@@ -137,6 +137,9 @@ export async function uploadProductImage(
         form.set('timestamp', String(signature.timestamp));
         form.set('folder', signature.folder);
         form.set('allowed_formats', signature.allowedFormats);
+        // Van firmados (`productImageSignature`): conservan el nombre del archivo.
+        form.set('use_filename', 'true');
+        form.set('unique_filename', 'true');
         form.set('signature', signature.signature);
         const uploaded = await request(
             `https://api.cloudinary.com/v1_1/${signature.cloudName}/image/upload`,

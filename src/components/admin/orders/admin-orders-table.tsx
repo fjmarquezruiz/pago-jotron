@@ -35,7 +35,7 @@ export function AdminOrdersTable({ rows }: { rows: AdminOrdersPage['items'] }) {
     return (
         <Table size="xs" className="min-w-225 table-fixed">
             <colgroup>
-                <col className="w-24 md:w-30" />
+                <col className="w-28 md:w-32" />
                 <col />
                 <col className="w-40" />
                 <col className="w-35" />

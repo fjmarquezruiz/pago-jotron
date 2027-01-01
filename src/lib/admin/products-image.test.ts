@@ -37,6 +37,8 @@ describe('productImageSignature', () => {
                     allowed_formats: 'jpg,jpeg,png,webp',
                     folder: 'pago-jotron/productos',
                     timestamp: 1_700_000_123,
+                    unique_filename: 'true',
+                    use_filename: 'true',
                 },
                 'secret',
             ),

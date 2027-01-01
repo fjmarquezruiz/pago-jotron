@@ -84,7 +84,7 @@ export function AdminDenominationsTable({
                     {
                         key: 'id',
                         header: 'ID',
-                        width: 'w-24 md:w-27.5',
+                        width: 'w-28 md:w-32',
                         strong: true,
                         cell: (row) => denominationNumber(row.id),
                     },

@@ -36,7 +36,7 @@ export function AdminProductsTable({ rows }: { rows: readonly AdminProductRow[] 
     return (
         <AdminValuesTable
             rows={rows}
-            minWidth="min-w-268"
+            minWidth="min-w-276"
             getRowKey={(row) => row.id}
             getRowName={(row) => row.name}
             editHref={(row) => `${ADMIN_PRODUCTS_PATH}/${row.id}`}
@@ -51,7 +51,7 @@ export function AdminProductsTable({ rows }: { rows: readonly AdminProductRow[] 
                 {
                     key: 'id',
                     header: 'ID',
-                    width: 'w-24',
+                    width: 'w-28 md:w-32',
                     strong: true,
                     cell: (row) => productNumber(row.id),
                 },
@@ -85,7 +85,7 @@ export function AdminProductsTable({ rows }: { rows: readonly AdminProductRow[] 
                 {
                     key: 'type',
                     header: 'Tipo',
-                    width: 'w-32',
+                    width: 'w-28 md:w-32',
                     align: 'center',
                     cell: (row) => <Badge tone={typologyTone(row.typology)}>{row.typology}</Badge>,
                 },

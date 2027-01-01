@@ -7,7 +7,7 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
-import { auditDotClass, auditKind } from '@/lib/admin/audit';
+import { auditDotClass, auditKind, auditTone } from '@/lib/admin/audit';
 import { activityText } from '@/lib/admin/dashboard';
 import type { AdminAuditPage } from '@/lib/db/admin-audit';
 import { formatStepDate } from '@/lib/orders/dates';
@@ -59,7 +59,7 @@ export function AdminAuditTable({ rows }: { rows: AdminAuditPage['items'] }) {
                                 {text}
                             </TableCell>
                             <TableCell align="center">
-                                <Badge variant="outline" tone="neutral">
+                                <Badge variant="subtle" tone={auditTone(kind)}>
                                     {kind}
                                 </Badge>
                             </TableCell>

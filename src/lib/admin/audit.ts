@@ -13,21 +13,22 @@ export const ADMIN_AUDIT_PAGE_SIZE = 10;
 
 /**
  * Tipos de asiento, en el orden en que se ofrecen, con el principio de `action` que los identifica
- * y el color del punto (tokens del sistema: el diseño usa hex sueltos y estos son los más cercanos).
+ * y el color del punto y de la etiqueta (tokens del sistema: el diseño usa hex sueltos y estos son los más cercanos).
  * `Sistema` es todo lo que no empieza por ninguno de los demás (avisos críticos, como un
  * reembolso pendiente).
  */
 export const AUDIT_KINDS = [
-    { kind: 'Pedido', prefixes: ['Pedido'], dot: 'bg-info' },
+    { kind: 'Pedido', prefixes: ['Pedido'], dot: 'bg-info', tone: 'info' },
     {
         kind: 'Catálogo',
         prefixes: ['Producto ', 'Denominación de origen ', 'Variedad de uva ', 'Tipología '],
         dot: 'bg-wine-sweet',
+        tone: 'wine-sweet',
     },
-    { kind: 'Bodega', prefixes: ['Bodega '], dot: 'bg-wine-red' },
-    { kind: 'Usuario', prefixes: ['Usuario '], dot: 'bg-success' },
-    { kind: 'Envío', prefixes: ['Tipo de envío '], dot: 'bg-warning' },
-    { kind: 'Sistema', prefixes: [], dot: 'bg-muted-foreground' },
+    { kind: 'Bodega', prefixes: ['Bodega '], dot: 'bg-wine-red', tone: 'wine-red' },
+    { kind: 'Usuario', prefixes: ['Usuario '], dot: 'bg-success', tone: 'success' },
+    { kind: 'Envío', prefixes: ['Tipo de envío '], dot: 'bg-warning', tone: 'warning' },
+    { kind: 'Sistema', prefixes: [], dot: 'bg-muted-foreground', tone: 'neutral' },
 ] as const;
 
 export type AuditKind = (typeof AUDIT_KINDS)[number]['kind'];
@@ -54,6 +55,11 @@ export function auditKind(action: string): AuditKind {
 /** Clase del punto de color de un tipo. */
 export function auditDotClass(kind: AuditKind): string {
     return AUDIT_KINDS.find((item) => item.kind === kind)!.dot;
+}
+
+/** Tono de la etiqueta (`Badge`) de un tipo: el mismo color que su punto. */
+export function auditTone(kind: AuditKind) {
+    return AUDIT_KINDS.find((item) => item.kind === kind)!.tone;
 }
 
 /** Filtros del registro tal como viajan en la URL (`desde`, `hasta`, `usuario`, `tipo`, `q`). */

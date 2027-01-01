@@ -64,6 +64,9 @@ export function productImageSignature(
         allowed_formats: PRODUCT_IMAGE_FORMATS,
         folder: PRODUCT_IMAGE_FOLDER,
         timestamp,
+        // El identificador lleva el nombre del archivo más un sufijo, para no pisar otra imagen.
+        unique_filename: 'true',
+        use_filename: 'true',
     };
     return {
         cloudName,

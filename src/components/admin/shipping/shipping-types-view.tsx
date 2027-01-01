@@ -81,7 +81,7 @@ export function ShippingTypesView({ rows }: { rows: AdminShippingTypeRow[] }) {
                     {
                         key: 'id',
                         header: 'ID',
-                        width: 'w-24 md:w-35',
+                        width: 'w-28 md:w-35',
                         strong: true,
                         cell: (type) => shippingTypeNumber(type.id),
                     },

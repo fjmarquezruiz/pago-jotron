@@ -1,5 +1,6 @@
 import Link from 'next/link';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Eye } from 'lucide-react';
+import { AdminIconLink } from '@/components/admin/admin-icon-link';
 import { Button } from '@/components/ui/button';
 import { MetricCard } from '@/components/ui/metric-card';
 import {
@@ -46,7 +47,11 @@ function Card({ className, children }: { className?: string; children: React.Rea
     );
 }
 
-/** Título de una tarjeta y, a la derecha, su enlace «Ver todos». */
+/**
+ * Título de una tarjeta y, a la derecha, su enlace «Ver todos». Si la tarjeta es estrecha (menos de
+ * 384 px), el enlace se queda en la flecha, con el texto en un tooltip, para no montarse sobre el
+ * título.
+ */
 function CardHeader({
     title,
     href,
@@ -57,14 +62,24 @@ function CardHeader({
     linkLabel: string;
 }) {
     return (
-        <div className="grid grid-cols-2 items-center gap-gap-md">
-            <h2 className="text-base font-medium whitespace-nowrap">{title}</h2>
-            <Button asChild variant="ghost" size="xs" className="justify-self-end">
-                <Link href={href}>
-                    {linkLabel}
-                    <ArrowRight className="size-3.5" />
-                </Link>
-            </Button>
+        <div className="@container">
+            <div className="flex items-center gap-gap-md">
+                <h2 className="min-w-0 flex-1 text-base font-medium">{title}</h2>
+                <Button
+                    asChild
+                    variant="ghost"
+                    size="xs"
+                    className="hidden shrink-0 @sm:inline-flex"
+                >
+                    <Link href={href}>
+                        {linkLabel}
+                        <ArrowRight className="size-3.5" />
+                    </Link>
+                </Button>
+                <AdminIconLink href={href} label={linkLabel} className="shrink-0 @sm:hidden">
+                    <ArrowRight aria-hidden="true" className="size-3.5" />
+                </AdminIconLink>
+            </div>
         </div>
     );
 }
@@ -123,27 +138,36 @@ function RecentOrdersCard({ rows }: { rows: RecentOrder[] }) {
                 href="/admin/pedidos"
                 linkLabel="Ver todos los pedidos"
             />
-            <Table size="xs" className="min-w-135">
+            <Table size="xs" className="min-w-150">
                 <TableHeader>
                     <TableRow className="bg-inherit hover:bg-inherit">
-                        <TableHead sticky="left" className="w-27.5">
+                        <TableHead sticky="left" className="w-28 md:w-32">
                             ID
                         </TableHead>
                         <TableHead>Cliente</TableHead>
                         <TableHead>Fecha</TableHead>
                         <TableHead align="right">Total</TableHead>
                         <TableHead align="center">Estado</TableHead>
+                        <TableHead align="right">Acciones</TableHead>
                     </TableRow>
                 </TableHeader>
                 <TableBody>
                     {rows.length === 0 ? (
-                        <TableEmpty colSpan={5}>
+                        <TableEmpty colSpan={6}>
                             <p className="text-xs text-muted-foreground">Todavía no hay pedidos.</p>
                         </TableEmpty>
                     ) : (
                         rows.map((row) => (
                             <TableRow key={row.id}>
-                                <TableCell sticky="left">{orderNumber(row.id)}</TableCell>
+                                <TableCell sticky="left" className="font-semibold">
+                                    <Link
+                                        href={`/admin/pedidos/${row.id}`}
+                                        aria-label={`Ver pedido ${orderNumber(row.id)}`}
+                                        className="hover:underline max-md:inline-flex max-md:min-h-control-lg max-md:items-center"
+                                    >
+                                        {orderNumber(row.id)}
+                                    </Link>
+                                </TableCell>
                                 <TableCell>
                                     {customerLabel(
                                         row.customerName,
@@ -158,6 +182,14 @@ function RecentOrdersCard({ rows }: { rows: RecentOrder[] }) {
                                         status={row.status as OrderStatus}
                                         variant="subtle"
                                     />
+                                </TableCell>
+                                <TableCell align="right">
+                                    <AdminIconLink
+                                        href={`/admin/pedidos/${row.id}`}
+                                        label={`Ver pedido ${orderNumber(row.id)}`}
+                                    >
+                                        <Eye aria-hidden="true" className="size-3.5" />
+                                    </AdminIconLink>
                                 </TableCell>
                             </TableRow>
                         ))
@@ -187,7 +219,12 @@ function TopSellingCard({ wines, className }: { wines: TopSellingWine[]; classNa
                                 {i + 1}
                             </span>
                             <div className="flex min-w-0 flex-1 flex-col gap-0.5 text-xs">
-                                <p className="truncate font-medium">{wine.name}</p>
+                                <Link
+                                    href={`/admin/productos/${wine.productId}`}
+                                    className="truncate font-medium hover:underline max-md:py-inset-xs"
+                                >
+                                    {wine.name}
+                                </Link>
                                 <p className="text-muted-foreground">
                                     {plural(wine.units, 'unidad', 'unidades')}
                                 </p>

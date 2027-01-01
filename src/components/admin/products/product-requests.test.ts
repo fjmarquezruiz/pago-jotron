@@ -127,6 +127,8 @@ describe('uploadProductImage', () => {
         const sent = request.mock.calls[1][1].body as FormData;
         expect(sent.get('signature')).toBe('s');
         expect(sent.get('folder')).toBe('pago-jotron/productos');
+        expect(sent.get('use_filename')).toBe('true');
+        expect(sent.get('unique_filename')).toBe('true');
     });
     it('error si no hay firma (403, 503) o Cloudinary falla', async () => {
         expect(await uploadProductImage(file(), json({}, 403))).toEqual({ kind: 'error' });

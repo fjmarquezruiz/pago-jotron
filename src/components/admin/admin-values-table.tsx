@@ -26,7 +26,10 @@ export interface AdminValuesColumn<Row> {
     cell: (row: Row) => React.ReactNode;
     /** Texto de la celda en negrita (el ID, en Figma). */
     strong?: boolean;
-    /** Es el nombre de la fila: enlaza a `nameHref` o, sin él, hace lo mismo que Editar. */
+    /**
+     * Es el nombre de la fila: enlaza a `nameHref` o, sin él, hace lo mismo que Editar. La columna
+     * `id` se comporta igual sin necesidad de marcarla.
+     */
     isName?: boolean;
     /** El texto largo pasa a otra línea en vez de cortarse con «…». */
     wrap?: boolean;
@@ -77,7 +80,7 @@ const stickySide = (column: { key: string }) => (column.key === 'id' ? 'left' : 
  * <AdminValuesTable rows={wineries} getRowKey={(w) => w.id} getRowName={(w) => w.name}
  *     editHref={(w) => `/admin/bodegas/${w.id}`}
  *     columns={[
- *         { key: 'id', header: 'ID', width: 'w-24 md:w-27.5', strong: true, cell: (w) => entityNumber('WIN', w.id) },
+ *         { key: 'id', header: 'ID', width: 'w-28 md:w-32', strong: true, cell: (w) => entityNumber('WIN', w.id) },
  *         { key: 'name', header: 'Bodega', isName: true, cell: (w) => w.name },
  *     ]} />
  */
@@ -99,7 +102,7 @@ export function AdminValuesTable<Row>({
 
     const content = (column: AdminValuesColumn<Row>, row: Row) => {
         const cell = column.cell(row);
-        if (!column.isName) return cell;
+        if (!column.isName && column.key !== 'id') return cell;
         const href = (nameHref ?? editHref)?.(row);
         if (href)
             return (
