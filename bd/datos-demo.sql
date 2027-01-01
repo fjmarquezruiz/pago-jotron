@@ -7,7 +7,8 @@
 --   * 6 pedidos de user@jotron.com (4 con envío y 2 con recogida en bodega).
 --   * Cambios de la editora en el catálogo, con su registro de actividad.
 --   * 3 vinos con «¡NUEVO!».
---   * 15 vinos más para el catálogo (sin foto).
+--   * 15 vinos más para el catálogo.
+--   * Las fotos de las 23 fichas (ya subidas a Cloudinary).
 --
 -- Se puede relanzar: no duplica nada y solo renueva las fechas, para que los
 -- pedidos no pasen a Bloqueado (15 días) ni caduque el «¡NUEVO!» (30 días).
@@ -210,7 +211,7 @@ SELECT CASE
 END AS resultado;
 
 -- =====================================================================
--- Más vinos (del script ampliado). Van sin foto.
+-- Más vinos (del script ampliado). Las fotos se ponen al final.
 -- No depende de lo anterior: solo inserta lo que todavía no exista.
 -- =====================================================================
 START TRANSACTION;
@@ -540,6 +541,57 @@ INSERT IGNORE INTO product_tasting_tags (product_id, tasting_tag_id)
 SELECT p.product_id, t.tasting_tag_id FROM products p, tasting_tags t WHERE p.slug = 'melonera-payoya-negra-2021' AND t.name = 'Tostado';
 INSERT IGNORE INTO product_tasting_tags (product_id, tasting_tag_id)
 SELECT p.product_id, t.tasting_tag_id FROM products p, tasting_tags t WHERE p.slug = 'melonera-payoya-negra-2021' AND t.name = 'Especiado';
+
+-- Fotos de las fichas: public_id de Cloudinary. Por slug, se puede relanzar.
+UPDATE products SET image = CASE slug
+    WHEN 'jotron-tinto-roble-2023' THEN 'pago-jotron/productos/tbsp8oel1dvvaeiqvpc7'
+    WHEN 'jotron-moscatel-dulce-2022' THEN 'pago-jotron/productos/rwngcbpvfvdlze2hgoy3'
+    WHEN 'pasas-de-malaga-jotron-2025' THEN 'pago-jotron/productos/pasas-de-malaga-jotron'
+    WHEN 'tio-pepe-fino' THEN 'pago-jotron/productos/vla2trrbwbqdcuoz0brs'
+    WHEN 'solear-manzanilla' THEN 'pago-jotron/productos/gx5mpuy7zr5psvzwfgzt'
+    WHEN 'lustau-san-emilio-pedro-ximenez' THEN 'pago-jotron/productos/ko4wbgnb5cjrpraofrm4'
+    WHEN 'alvear-fino-cb' THEN 'pago-jotron/productos/zvw9agpip2abe2sq9m7b'
+    WHEN 'cortijo-los-aguilares-pinot-noir-2022' THEN 'pago-jotron/productos/gfpocdz2szphqaque8g9'
+    WHEN 'jotron-moscatel-seco-2025' THEN 'pago-jotron/productos/akrf3axffhflxy1gkiff'
+    WHEN 'vina-ab-amontillado' THEN 'pago-jotron/productos/rgcnlfte7rxyigrsucwi'
+    WHEN 'leonor-palo-cortado' THEN 'pago-jotron/productos/cl5hfmegt943bmus1qzf'
+    WHEN 'la-gitana-manzanilla' THEN 'pago-jotron/productos/jdqvlrvol6mts7irakjq'
+    WHEN 'napoleon-amontillado' THEN 'pago-jotron/productos/nstzf0u55ecqp8liuy5w'
+    WHEN 'lustau-don-nuno-oloroso' THEN 'pago-jotron/productos/zcpztjpaqvhrzz18jlr9'
+    WHEN 'alvear-pedro-ximenez-solera-1927' THEN 'pago-jotron/productos/enzzd7b5ovlg1o8sp5ek'
+    WHEN 'toro-albala-don-px-2019' THEN 'pago-jotron/productos/brdfmpdnqhxnnrdpxpjj'
+    WHEN 'botani-moscatel-seco-2024' THEN 'pago-jotron/productos/vu9qoymcepic7h5wtwcb'
+    WHEN 'taberner-2021' THEN 'pago-jotron/productos/xz7or9it1wm13xclznty'
+    WHEN 'valdespino-fino-inocente' THEN 'pago-jotron/productos/sersieuc0ochzqmfdgj8'
+    WHEN 'dry-sack-medium' THEN 'pago-jotron/productos/op6pqbqo2vw5z2onyesc'
+    WHEN 'osborne-fino-quinta' THEN 'pago-jotron/productos/fviy0nzgsv00dqjhwoee'
+    WHEN 'mioro-2025' THEN 'pago-jotron/productos/fci1wdqrb3rnyyc5br3m'
+    WHEN 'melonera-payoya-negra-2021' THEN 'pago-jotron/productos/waopxzjizi6xgtezxlyr'
+END
+WHERE slug IN (
+    'jotron-tinto-roble-2023',
+    'jotron-moscatel-dulce-2022',
+    'pasas-de-malaga-jotron-2025',
+    'tio-pepe-fino',
+    'solear-manzanilla',
+    'lustau-san-emilio-pedro-ximenez',
+    'alvear-fino-cb',
+    'cortijo-los-aguilares-pinot-noir-2022',
+    'jotron-moscatel-seco-2025',
+    'vina-ab-amontillado',
+    'leonor-palo-cortado',
+    'la-gitana-manzanilla',
+    'napoleon-amontillado',
+    'lustau-don-nuno-oloroso',
+    'alvear-pedro-ximenez-solera-1927',
+    'toro-albala-don-px-2019',
+    'botani-moscatel-seco-2024',
+    'taberner-2021',
+    'valdespino-fino-inocente',
+    'dry-sack-medium',
+    'osborne-fino-quinta',
+    'mioro-2025',
+    'melonera-payoya-negra-2021');
 
 COMMIT;
 
