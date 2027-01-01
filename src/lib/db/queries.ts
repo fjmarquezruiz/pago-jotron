@@ -198,6 +198,8 @@ function catalogColumns() {
         slug: products.slug,
         name: products.name,
         image: products.image,
+        /** Unidad de sus presentaciones (`g` en las pasas): decide la silueta si no hay foto. */
+        capacityUnit: min(productVariants.capacityUnit) as SQL<'ml' | 'g'>,
         vintage: products.vintage,
         /** Nombre de la D.O.: lo que la tarjeta pinta bajo el nombre. */
         originName: guaranteesOfOrigin.name,

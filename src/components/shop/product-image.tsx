@@ -1,10 +1,13 @@
+import { ProductPlaceholder } from '@/components/shop/product-placeholder';
 import { CloudinaryImage } from '@/components/ui/cloudinary-image';
 
 interface ProductImageProps {
-    /** `public_id` de la foto en Cloudinary (`products.image`). Sin él, solo se pinta el fondo. */
+    /** `public_id` de la foto en Cloudinary (`products.image`). Sin él, se pinta la silueta. */
     src: string | null;
     /** Texto alternativo de la foto. */
     alt: string;
+    /** Unidad de sus presentaciones: decide la silueta cuando no hay foto. */
+    unit: 'ml' | 'g';
 }
 
 /**
@@ -14,13 +17,13 @@ interface ProductImageProps {
  * lleva `priority`.
  *
  * @example
- * <ProductImage src={product.image} alt={product.name} />
+ * <ProductImage src={product.image} alt={product.name} unit="ml" />
  */
-export function ProductImage({ src, alt }: ProductImageProps) {
+export function ProductImage({ src, alt, unit }: ProductImageProps) {
     return (
         <div className="flex w-full items-center justify-center rounded-sm bg-muted px-18 py-10 lg:h-180 lg:px-0 lg:py-0">
             <div className="relative aspect-[2/3] min-w-0 flex-1 lg:w-100 lg:flex-none">
-                {src && (
+                {src ? (
                     <CloudinaryImage
                         src={src}
                         alt={alt}
@@ -29,6 +32,8 @@ export function ProductImage({ src, alt }: ProductImageProps) {
                         sizes="(min-width: 1024px) 400px, 60vw"
                         className="object-contain"
                     />
+                ) : (
+                    <ProductPlaceholder unit={unit} />
                 )}
             </div>
         </div>

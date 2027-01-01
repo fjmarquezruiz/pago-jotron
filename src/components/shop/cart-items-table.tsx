@@ -1,3 +1,4 @@
+import { ProductPlaceholder } from '@/components/shop/product-placeholder';
 import Link from 'next/link';
 import { Trash2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
@@ -84,7 +85,7 @@ export function CartItemsTable({ rows, onQuantityChange, onRemove }: CartItemsTa
                                         aria-hidden="true"
                                         className="relative size-20 shrink-0 overflow-hidden rounded-sm"
                                     >
-                                        {line.image && (
+                                        {line.image ? (
                                             <CloudinaryImage
                                                 src={line.image}
                                                 alt=""
@@ -92,6 +93,8 @@ export function CartItemsTable({ rows, onQuantityChange, onRemove }: CartItemsTa
                                                 sizes="80px"
                                                 className="object-contain"
                                             />
+                                        ) : (
+                                            <ProductPlaceholder unit={line.capacityUnit} />
                                         )}
                                     </Link>
                                     <div className="flex min-w-0 flex-1 flex-col items-start gap-1">
