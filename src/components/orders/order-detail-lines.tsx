@@ -1,3 +1,4 @@
+import { ProductPlaceholder } from '@/components/shop/product-placeholder';
 import { Badge } from '@/components/ui/badge';
 import { CloudinaryImage } from '@/components/ui/cloudinary-image';
 import {
@@ -48,7 +49,7 @@ export function OrderDetailLines({ lines }: { lines: OrderDetailLine[] }) {
                             <TableCell className="h-26 px-4 py-3">
                                 <div className="flex items-center gap-4">
                                     <div className="relative size-20 shrink-0 overflow-hidden rounded-sm bg-muted">
-                                        {line.image && (
+                                        {line.image ? (
                                             <CloudinaryImage
                                                 src={line.image}
                                                 alt=""
@@ -56,6 +57,8 @@ export function OrderDetailLines({ lines }: { lines: OrderDetailLine[] }) {
                                                 sizes="80px"
                                                 className="object-contain"
                                             />
+                                        ) : (
+                                            <ProductPlaceholder unit={line.capacityUnit} />
                                         )}
                                     </div>
                                     <div className="flex min-w-0 flex-col gap-1">

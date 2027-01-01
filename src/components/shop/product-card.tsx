@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { ProductCardAddButton } from '@/components/shop/product-card-add-button';
+import { ProductPlaceholder } from '@/components/shop/product-placeholder';
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { CloudinaryImage } from '@/components/ui/cloudinary-image';
@@ -14,6 +15,7 @@ export type ProductCardProduct = Pick<
     | 'name'
     | 'originName'
     | 'image'
+    | 'capacityUnit'
     | 'minPrice'
     | 'variantCount'
     | 'firstVariantId'
@@ -62,6 +64,7 @@ export function ProductCard({ product, priority, className }: ProductCardProps) 
         name,
         originName,
         image,
+        capacityUnit,
         minPrice,
         variantCount,
         firstVariantId,
@@ -96,7 +99,7 @@ export function ProductCard({ product, priority, className }: ProductCardProps) 
 
             <div className="relative flex w-full flex-col items-center gap-5 sm:overflow-clip">
                 <div className="relative aspect-square max-h-60 w-full max-w-60 sm:max-h-72 sm:max-w-72">
-                    {image && (
+                    {image ? (
                         <CloudinaryImage
                             src={image}
                             alt={name}
@@ -105,6 +108,8 @@ export function ProductCard({ product, priority, className }: ProductCardProps) 
                             sizes={imageSizes}
                             className="object-contain"
                         />
+                    ) : (
+                        <ProductPlaceholder unit={capacityUnit} />
                     )}
                 </div>
                 {totalStock > 0 && (
