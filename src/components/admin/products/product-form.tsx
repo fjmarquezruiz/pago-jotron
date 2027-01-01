@@ -22,6 +22,7 @@ import {
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
+import { notifyInvalidForm } from '@/components/admin/invalid-form';
 import { ADMIN_PRODUCTS_PATH, defaultCapacityUnit, taxText } from '@/lib/admin/products';
 import type { AdminProduct, AdminProductOptions } from '@/lib/db/admin-products';
 import { productFormSchema, type ProductFormValues } from '@/lib/validations/admin-products';
@@ -127,7 +128,7 @@ export function ProductForm({ options, product }: ProductFormProps) {
     return (
         <AdminFormPage
             formId={formId}
-            onSubmit={() => void handleSubmit(save)()}
+            onSubmit={() => void handleSubmit(save, notifyInvalidForm)()}
             cancelHref={ADMIN_PRODUCTS_PATH}
             breadcrumb={[
                 { label: 'Catálogo', href: ADMIN_PRODUCTS_PATH },
@@ -422,6 +423,7 @@ export function ProductForm({ options, product }: ProductFormProps) {
                                         })
                                     }
                                     alt={name}
+                                    invalidMessage={errors.image?.message}
                                 />
                             )}
                         />

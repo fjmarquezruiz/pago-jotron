@@ -156,7 +156,7 @@ export function TypologiesView({
                             {
                                 key: 'id',
                                 header: 'ID',
-                                width: 'w-24 md:w-27.5',
+                                width: 'w-28 md:w-32',
                                 strong: true,
                                 cell: (typology) => typologyNumber(typology.id),
                             },
@@ -172,7 +172,14 @@ export function TypologiesView({
                                 width: 'w-37',
                                 align: 'center',
                                 cell: (typology) => (
-                                    <Badge variant="outline" tone="neutral">
+                                    <Badge
+                                        variant="subtle"
+                                        tone={
+                                            typology.productType === 'Pasas'
+                                                ? 'wine-sweet'
+                                                : 'wine-red'
+                                        }
+                                    >
                                         {typology.productType}
                                     </Badge>
                                 ),

@@ -140,6 +140,17 @@ export function adminProductsRangeText({
     return `Mostrando ${first}-${first + shown - 1} de ${total} productos`;
 }
 
+/**
+ * Nombre del archivo subido a partir del `public_id` de Cloudinary: sin carpetas y sin el sufijo
+ * de seis caracteres que añade `unique_filename`.
+ *
+ * @example
+ * imageFileName('pago-jotron/productos/tio-pepe-fino_a1b2c3'); // 'tio-pepe-fino'
+ */
+export function imageFileName(publicId: string): string {
+    return publicId.slice(publicId.lastIndexOf('/') + 1).replace(/_[a-z0-9]{6}$/i, '');
+}
+
 /** Id de producto como se enseña: `PRD-001`. No hay columna: se deriva del id. */
 export function productNumber(id: number): string {
     return entityNumber('PRD', id);

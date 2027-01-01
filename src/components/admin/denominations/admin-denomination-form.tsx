@@ -30,6 +30,7 @@ import {
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
+import { notifyInvalidForm } from '@/components/admin/invalid-form';
 import {
     ADMIN_DENOMINATIONS_PATH,
     CLASSIFICATIONS,
@@ -129,7 +130,11 @@ export function AdminDenominationForm({
                 for (const [field, messages] of Object.entries(outcome.errors))
                     setError(field as FieldPath<DenominationFormValues>, { message: messages[0] });
             } else if (outcome.status === 409) setError('name', { message: outcome.message });
-            else toast.error(outcome.message);
+            else {
+                toast.error(outcome.message);
+                return;
+            }
+            notifyInvalidForm();
             return;
         }
         toast.success(denomination ? 'Denominación guardada' : 'Denominación creada');
@@ -183,7 +188,7 @@ export function AdminDenominationForm({
                     { label: title },
                 ]}
                 title={title}
-                onSubmit={(event) => void handleSubmit(save)(event)}
+                onSubmit={(event) => void handleSubmit(save, notifyInvalidForm)(event)}
                 cancelHref={ADMIN_DENOMINATIONS_PATH}
                 saveDisabled={Boolean(denomination) && !isDirty}
                 saving={isSubmitting}
@@ -381,7 +386,7 @@ export function AdminDenominationForm({
                                         {
                                             key: 'id',
                                             header: 'ID',
-                                            width: 'w-24 md:w-27.5',
+                                            width: 'w-28 md:w-32',
                                             strong: true,
                                             cell: (row) => wineryNumber(row.id),
                                         },

@@ -35,6 +35,7 @@ import {
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
+import { notifyInvalidForm } from '@/components/admin/invalid-form';
 import {
     ADMIN_WINERIES_PATH,
     SPANISH_PROVINCES,
@@ -150,7 +151,11 @@ export function AdminWineryForm({ data, canBlock = false }: AdminWineryFormProps
                 for (const [field, messages] of Object.entries(outcome.errors))
                     setError(field as FieldPath<WineryFormValues>, { message: messages[0] });
             } else if (outcome.status === 409) setError('name', { message: outcome.message });
-            else toast.error(outcome.message);
+            else {
+                toast.error(outcome.message);
+                return;
+            }
+            notifyInvalidForm();
             return;
         }
         toast.success(winery ? 'Bodega guardada' : 'Bodega creada');
@@ -203,7 +208,7 @@ export function AdminWineryForm({ data, canBlock = false }: AdminWineryFormProps
                 formId="winery-form"
                 breadcrumb={[{ label: 'Bodegas', href: ADMIN_WINERIES_PATH }, { label: title }]}
                 title={title}
-                onSubmit={(event) => void handleSubmit(save)(event)}
+                onSubmit={(event) => void handleSubmit(save, notifyInvalidForm)(event)}
                 cancelHref={ADMIN_WINERIES_PATH}
                 saveDisabled={Boolean(winery) && !isDirty}
                 saving={isSubmitting}
@@ -436,7 +441,12 @@ export function AdminWineryForm({ data, canBlock = false }: AdminWineryFormProps
                                 getRowName={(row) => row.name}
                                 editHref={(row) => `/admin/productos/${row.id}`}
                                 columns={[
-                                    { key: 'name', header: 'Producto', cell: (row) => row.name },
+                                    {
+                                        key: 'name',
+                                        header: 'Producto',
+                                        isName: true,
+                                        cell: (row) => row.name,
+                                    },
                                     {
                                         key: 'status',
                                         header: 'Estado',

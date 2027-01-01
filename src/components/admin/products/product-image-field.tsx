@@ -6,6 +6,7 @@ import { CloudinaryImage } from '@/components/ui/cloudinary-image';
 import { FileUpload } from '@/components/ui/file-upload';
 import { Label } from '@/components/ui/label';
 import { toast } from '@/components/ui/toast';
+import { imageFileName } from '@/lib/admin/products';
 import { uploadProductImage } from './product-requests';
 
 export interface ProductImageFieldProps {
@@ -14,6 +15,8 @@ export interface ProductImageFieldProps {
     onChange: (value: string | null) => void;
     /** Texto alternativo de la imagen: el nombre del producto. */
     alt: string;
+    /** Error de validación del formulario sobre la imagen. */
+    invalidMessage?: string;
 }
 
 /**
@@ -23,7 +26,12 @@ export interface ProductImageFieldProps {
  * el navegador sube el archivo directamente a Cloudinary (`uploadProductImage`); aquí solo se
  * guarda el `public_id` que devuelve, que se envía con el resto del formulario al guardar.
  */
-export function ProductImageField({ value, onChange, alt }: ProductImageFieldProps) {
+export function ProductImageField({
+    value,
+    onChange,
+    alt,
+    invalidMessage,
+}: ProductImageFieldProps) {
     const id = useId();
     const [uploading, setUploading] = useState(false);
     const [error, setError] = useState<string>();
@@ -60,7 +68,7 @@ export function ProductImageField({ value, onChange, alt }: ProductImageFieldPro
                     </div>
                     <div className="flex items-center justify-center gap-4">
                         <span className="text-xs text-muted-foreground">
-                            {value.split('/').pop()}
+                            {imageFileName(value)}
                         </span>
                         <Button
                             type="button"
@@ -81,6 +89,11 @@ export function ProductImageField({ value, onChange, alt }: ProductImageFieldPro
                     error={error}
                     onFiles={(files) => void upload(files)}
                 />
+            )}
+            {invalidMessage && (
+                <p role="alert" className="text-xs text-destructive">
+                    {invalidMessage}
+                </p>
             )}
         </div>
     );

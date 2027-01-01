@@ -35,7 +35,7 @@ export function AdminUsersTable({
     return (
         <Table size="xs" className="min-w-265 table-fixed">
             <colgroup>
-                <col className="w-24 md:w-27.5" />
+                <col className="w-28 md:w-32" />
                 <col />
                 <col className="w-70" />
                 <col className="w-37.5" />
@@ -60,7 +60,13 @@ export function AdminUsersTable({
                 {rows.map((row) => (
                     <TableRow key={row.id}>
                         <TableCell sticky="left" className="font-semibold">
-                            {userNumber(row.id)}
+                            <Link
+                                href={`/admin/usuarios/${row.id}`}
+                                aria-label={`Ver usuario ${userNumber(row.id)}`}
+                                className="hover:underline max-md:inline-flex max-md:min-h-control-lg max-md:items-center"
+                            >
+                                {userNumber(row.id)}
+                            </Link>
                         </TableCell>
                         <TableCell className="truncate">
                             <Link

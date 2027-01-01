@@ -13,6 +13,7 @@ import { GrapeFields } from '@/components/admin/grapes/grape-fields';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
+import { notifyInvalidForm } from '@/components/admin/invalid-form';
 import { salesStatusLabel } from '@/lib/admin/catalog';
 import { ADMIN_GRAPES_PATH, canDeleteGrape } from '@/lib/admin/grapes';
 import { valueRequest } from '@/lib/admin/value-request';
@@ -61,6 +62,7 @@ export function GrapeDetail({ grape, wines }: { grape: AdminGrapeRow; wines: Gra
             router.refresh();
         } else if (outcome.kind === 'rejected' && outcome.status === 409) {
             setError('name', { message: outcome.message });
+            notifyInvalidForm();
         } else if (outcome.kind === 'rejected') {
             toast.error(outcome.message);
         } else {
@@ -97,7 +99,7 @@ export function GrapeDetail({ grape, wines }: { grape: AdminGrapeRow; wines: Gra
                 ]}
                 title={grape.name}
                 formId={formId}
-                onSubmit={handleSubmit(save)}
+                onSubmit={handleSubmit(save, notifyInvalidForm)}
                 cancelHref={ADMIN_GRAPES_PATH}
                 saveDisabled={!isDirty}
                 saving={saving}
@@ -138,8 +140,14 @@ export function GrapeDetail({ grape, wines }: { grape: AdminGrapeRow; wines: Gra
                             rows={wines}
                             getRowKey={(wine) => wine.id}
                             getRowName={(wine) => wine.name}
+                            nameHref={(wine) => `/admin/productos/${wine.id}`}
                             columns={[
-                                { key: 'name', header: 'Vino', cell: (wine) => wine.name },
+                                {
+                                    key: 'name',
+                                    header: 'Vino',
+                                    isName: true,
+                                    cell: (wine) => wine.name,
+                                },
                                 { key: 'winery', header: 'Bodega', cell: (wine) => wine.winery },
                                 {
                                     key: 'typology',
