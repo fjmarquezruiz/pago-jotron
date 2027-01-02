@@ -1,6 +1,8 @@
 import { Role } from '@/types/auth';
 
+/** Rutas públicas exactas. */
 const PUBLIC_EXACT = ['/'];
+/** Prefijos de ruta que se ven sin sesión. */
 const PUBLIC_PREFIXES = [
     '/productos',
     // El carrito se ve y se llena sin sesión (con la verificación de edad); para comprar sí hace falta.
@@ -43,6 +45,7 @@ const AGE_GATE_EXEMPT = [
  * existe da el 404. `access-routes.test.ts` falla si una página no es ni pública ni privada.
  */
 const PRIVATE_PAGES = ['/admin', '/cuenta', '/pedidos', '/checkout', '/sistema-diseno'];
+/** Rutas reservadas al administrador. */
 const ADMIN_ONLY = [
     '/admin/usuarios',
     '/admin/pedidos',

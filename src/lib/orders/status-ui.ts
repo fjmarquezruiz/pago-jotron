@@ -8,6 +8,7 @@ import { ORDER_STATUS as S, type OrderStatus } from './status';
 /** Tono del `Badge` y del aviso. Un color fijo por estado en todo el sitio. */
 export type StatusTone = 'neutral' | 'info' | 'success' | 'warning' | 'destructive';
 
+/** Color de la etiqueta de cada estado. */
 export const STATUS_TONE: Record<OrderStatus, StatusTone> = {
     [S.PENDING]: 'neutral',
     [S.CONFIRMED]: 'info',
@@ -68,6 +69,7 @@ export const ORDER_NOTICES: Record<Exclude<OrderNoticeKind, 'cancelled'>, OrderN
     },
 };
 
+/** Datos para pintar el stepper de un pedido. */
 export interface StepperProgress {
     /** Estados que son paso, en orden; en un pedido Anulado, los alcanzados y 'Anulado' al final. */
     steps: OrderStatus[];
@@ -81,10 +83,10 @@ export interface StepperProgress {
 
 /**
  * Pasos y progreso del stepper de un pedido, y su aviso. El stepper llega hasta el último paso
- * ALCANZADO: un pedido Bloqueado se pinta hasta el estado del que venía (`blockedFrom`), y uno
- * Anulado también si se sabe (si no, solo el primero) y termina en un paso final 'Anulado', en error
- * (`errorStep`): el seguimiento cuenta la cancelación, y el aviso, qué pasa con el dinero. Bloqueado
- * no es un paso: solo lleva un aviso.
+ * ALCANZADO: un pedido Bloqueado se pinta hasta el estado del que venía (`blockedFrom`). Uno
+ * Anulado también si se sabe (si no, solo el primero) y termina en un paso final 'Anulado', en
+ * error (`errorStep`): el seguimiento cuenta la cancelación, y el aviso, qué pasa con el dinero.
+ * Bloqueado no es un paso: solo lleva un aviso.
  *
  * @param input.status - Estado actual del pedido.
  * @param input.blockedFrom - Estado que tenía antes de bloquearse (`orders.blocked_from_status_id`).

@@ -6,6 +6,7 @@ import {
     type ProductFormValues,
 } from './admin-products';
 
+/** Formulario de producto válido. */
 const valid = (): ProductFormValues => ({
     name: ' Jotrón Reserva ',
     wineryId: 1,
@@ -46,6 +47,7 @@ const valid = (): ProductFormValues => ({
     steps: [],
 });
 
+/** Errores del formulario. */
 const errorsOf = (input: unknown) => {
     const result = productFormSchema.safeParse(input);
     return result.success ? [] : result.error.issues.map((i) => [i.path.join('.'), i.message]);

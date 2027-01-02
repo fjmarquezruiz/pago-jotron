@@ -38,6 +38,7 @@ export default async function AdminGrapesPageRoute({
         redirect('/acceso-denegado');
 
     const { page: requested, ...filters } = parseAdminGrapeParams(searchParams);
+    /** Envuelve el contenido con la cabecera de la página. */
     const frame = (children: React.ReactNode) => (
         <AdminPage
             breadcrumb={[{ label: 'Variedades de uva' }]}

@@ -27,8 +27,10 @@ function Tooltip({
     );
 }
 
+/** Reexportación del primitivo de Radix. */
 const TooltipTrigger = TooltipPrimitive.Trigger;
 
+/** Variantes de estilo de `tooltip`. */
 const tooltipVariants = cva(
     'z-50 max-w-70 border shadow-sm data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=delayed-open]:animate-in data-[state=delayed-open]:fade-in-0',
     {
@@ -50,6 +52,7 @@ const tooltipVariants = cva(
     },
 );
 
+/** Color de la flecha según la variante. */
 const arrowColors = {
     default: 'fill-primary stroke-primary',
     info: 'fill-info-subtle stroke-info',
@@ -61,6 +64,7 @@ const arrowColors = {
 /** Ancho y alto del pico: la mitad de un cuadrado girado de 6, 8 y 10 px. */
 const arrowSizes = { sm: [8, 4], md: [11, 5.5], lg: [14, 7] } as const;
 
+/** Propiedades de `TooltipContent`. */
 export interface TooltipContentProps
     extends
         React.ComponentPropsWithoutRef<typeof TooltipPrimitive.Content>,

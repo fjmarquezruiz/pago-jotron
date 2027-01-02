@@ -18,19 +18,23 @@ import { isDuplicateEntryError } from '@/lib/db/errors';
 import type { AuthorizedUser } from '@/lib/auth/require-role';
 import type { ShippingTypeInput } from '@/lib/validations/admin-shipping';
 
+/** Motivos por los que falla una operación con envíos. */
 export type ShippingFailureCode = 'not_found' | 'duplicate' | 'last_active';
 
 /** Resultado de una escritura; las reglas de negocio no lanzan, devuelven `ok: false`. */
 export type ShippingResult<T> =
     { ok: true; value: T } | { ok: false; code: ShippingFailureCode; message: string };
 
+/** Resultado fallido con su código y mensaje. */
 const fail = (code: ShippingFailureCode, message: string): ShippingResult<never> => ({
     ok: false,
     code,
     message,
 });
 
+/** Mensaje si el nombre ya está en uso. */
 const DUPLICATE = 'Ya existe un tipo de envío con ese nombre';
+/** Mensaje al intentar desactivar el último envío activo. */
 const LAST_ACTIVE =
     'No se puede desactivar el último tipo de envío activo: el checkout se quedaría sin envíos';
 

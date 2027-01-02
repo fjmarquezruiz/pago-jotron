@@ -10,6 +10,7 @@ export const ADMIN_TYPOLOGIES_PATH = '/admin/tipologias';
 
 /** Tipos de producto, como el enum de `typologies.product_type`. */
 export const PRODUCT_TYPES = ['Vino', 'Pasas'] as const;
+/** Tipo de producto de una tipología. */
 export type ProductType = (typeof PRODUCT_TYPES)[number];
 
 /** Filtros del listado tal como viajan en la URL (`tipo`, `q`). */

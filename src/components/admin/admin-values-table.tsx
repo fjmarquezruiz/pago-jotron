@@ -35,6 +35,7 @@ export interface AdminValuesColumn<Row> {
     wrap?: boolean;
 }
 
+/** Propiedades de `AdminValuesTable`. */
 export interface AdminValuesTableProps<Row> {
     rows: readonly Row[];
     columns: readonly AdminValuesColumn<Row>[];
@@ -70,7 +71,7 @@ const stickySide = (column: { key: string }) => (column.key === 'id' ? 'left' : 
  * (`isName`) enlazado y una última columna «Acciones» de 100 px, a la derecha.
  *
  * Patrón de acciones por fila: con dos o más, todas en el menú ⋯ (Editar, separador, estado y
- * Eliminar); con una sola (Editar) no hay menú: basta el enlace del nombre a la ficha o, si se
+ * Eliminar). Con una sola (Editar) no hay menú: basta el enlace del nombre a la ficha o, si se
  * edita en un modal (`onEdit`), un botón con el icono de Editar. Si ninguna fila necesita menú ni
  * botón, la columna «Acciones» no se pinta.
  *
@@ -100,6 +101,7 @@ export function AdminValuesTable<Row>({
     const linkClass =
         'cursor-pointer text-left hover:underline max-md:inline-flex max-md:min-h-control-lg max-md:items-center';
 
+    /** Contenido de una celda según su columna. */
     const content = (column: AdminValuesColumn<Row>, row: Row) => {
         const cell = column.cell(row);
         if (!column.isName && column.key !== 'id') return cell;
@@ -119,6 +121,7 @@ export function AdminValuesTable<Row>({
         );
     };
 
+    /** Acciones disponibles para una fila. */
     const actions = (row: Row) => {
         const rowStatus = status?.(row) ?? undefined;
         const deletable = onDelete && canDelete(row);

@@ -15,7 +15,9 @@ import { OverlayArrow } from '@/components/ui/overlay-arrow';
  * </Popover>
  */
 const Popover = PopoverPrimitive.Root;
+/** Reexportación del primitivo de Radix. */
 const PopoverTrigger = PopoverPrimitive.Trigger;
+/** Reexportación del primitivo de Radix. */
 const PopoverAnchor = PopoverPrimitive.Anchor;
 
 /** Panel del popover (200 a 360 px de ancho). */

@@ -11,6 +11,7 @@ const SEARCH_MAX = 100;
 /** Un parámetro opcional: si no es válido (o viene repetido), no filtra en lugar de dar error. */
 const optional = <T extends z.ZodType>(schema: T) => schema.optional().catch(undefined);
 
+/** Parámetros admitidos en la URL de usuarios. */
 const searchParamsSchema = z.object({
     pagina: optional(
         z

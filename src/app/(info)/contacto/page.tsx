@@ -6,8 +6,10 @@ import { PICKUP_POINT } from '@/lib/pickup';
 
 export const metadata: Metadata = { title: 'Contacto' };
 
+/** Datos de la bodega que se muestran en la página de contacto. */
 const { street, locality, phone, email, hours } = PICKUP_POINT;
 
+/** Bloques de información de contacto. */
 const DETAILS = [
     { label: 'Dirección', value: `${street}, ${locality}` },
     { label: 'Teléfono', value: phone, href: `tel:${phone.replace(/\s/g, '')}` },

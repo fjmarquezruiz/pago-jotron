@@ -13,6 +13,7 @@ import { toast } from '@/components/ui/toast';
 import { wineryHref, wineryNumber } from '@/lib/admin/wineries';
 import type { AdminWineriesPage } from '@/lib/db/admin-wineries';
 
+/** Fila del listado de bodegas. */
 type Row = AdminWineriesPage['items'][number];
 
 /**
@@ -41,6 +42,7 @@ export function AdminWineriesTable({
     const [toDelete, setToDelete] = useState<Row | null>(null);
     const [busy, setBusy] = useState(false);
 
+    /** Borra la bodega de la fila. */
     async function remove(row: Row) {
         if (busy) return;
         setBusy(true);

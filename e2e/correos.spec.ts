@@ -38,6 +38,7 @@ async function lastText(): Promise<string> {
 /** Espera un aviso a la bodega con ese asunto (y ese texto) y comprueba que no está repetido. */
 async function expectStaffMail(subject: string, text: string): Promise<void> {
     const url = `${MAILPIT}/search?query=${encodeURIComponent(`subject:"${subject}"`)}`;
+    /** Busca el correo en Mailpit. */
     const find = async () => {
         const { messages } = (await (await fetch(url)).json()) as {
             messages: { ID: string; Created: string }[];
@@ -151,6 +152,7 @@ test('cuenta: bienvenida y contraseña cambiada', async () => {
     }, 'Te damos la bienvenida a Pago de Jotrón');
 
     await signInWithApi(customer, { email: EMAIL, password: 'Antigua123' });
+    /** Intenta cambiar la contraseña y comprueba el código de respuesta. */
     const change = async (currentPassword: string, status: number) => {
         const response = await customer.request.post('/api/cuenta/contrasena', {
             data: { currentPassword, newPassword: 'Nueva1234' },
@@ -262,6 +264,7 @@ test('stock: avisa cuando una compra deja pocas unidades', async () => {
 });
 
 test('Administración cambia el rol y el estado de la cuenta', async () => {
+    /** Prepara un cambio de acceso sobre el usuario de prueba. */
     const change = (data: object) => async () => {
         const response = await admin.request.patch(`/api/admin/usuarios/${userId}`, { data });
         expect(response.status(), await response.text()).toBe(200);

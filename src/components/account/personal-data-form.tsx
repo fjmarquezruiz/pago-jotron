@@ -27,8 +27,10 @@ import {
 /** Etiqueta de los campos (Figma: FormLabel): `muted-foreground` y el indicador "Opcional" a la derecha. */
 const labelClassName = 'w-full text-muted-foreground [&>span]:ml-auto';
 
+/** Función vacía para las props que no hacen nada. */
 function noop() {}
 
+/** Propiedades de `PersonalDataForm`. */
 interface PersonalDataFormProps {
     /** Correo de la cuenta: se enseña, pero no se puede cambiar. */
     email: string;
@@ -63,11 +65,13 @@ export function PersonalDataForm({ email, birthDate, defaults }: PersonalDataFor
         formState: { errors, isSubmitting },
     } = useForm<ProfileFormValues>({ defaultValues: defaults });
 
+    /** Pinta los errores en sus campos. */
     function showErrors(fieldErrors: Partial<Record<ProfileFormField, string>>) {
         for (const [field, message] of Object.entries(fieldErrors))
             setError(field as ProfileFormField, { message });
     }
 
+    /** Valida y guarda los datos personales. */
     async function onSubmit(values: ProfileFormValues) {
         const result = validateProfileForm(values);
         if (!result.ok) {

@@ -11,6 +11,7 @@ export const metadata: Metadata = {
     title: 'Iniciar sesión | Pago de Jotrón',
 };
 
+/** Propiedades de ``. */
 type Props = { searchParams: { callbackUrl?: string | string[]; aviso?: string | string[] } };
 
 /** Pantalla de inicio de sesión. Si ya hay sesión, redirige a `callbackUrl` (saneado). */

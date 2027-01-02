@@ -1,12 +1,12 @@
 /**
  * Entrega estimada de un pedido (RF7, RF8) como funciones puras.
  *
- * Decisión de zona horaria: la fecha de entrega es un día de calendario, sin hora. Aquí una
- * fecha se interpreta siempre por su día en UTC (`getUTC*`): quien llama construye "el día X"
- * con `calendarDate('2026-10-15')` o `Date.UTC(...)`, y nunca con `new Date()` local, que según
- * la zona del servidor (UTC en Vercel, Europe/Madrid en local) caería en otro día cerca de la
- * medianoche. Así el resultado no depende de la zona del proceso. No se tienen en cuenta festivos:
- * solo se saltan sábados y domingos.
+ * Decisión de zona horaria: la fecha de entrega es un día de calendario, sin hora. Aquí una fecha
+ * se interpreta siempre por su día en UTC (`getUTC*`). Quien llama construye "el día X" con
+ * `calendarDate('2026-10-15')` o `Date.UTC(...)`, y nunca con `new Date()` local, que según la zona
+ * del servidor (UTC en Vercel, Europe/Madrid en local) caería en otro día cerca de la medianoche.
+ * Así el resultado no depende de la zona del proceso. No se tienen en cuenta festivos: solo se
+ * saltan sábados y domingos.
  */
 
 /** Milisegundos de un día. UTC no tiene cambios de hora, así que todos los días miden lo mismo. */
@@ -73,6 +73,7 @@ export function estimatedDeliveryDate(from: Date, maxDays: number): Date {
     return new Date(time);
 }
 
+/** Formato de la fecha de entrega. */
 const dateFormat = new Intl.DateTimeFormat('es-ES', {
     weekday: 'short',
     day: 'numeric',

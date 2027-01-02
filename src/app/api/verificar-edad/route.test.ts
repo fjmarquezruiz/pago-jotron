@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { POST } from './route';
 
+/** Envía la fecha de nacimiento. */
 const post = (body: unknown) =>
     POST(
         new Request('http://localhost/api/verificar-edad', {
@@ -9,6 +10,7 @@ const post = (body: unknown) =>
         }),
     );
 
+/** Fecha de nacimiento de hace los años indicados. */
 const yearsAgo = (years: number) => `${new Date().getFullYear() - years}-01-01`;
 
 describe('POST /api/verificar-edad', () => {

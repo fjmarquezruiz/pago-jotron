@@ -28,6 +28,7 @@ export const CLASSIFICATIONS = [
 /** Valores del enum `guarantees_of_origin.classification`. */
 export const CLASSIFICATION_VALUES = ['DO', 'DOP', 'DOCa', 'IGP', 'VT'] as const;
 
+/** Clasificación de una denominación. */
 export type Classification = (typeof CLASSIFICATION_VALUES)[number];
 
 /** Filtros del listado tal como viajan en la URL (`region`, `q`). */

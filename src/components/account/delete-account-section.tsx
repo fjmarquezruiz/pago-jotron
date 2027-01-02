@@ -27,6 +27,7 @@ const FREE_MESSAGE =
 /** Palabra que hay que escribir para confirmar: la baja no se puede deshacer. */
 const CONFIRM_WORD = 'ELIMINAR';
 
+/** Propiedades de `DeleteAccountSection`. */
 interface DeleteAccountSectionProps {
     /** Texto que explica por qué no se puede (hay un pedido en curso); `null` si se puede eliminar. */
     blockedMessage: string | null;
@@ -51,6 +52,7 @@ export function DeleteAccountSection({ blockedMessage }: DeleteAccountSectionPro
     const [busy, setBusy] = useState(false);
     const [typed, setTyped] = useState('');
 
+    /** Envía la baja de la cuenta. */
     async function confirm(event: React.MouseEvent) {
         // Radix cierra el diálogo al pulsar la acción: se cierra solo cuando acaba.
         event.preventDefault();

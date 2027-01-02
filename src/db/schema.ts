@@ -312,27 +312,33 @@ export const productsRelations = relations(products, ({ one, many }) => ({
     tastingTags: many(productTastingTags), // Filas de unión; la etiqueta está en `tastingTag`
 }));
 
+/** Relaciones de las bodegas. */
 export const wineriesRelations = relations(wineries, ({ many }) => ({
     products: many(products),
 }));
 
+/** Relaciones de las denominaciones de origen. */
 export const guaranteesOfOriginRelations = relations(guaranteesOfOrigin, ({ many }) => ({
     products: many(products),
 }));
 
+/** Relaciones de las tipologías. */
 export const typologiesRelations = relations(typologies, ({ many }) => ({
     products: many(products),
 }));
 
+/** Relaciones de las presentaciones de producto. */
 export const productVariantsRelations = relations(productVariants, ({ one }) => ({
     product: one(products, { fields: [productVariants.productId], references: [products.id] }),
 }));
 
+/** Relaciones entre productos y uvas. */
 export const productGrapesRelations = relations(productGrapes, ({ one }) => ({
     product: one(products, { fields: [productGrapes.productId], references: [products.id] }),
     grape: one(grapes, { fields: [productGrapes.grapeId], references: [grapes.id] }),
 }));
 
+/** Relaciones entre productos y notas de cata. */
 export const productTastingTagsRelations = relations(productTastingTags, ({ one }) => ({
     product: one(products, { fields: [productTastingTags.productId], references: [products.id] }),
     tastingTag: one(tastingTags, {
@@ -508,9 +514,9 @@ export const invoices = mysqlTable(
 );
 
 /**
- * Contador de facturas por año (RF8). La numeración tiene que ser correlativa y sin huecos
- * (Real Decreto 1619/2012): un `AUTO_INCREMENT` deja huecos si una transacción se deshace, así que
- * el siguiente número se toma de aquí con `SELECT … FOR UPDATE` dentro de la misma transacción que
+ * Contador de facturas por año (RF8). La numeración tiene que ser correlativa y sin huecos (Real
+ * Decreto 1619/2012): un `AUTO_INCREMENT` deja huecos si una transacción se deshace. Por eso el
+ * siguiente número se toma de aquí con `SELECT … FOR UPDATE` dentro de la misma transacción que
  * emite la factura: si se deshace, el contador también.
  */
 export const invoiceSeries = mysqlTable('invoice_series', {

@@ -22,6 +22,7 @@ function sellable(stock: Record<number, number>) {
     );
 }
 
+/** Línea de carrito de prueba. */
 const item = (variantId: number, quantity: number) => ({ variantId, quantity });
 
 beforeEach(() => {

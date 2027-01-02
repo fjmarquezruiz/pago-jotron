@@ -48,7 +48,9 @@ export async function getAdminGrapesPage({
     return { items, total: counted?.total ?? 0, overall: all?.total ?? 0 };
 }
 
+/** Página del listado de uvas. */
 export type AdminGrapesPage = Awaited<ReturnType<typeof getAdminGrapesPage>>;
+/** Fila del listado de uvas. */
 export type AdminGrapeRow = AdminGrapesPage['items'][number];
 
 /**
@@ -87,6 +89,7 @@ export async function getGrapeWines(grapeId: number) {
         .orderBy(asc(products.name), asc(products.id));
 }
 
+/** Vino que lleva una variedad. */
 export type GrapeWine = Awaited<ReturnType<typeof getGrapeWines>>[number];
 
 /** Inserta una uva y devuelve su id. Lanza `ER_DUP_ENTRY` si el nombre ya existe. */

@@ -48,6 +48,7 @@ export interface PaymentTransfer {
     iban: string;
 }
 
+/** Propiedades de `PaymentView`. */
 interface PaymentViewProps {
     /** Modalidades de envío activas (`deliveryOptions(await getShippingTypes())`). */
     shippingOptions: ShippingChoice[];
@@ -55,6 +56,7 @@ interface PaymentViewProps {
     transfer: PaymentTransfer | null;
 }
 
+/** Carga de Stripe.js, compartida para pedirla una sola vez. */
 let stripePromise: Promise<Stripe | null> | undefined;
 
 /**
@@ -105,6 +107,7 @@ function localQuote(
     }
 }
 
+/** Propiedades de `PaymentBody`. */
 interface PaymentBodyProps extends PaymentViewProps {
     addresses: UserAddress[];
     items: Cart;
@@ -204,6 +207,7 @@ function PaymentBody({
         if (error) bannerRef.current?.focus();
     }, [error]);
 
+    /** Confirma el pago con Stripe y crea el pedido. */
     async function handleSubmit(event: React.FormEvent) {
         event.preventDefault();
         if (!canPlace || submittingRef.current || !quote) return;

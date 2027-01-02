@@ -57,6 +57,7 @@ describe('orderSteps', () => {
 });
 
 describe('stepperProgress', () => {
+    /** Progreso del stepper para un estado. */
     const card = (status: OrderStatus, blockedFrom: OrderStatus | null = null) =>
         stepperProgress({ status, blockedFrom, paymentMethod: 'Tarjeta' });
 

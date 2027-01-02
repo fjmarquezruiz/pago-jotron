@@ -5,6 +5,7 @@ import { Label as LabelPrimitive } from 'radix-ui';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@/lib/utils';
 
+/** Variantes de estilo de `label`. */
 const labelVariants = cva(
     'inline-flex items-baseline gap-gap-xs font-medium select-none peer-disabled:cursor-not-allowed peer-disabled:text-muted-foreground',
     {
@@ -22,6 +23,7 @@ const labelVariants = cva(
     },
 );
 
+/** Propiedades de `Label`. */
 export interface LabelProps
     extends
         React.ComponentPropsWithoutRef<typeof LabelPrimitive.Root>,

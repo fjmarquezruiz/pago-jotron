@@ -11,6 +11,7 @@ import { cn } from '@/lib/utils';
  */
 const PENDING_DELAY_MS = 150;
 
+/** Estado de carga compartido del listado. */
 interface CatalogPendingValue {
     /** `true` desde que se pide una página del listado hasta que llega. */
     pending: boolean;
@@ -20,6 +21,7 @@ interface CatalogPendingValue {
     start: React.TransitionStartFunction;
 }
 
+/** Contexto del estado de carga del listado. */
 const CatalogPendingContext = React.createContext<CatalogPendingValue | null>(null);
 
 /** Es `true` solo cuando `value` lleva `delay` ms seguidos siendo `true`. */
@@ -93,6 +95,7 @@ export function CatalogResults({ children }: { children: React.ReactNode }) {
     );
 }
 
+/** Propiedades de `CatalogLink`. */
 type CatalogLinkProps = Omit<React.ComponentProps<typeof Link>, 'href'> & { href: string };
 
 /**

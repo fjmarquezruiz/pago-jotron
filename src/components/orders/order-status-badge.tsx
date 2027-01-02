@@ -2,6 +2,7 @@ import { Badge, type BadgeProps } from '@/components/ui/badge';
 import type { OrderStatus } from '@/lib/orders/status';
 import { STATUS_TONE } from '@/lib/orders/status-ui';
 
+/** Propiedades de `OrderStatusBadge`. */
 interface OrderStatusBadgeProps extends Omit<BadgeProps, 'tone' | 'children'> {
     /** Estado del pedido (`order_statuses.name`). */
     status: OrderStatus;

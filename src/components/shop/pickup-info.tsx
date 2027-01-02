@@ -1,6 +1,7 @@
 import { PICKUP_POINT } from '@/lib/pickup';
 import { cn } from '@/lib/utils';
 
+/** Propiedades de `PickupInfo`. */
 interface PickupInfoProps {
     /** `md`: la jerarquía de "Entrega a" del resumen; `sm`: la de las tarjetas del detalle. */
     size?: 'sm' | 'md';

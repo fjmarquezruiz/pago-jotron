@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { UserOrder } from '@/lib/db/queries';
 import { buildOrderDetail } from './detail';
 
+/** Pedido encontrado de prueba. */
 const found = (overrides: Record<string, unknown> = {}) =>
     ({
         order: {

@@ -25,16 +25,19 @@ const caja: NoticeLine = {
 };
 const lines = [roble, media, caja];
 
+/** Aviso de producto agotado. */
 const soldOut = (variantId: number): CartChange => ({
     type: 'removed',
     variantId,
     reason: 'sold-out',
 });
+/** Aviso de producto que ya no está disponible. */
 const unavailable = (variantId: number): CartChange => ({
     type: 'removed',
     variantId,
     reason: 'unavailable',
 });
+/** Aviso de cantidad recortada. */
 const clamped = (variantId: number, from: number, to: number): CartChange => ({
     type: 'clamped',
     variantId,
@@ -43,6 +46,7 @@ const clamped = (variantId: number, from: number, to: number): CartChange => ({
 });
 
 const GONE_ONE = 'Hemos quitado de tu carrito un producto que ya no está disponible.';
+/** Mensaje para varios productos quitados. */
 const gone = (n: number) =>
     `Hemos quitado de tu carrito ${n} productos que ya no están disponibles.`;
 

@@ -9,6 +9,7 @@ import { POST } from './route';
 /** Petición `POST` con un cuerpo en bruto (para poder mandar JSON roto). */
 const post = (body: string) =>
     POST(new Request('http://localhost/api/carrito/lineas', { method: 'POST', body }));
+/** Envía el cuerpo como JSON. */
 const postJson = (body: unknown) => post(JSON.stringify(body));
 
 const line = {

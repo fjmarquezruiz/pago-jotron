@@ -4,6 +4,7 @@ import { AlertTriangle, CircleCheck, CircleX, Info, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { IconButton } from '@/components/ui/button';
 
+/** Variantes de estilo de la alerta. */
 const alertVariants = cva(
     'relative flex w-full flex-col gap-gap-2xs rounded-sm border text-foreground',
     {
@@ -51,8 +52,10 @@ const alertSizes = {
     },
 } as const;
 
+/** Icono de cada tipo de alerta. */
 const icons = { info: Info, success: CircleCheck, warning: AlertTriangle, error: CircleX };
 
+/** Propiedades de `Alert`. */
 export interface AlertProps
     extends
         Omit<React.HTMLAttributes<HTMLDivElement>, 'title'>,

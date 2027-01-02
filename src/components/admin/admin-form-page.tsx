@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { AdminPage, type AdminCrumb } from '@/components/admin/admin-page';
 import { Button } from '@/components/ui/button';
 
+/** Propiedades de `AdminFormPage`. */
 export interface AdminFormPageProps {
     /** Migas tras «Pago de Jotrón»; la última (la página) sin `href`. */
     breadcrumb: AdminCrumb[];
@@ -34,8 +35,8 @@ export interface AdminFormPageProps {
 /**
  * Plantilla de formulario del panel (Figma: admin-form-template y admin-product-edit): migas,
  * cabecera con título de 24 px, el estado de venta (opcional) y los botones «Cancelar» y «Guardar»
- * de 32 px; debajo, las cajas en una rejilla de dos columnas con 48 px de separación (una sola
- * columna por debajo de `lg`); y al final una línea y la misma barra de botones, sin título ni
+ * de 32 px. Debajo van las cajas en una rejilla de dos columnas con 48 px de separación (una sola
+ * columna por debajo de `lg`). Al final hay una línea y la misma barra de botones, sin título ni
  * estado.
  *
  * Es solo la plantilla: no sabe de campos. Cada sección pone su `useForm` y pasa `formId` y

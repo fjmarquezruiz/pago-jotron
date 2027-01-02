@@ -21,12 +21,14 @@ const SEARCH_MAX = 100;
 /** Un parámetro opcional: si no es válido (o viene repetido), no filtra en lugar de dar error. */
 const optional = <T extends z.ZodType>(schema: T) => schema.optional().catch(undefined);
 
+/** Id de la ruta convertido a número. */
 const idParam = z
     .string()
     .regex(/^\d+$/)
     .transform(Number)
     .pipe(z.number().int().min(1).max(MAX_ID));
 
+/** Parámetros admitidos en la URL de productos. */
 const searchParamsSchema = z.object({
     pagina: optional(
         z

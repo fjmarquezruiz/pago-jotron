@@ -11,18 +11,21 @@ import { isDuplicateEntryError } from '@/lib/db/errors';
 import type { AuthorizedUser } from '@/lib/auth/require-role';
 import type { GrapeInput } from '@/lib/validations/admin-grapes';
 
+/** Motivos por los que falla una operación con uvas. */
 export type GrapeFailureCode = 'not_found' | 'duplicate' | 'in_use';
 
 /** Resultado de una escritura; las reglas de negocio no lanzan, devuelven `ok: false`. */
 export type GrapeResult<T> =
     { ok: true; value: T } | { ok: false; code: GrapeFailureCode; message: string };
 
+/** Resultado fallido con su código y mensaje. */
 const fail = (code: GrapeFailureCode, message: string): GrapeResult<never> => ({
     ok: false,
     code,
     message,
 });
 
+/** Mensaje si el nombre ya está en uso. */
 const DUPLICATE = 'Ya existe una variedad con ese nombre';
 
 /** Nombres con los que sale cada campo en el asiento de auditoría. */

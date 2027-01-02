@@ -12,6 +12,7 @@ vi.mock('@/lib/invoices/pdf', () => ({
 
 import { GET } from './route';
 
+/** Pide la factura de un pedido desde el panel. */
 const get = (id: string) =>
     GET(new Request(`http://localhost/api/admin/pedidos/${id}/factura`), { params: { id } });
 

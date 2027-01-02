@@ -20,6 +20,7 @@ const DEFAULT_PREFIXES = [
     { value: '+44', label: '+44' },
 ];
 
+/** Propiedades de `PhoneInput`. */
 export interface PhoneInputProps extends Omit<InputProps, 'type' | 'startIcon' | 'endIcon'> {
     prefix: string;
     onPrefixChange: (prefix: string) => void;

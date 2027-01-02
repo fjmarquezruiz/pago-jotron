@@ -14,6 +14,7 @@ function respond(body: unknown, status = 200) {
     return NextResponse.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
 }
 
+/** Cuerpo admitido al cambiar el estado: estado destino y, si se anula, el motivo. */
 const bodySchema = z.object({
     status: z.enum(Object.values(ORDER_STATUS) as [string, ...string[]]),
     cancellationTypeId: z.number().int().min(1).max(MAX_ID).optional(),

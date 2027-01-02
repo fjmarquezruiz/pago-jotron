@@ -7,19 +7,19 @@
  * de ahora, el coste del envío y, con tarjeta, el importe y la huella autorizados.
  *
  * El orden con tarjeta es: (1) UNA transacción que descuenta el stock (con `stock >= cantidad`,
- * atómico), inserta el pedido y sus líneas y vacía el carrito, y se CONFIRMA (commit); (2) solo
+ * atómico), inserta el pedido y sus líneas y vacía el carrito, y se CONFIRMA (commit). (2) Solo
  * entonces se CAPTURA el cobro. Así nunca hay un cobro sin pedido: si el commit falla, no se ha
- * cobrado nada (la reserva caduca sola), y no se mantiene abierta una transacción con las filas
+ * cobrado nada (la reserva caduca sola). Tampoco se mantiene abierta una transacción con las filas
  * de stock bloqueadas mientras Stripe responde (hasta 10 s con reintentos), que haría esperar a
  * otros compradores (RNF4).
  *
- * Si la captura falla, el fallo es nuestro y se controla: una SEGUNDA transacción de
- * compensación devuelve el stock, vuelve a llenar el carrito, marca el pedido como 'Anulado' y
- * anota en la auditoría (`audit_logs`) qué pedido y qué PaymentIntent fueron, y después se
- * cancela la autorización. Antes de compensar se pregunta a Stripe si el cobro se hizo de verdad
- * (una captura con tiempo agotado puede haber salido bien): si está cobrado, el pedido se queda.
- * Si Stripe no contesta o la compensación falla, no se adivina: se deja el pedido como está y se
- * registra con `[CRÍTICO]` en el log (con los ids) para resolverlo a mano.
+ * Si la captura falla, el fallo es nuestro y se controla. Una SEGUNDA transacción de compensación
+ * devuelve el stock, vuelve a llenar el carrito, marca el pedido como 'Anulado' y anota en la
+ * auditoría (`audit_logs`) qué pedido y qué PaymentIntent fueron. Después se cancela la
+ * autorización. Antes de compensar se pregunta a Stripe si el cobro se hizo de verdad (una captura
+ * con tiempo agotado puede haber salido bien): si está cobrado, el pedido se queda. Si Stripe no
+ * contesta o la compensación falla, no se adivina: se deja el pedido como está y se registra con
+ * `[CRÍTICO]` en el log (con los ids) para resolverlo a mano.
  *
  * El pedido de tarjeta nace 'Confirmado' antes de capturar. Esa ventana dura lo que tarda
  * Stripe (segundos); quien reaccione a los pedidos 'Confirmado' (A10: correos, preparación)
@@ -104,6 +104,7 @@ class StockConflictError extends Error {
     }
 }
 
+/** Resultado fallido con su código y mensaje. */
 const fail = (
     code: CreateOrderFailureCode,
     message: string,
@@ -228,8 +229,8 @@ async function settlePayment(input: SettleInput): Promise<'captured' | 'undone'>
  *    ningún cliente pueda cancelar con un fallo provocado el PaymentIntent de otra cuenta.
  * 3. Carrito vacío, envío, direcciones, stock, estado `requires_capture`, importe y huella: si
  *    algo falla con tarjeta, se CANCELA la autorización antes de responder, así no queda dinero
- *    retenido (también con carrito vacío o dirección inexistente: es decisión conservadora, el
- *    cliente tendría que autorizar de nuevo igualmente, porque la huella incluye el envío).
+ *    retenido. También con carrito vacío o dirección inexistente: es una decisión conservadora, el
+ *    cliente tendría que autorizar de nuevo igualmente, porque la huella incluye el envío.
  * 4. La transacción (ver arriba). Una colisión por `orders.payment_intent_id` único (dos
  *    peticiones a la vez) devuelve el pedido ya creado por la otra.
  *

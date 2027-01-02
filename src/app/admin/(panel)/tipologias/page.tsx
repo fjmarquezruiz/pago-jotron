@@ -30,6 +30,7 @@ export default async function AdminTypologiesPageRoute({
         redirect('/acceso-denegado');
 
     const filters = parseAdminTypologyParams(searchParams);
+    /** Envuelve el contenido con la cabecera de la página. */
     const frame = (children: React.ReactNode) => (
         <AdminPage
             breadcrumb={[{ label: 'Tipologías' }]}

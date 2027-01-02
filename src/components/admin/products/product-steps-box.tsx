@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Step } from '@/components/ui/step';
 import type { ProductFormValues } from '@/lib/validations/admin-products';
 
+/** Propiedades de `ProductStepsBox`. */
 export interface ProductStepsBoxProps {
     form: UseFormReturn<ProductFormValues>;
     className?: string;
@@ -14,7 +15,7 @@ export interface ProductStepsBoxProps {
 
 /**
  * Caja «Elaboración del vino» (Figma: AdminBox con una lista de `Step` en `fieldset`): cabecera de
- * 18 px con el botón «Añadir paso» (xs) y, debajo, un `Step` por paso con su título de 12 px, la
+ * 18 px con el botón «Añadir paso» (xs). Debajo hay un `Step` por paso con su título de 12 px, la
  * descripción de 14 px y el botón de quitar. Las filas son un `useFieldArray` y su orden es el de
  * `product_steps.position`. El título se escribe en el propio paso (`Step` con `onTitleChange`).
  */

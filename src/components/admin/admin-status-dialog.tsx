@@ -37,6 +37,7 @@ export function useAdminStatusTarget() {
     return { target, ask: setTarget, close: () => setTarget(null) };
 }
 
+/** Propiedades de `AdminStatusDialog`. */
 export interface AdminStatusDialogProps {
     /** Hacia dónde va el cambio; `null` con el modal cerrado. */
     target: AdminStatusTarget | null;
@@ -63,6 +64,7 @@ export function AdminStatusDialog({ target, onClose, steps, onChange }: AdminSta
     const [busy, setBusy] = useState(false);
     const step = steps[target ?? 'off'];
 
+    /** Aplica el cambio de estado confirmado. */
     async function apply() {
         if (busy || target === null) return;
         setBusy(true);

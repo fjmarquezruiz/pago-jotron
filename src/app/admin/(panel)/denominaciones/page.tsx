@@ -31,6 +31,7 @@ export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = { title: 'Denominaciones de origen | Pago de Jotrón' };
 
+/** Descripción del listado de denominaciones. */
 const DESCRIPTION =
     'Gestiona los consejos reguladores, las regiones geográficas y los límites de las denominaciones.';
 
@@ -51,6 +52,7 @@ export default async function AdminDenominationsPageRoute({
         redirect('/acceso-denegado');
 
     const { page: requested, ...filters } = parseAdminDenominationParams(searchParams);
+    /** Envuelve el contenido con la cabecera de la página. */
     const frame = (children: React.ReactNode) => (
         <AdminPage
             breadcrumb={[{ label: 'Denominaciones de origen' }]}

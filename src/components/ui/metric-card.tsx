@@ -3,6 +3,7 @@ import { ArrowDown, ArrowDownRight, ArrowUp, ArrowUpRight, Minus } from 'lucide-
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 
+/** Propiedades de `MetricCard`. */
 export interface MetricCardProps extends React.HTMLAttributes<HTMLDivElement> {
     /**
      * `default`: la tarjeta del sistema de diseño. `admin`: la del panel de control (Figma:

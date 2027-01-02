@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { CloudinaryImage } from './cloudinary-image';
 
+/** Renderiza la imagen a HTML. */
 const html = (props: Partial<React.ComponentProps<typeof CloudinaryImage>> = {}) =>
     renderToStaticMarkup(
         createElement(CloudinaryImage, {

@@ -19,6 +19,7 @@ export interface AccountCrumb {
     href?: string;
 }
 
+/** Propiedades de `AccountShell`. */
 interface AccountShellProps {
     /** Sección del menú que se marca como actual. */
     current: AccountSection;

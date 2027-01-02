@@ -19,6 +19,7 @@ export type ProfileFormResult =
     | { ok: true; data: ProfileInput }
     | { ok: false; errors: Partial<Record<ProfileFormField, string>> };
 
+/** Campos editables del perfil. */
 const FIELDS: readonly ProfileFormField[] = ['name', 'lastName', 'phone', 'idCard'];
 
 /**

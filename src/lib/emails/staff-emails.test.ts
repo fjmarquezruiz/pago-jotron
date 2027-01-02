@@ -116,6 +116,7 @@ describe('avisos de pedidos', () => {
 });
 
 describe('notifyStaffLowStock', () => {
+    /** Línea de stock de prueba. */
     const line = (variantId: number, stock: number) => ({
         variantId,
         name: `Vino ${variantId}`,

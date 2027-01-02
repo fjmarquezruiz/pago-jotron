@@ -88,6 +88,7 @@ describe('adminProductsRangeText', () => {
 });
 
 describe('productStockState', () => {
+    /** Presentación de prueba. */
     const v = (stock: number, isBlocked = false) => ({ stock, isBlocked });
     it('bloqueado manda sobre las existencias', () => {
         expect(productStockState(true, [v(100)])).toEqual({

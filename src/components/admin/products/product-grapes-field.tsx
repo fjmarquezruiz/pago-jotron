@@ -13,6 +13,7 @@ import { Input } from '@/components/ui/input';
 import { Tag } from '@/components/ui/tag';
 import { inputToNumber, numberToInput } from './product-form-values';
 
+/** Propiedades de `ProductGrapesField`. */
 export interface ProductGrapesFieldProps {
     /** Todas las variedades que se pueden añadir. */
     options: readonly { id: number; name: string }[];
@@ -38,6 +39,7 @@ export function ProductGrapesField({
     errors = [],
     groupError,
 }: ProductGrapesFieldProps) {
+    /** Nombre de la variedad a partir de su id. */
     const nameOf = (id: number) => options.find((option) => option.id === id)?.name ?? `#${id}`;
     const available = options.filter(
         (option) => !value.some((grape) => grape.grapeId === option.id),

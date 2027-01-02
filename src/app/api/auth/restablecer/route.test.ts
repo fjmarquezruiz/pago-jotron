@@ -13,6 +13,7 @@ vi.mock('@/lib/emails/account-emails', () => ({
 
 import { POST } from './route';
 
+/** Envía el restablecimiento de contraseña. */
 const post = (body: unknown) =>
     POST(
         new Request('http://localhost/api/auth/restablecer', {

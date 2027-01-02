@@ -3,6 +3,7 @@ import { getMailConfig } from './config';
 
 afterEach(() => vi.unstubAllEnvs());
 
+/** Cambia las variables de entorno del correo. */
 function env(values: Record<string, string>) {
     for (const key of [
         'SMTP_HOST',

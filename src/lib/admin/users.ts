@@ -17,6 +17,7 @@ export const ROLES: readonly Role[] = ['Cliente', 'Editor', 'Administrador'];
 
 /** Estados de la cuenta que se pueden filtrar. */
 export const USER_STATUSES = ['Activo', 'Inactivo'] as const;
+/** Estado de una cuenta. */
 export type UserStatus = (typeof USER_STATUSES)[number];
 
 /** Filtros del listado tal como viajan en la URL (`rol`, `estado`, `q`). */
@@ -117,6 +118,7 @@ export function formatBirthDate(value: string): string {
     return `${day} / ${month} / ${year}`;
 }
 
+/** Milisegundos de un día. */
 const DAY_MS = 24 * 3_600_000;
 
 /**

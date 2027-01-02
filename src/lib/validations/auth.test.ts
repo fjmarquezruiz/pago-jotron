@@ -132,6 +132,7 @@ describe('registerFormSchema', () => {
 });
 
 describe('ageGateFormSchema', () => {
+    /** Errores de la fecha de nacimiento. */
     const issues = (input: { birthDay: string; birthMonth: string; birthYear: string }) => {
         const result = ageGateFormSchema.safeParse(input);
         return result.success

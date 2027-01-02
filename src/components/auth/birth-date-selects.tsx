@@ -21,6 +21,7 @@ import {
 /** Campos del formulario que rellenan los tres desplegables. */
 type BirthFields = { birthDay: string; birthMonth: string; birthYear: string };
 
+/** Meses para el desplegable de la fecha de nacimiento. */
 const MONTHS = [
     'Enero',
     'Febrero',
@@ -35,9 +36,12 @@ const MONTHS = [
     'Noviembre',
     'Diciembre',
 ];
+/** Días para el desplegable de la fecha de nacimiento. */
 const DAYS = Array.from({ length: 31 }, (_, i) => String(i + 1));
+/** Nombres de los tres campos de la fecha de nacimiento. */
 const NAMES = ['birthDay', 'birthMonth', 'birthYear'] as const;
 
+/** Propiedades de `BirthDateSelects`. */
 export interface BirthDateSelectsProps<T extends FieldValues & BirthFields> {
     /** `control` de React Hook Form de un formulario con `birthDay`, `birthMonth` y `birthYear`. */
     control: Control<T>;

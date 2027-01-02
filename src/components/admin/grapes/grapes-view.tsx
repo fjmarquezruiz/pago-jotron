@@ -23,15 +23,15 @@ import {
 import { valueRequest } from '@/lib/admin/value-request';
 import type { AdminGrapeRow } from '@/lib/db/admin-grapes';
 
+/** Diálogo abierto en la vista de uvas. */
 type Dialog = { kind: 'form'; grape?: AdminGrapeRow } | { kind: 'delete'; grape: AdminGrapeRow };
 
 /**
  * Contenido del listado de variedades de uva (Figma: grape-varieties-list y grape-varieties-empty;
- * CU9): la barra de filtros, la tabla (ID, nombre, color y número de vinos) con el nombre enlazado a la
- * ficha; en las uvas que ningún producto usa, el menú ⋯ con «Editar» (abre el modal) y «Eliminar», y
- * en las demás un botón con el icono de Editar; y el pie. Con la tabla
- * vacía, el estado vacío con «Añadir la primera variedad». Los modales de alta, edición y baja viven
- * aquí.
+ * CU9): la barra de filtros, la tabla (ID, nombre, color y número de vinos) con el nombre enlazado
+ * a la ficha. En las uvas que ningún producto usa, el menú ⋯ con «Editar» (abre el modal) y
+ * «Eliminar», y en las demás un botón con el icono de Editar. Al final, el pie. Con la tabla vacía,
+ * el estado vacío con «Añadir la primera variedad». Los modales de alta, edición y baja viven aquí.
  *
  * Sin la columna «D.O. que la autorizan» del diseño: la BD no guarda qué D.O. autorizan cada uva.
  *
@@ -54,8 +54,10 @@ export function GrapesView({
     const router = useRouter();
     const [dialog, setDialog] = useState<Dialog | null>(null);
     const [busy, setBusy] = useState(false);
+    /** Cierra el diálogo. */
     const close = () => setDialog(null);
 
+    /** Borra la variedad confirmada. */
     const remove = async (grape: AdminGrapeRow) => {
         if (busy) return;
         setBusy(true);

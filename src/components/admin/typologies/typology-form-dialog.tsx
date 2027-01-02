@@ -19,6 +19,7 @@ import { PRODUCT_TYPES } from '@/lib/admin/typologies';
 import { valueRequest } from '@/lib/admin/value-request';
 import { typologySchema, type TypologyInput } from '@/lib/validations/admin-typologies';
 
+/** Propiedades de `TypologyFormDialog`. */
 export interface TypologyFormDialogProps {
     /** La tipología que se edita (con el IVA como número); sin ella, alta de una nueva. */
     typology?: { id: number } & TypologyInput;
@@ -60,6 +61,7 @@ export function TypologyFormDialog({ typology, onClose }: TypologyFormDialogProp
             : NEW_TYPOLOGY,
     });
 
+    /** Crea o actualiza la tipología. */
     const save = async (values: TypologyInput) => {
         if (saving) return;
         setSaving(true);

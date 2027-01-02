@@ -11,6 +11,7 @@ import { AdminUsersFilters } from './admin-users-filters';
 import { AdminUsersTable } from './admin-users-table';
 import { UserRoleBadge, UserStatusBadge } from './user-badges';
 
+/** Fila de usuario de prueba. */
 const row = (id: number, role: 'Cliente' | 'Editor' | 'Administrador', isActive = true) => ({
     id,
     name: 'Sophia',
@@ -77,6 +78,7 @@ describe('AdminUsersFilters', () => {
     });
 });
 
+/** Usuario de prueba. */
 const data = (over: Partial<AdminUser> = {}): AdminUser => ({
     user: {
         id: 1,
@@ -114,6 +116,7 @@ const data = (over: Partial<AdminUser> = {}): AdminUser => ({
     isLastAdmin: false,
     ...over,
 });
+/** Renderiza la ficha de usuario a HTML. */
 const render = (d: AdminUser) =>
     renderToStaticMarkup(
         createElement(AdminUserDetail, {
@@ -164,6 +167,7 @@ describe('AdminUserDetail', () => {
 });
 
 describe('changeAccessRequest', () => {
+    /** Simula la respuesta del servidor. */
     const reply = (status: number, body: unknown) =>
         vi.fn().mockResolvedValue({ ok: status < 400, status, json: async () => body });
 

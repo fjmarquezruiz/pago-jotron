@@ -1,5 +1,6 @@
 import Stripe from 'stripe';
 
+/** Cliente de Stripe compartido. */
 let client: Stripe | undefined;
 
 /**

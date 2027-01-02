@@ -18,11 +18,13 @@ const NO_SPINNER =
 /** El «Opcional» de la etiqueta va pegado a la derecha del campo (Figma: FormLabel). */
 const OPTIONAL_LABEL = 'w-full [&>span]:ml-auto';
 
+/** Campos numéricos de la ficha técnica. */
 type NumericName = Extract<
     FieldPath<ProductFormValues>,
     'alcoholContent' | 'minTemperature' | 'maxTemperature' | 'vineyardAltitude' | 'yield'
 >;
 
+/** Campos de texto de la ficha técnica. */
 type TextName = Extract<
     FieldPath<ProductFormValues>,
     'agingTime' | 'production' | 'agingMethod' | 'soilType'

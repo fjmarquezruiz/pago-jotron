@@ -24,6 +24,7 @@ import {
 } from './index';
 
 const input = { amountCents: 3345, userId: 12, cartFingerprint: 'a'.repeat(64) };
+/** Error de Stripe de prueba. */
 const stripeError = (code?: string) =>
     new Stripe.errors.StripeError({ message: 'detalle interno', type: 'api_error', code });
 

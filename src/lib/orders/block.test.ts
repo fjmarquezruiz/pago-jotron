@@ -30,7 +30,7 @@ const IDS = {
     [S.CANCELLED]: 7,
     [S.BLOCKED]: 8,
 };
-// Lleva en el estado desde el 1 de noviembre a las 00:00 UTC.
+/** Lleva en el estado desde el 1 de noviembre a las 00:00 UTC. */
 const order = (statusId: number) => ({
     id: 5,
     userId: 12,

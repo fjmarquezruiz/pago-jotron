@@ -18,9 +18,12 @@ import { DialogOverlay } from '@/components/ui/dialog';
  * </Drawer>
  */
 const Drawer = DrawerPrimitive.Root;
+/** Reexportación del primitivo de Radix. */
 const DrawerTrigger = DrawerPrimitive.Trigger;
+/** Reexportación del primitivo de Radix. */
 const DrawerClose = DrawerPrimitive.Close;
 
+/** Variantes de estilo de `drawer`. */
 const drawerVariants = cva(
     'fixed inset-y-0 z-50 flex h-full w-full flex-col bg-popover text-popover-foreground shadow-2xl transition ease-in-out data-[state=closed]:animate-out data-[state=closed]:duration-200 data-[state=open]:animate-in data-[state=open]:duration-300',
     {
@@ -35,6 +38,7 @@ const drawerVariants = cva(
     },
 );
 
+/** Propiedades de `DrawerContent`. */
 export interface DrawerContentProps
     extends
         React.ComponentPropsWithoutRef<typeof DrawerPrimitive.Content>,

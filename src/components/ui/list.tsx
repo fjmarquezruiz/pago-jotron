@@ -4,6 +4,7 @@ import { ChevronRight } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 
+/** Propiedades de `List`. */
 export interface ListProps extends React.HTMLAttributes<HTMLUListElement> {
     /** Añade una línea entre elementos. */
     divided?: boolean;
@@ -33,6 +34,7 @@ const List = React.forwardRef<HTMLUListElement, ListProps>(
 );
 List.displayName = 'List';
 
+/** Propiedades de `ListItem`. */
 export interface ListItemProps extends Omit<React.HTMLAttributes<HTMLLIElement>, 'title'> {
     /** Texto principal. */
     title?: React.ReactNode;

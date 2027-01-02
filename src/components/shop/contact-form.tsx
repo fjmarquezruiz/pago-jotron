@@ -27,6 +27,7 @@ const labelClassName = 'w-full text-muted-foreground [&>span]:ml-auto';
 /** Un teléfono con prefijo fijo: el selector existe porque el diseño lo dibuja, pero no cambia nada. */
 function noop() {}
 
+/** Propiedades de `ContactFields`. */
 interface ContactFieldsProps {
     /** Correo de la cuenta. Se enseña pero no se puede editar. */
     email: string;

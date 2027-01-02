@@ -5,6 +5,7 @@ import { catalogPageHref } from '@/lib/catalog/catalog-url';
 import type { CatalogSort } from '@/lib/catalog/filter-constants';
 import { emptyResultsCopy } from '@/lib/catalog/filter-labels';
 
+/** Propiedades de `CatalogNoResults`. */
 interface CatalogNoResultsProps {
     /** Texto del buscador, si lo hay: cambia el título (`emptyResultsCopy`). */
     q: string | undefined;

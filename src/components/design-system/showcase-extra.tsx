@@ -37,6 +37,7 @@ import { Slider } from '@/components/ui/slider';
 import { Switch } from '@/components/ui/switch';
 import { TimePicker } from '@/components/ui/time-picker';
 
+/** Opciones de ejemplo. */
 const grapes = [
     { value: 'tempranillo', label: 'Tempranillo' },
     { value: 'syrah', label: 'Syrah' },

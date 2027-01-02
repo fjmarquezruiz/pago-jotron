@@ -30,6 +30,7 @@ export function LoginForm({ callbackUrl }: { callbackUrl: string }) {
         formState: { errors, isSubmitting },
     } = useForm<LoginInput>({ resolver: zodResolver(loginSchema) });
 
+    /** Inicia sesión y redirige. */
     async function onSubmit(data: LoginInput) {
         setError(null);
         const res = await signIn('credentials', { ...data, redirect: false });

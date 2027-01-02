@@ -5,6 +5,7 @@ import { wineryFormSchema } from '@/lib/validations/admin-wineries';
 // Depende de la sesión de cada petición: nunca se genera ni se guarda de antemano.
 export const dynamic = 'force-dynamic';
 
+/** Mensaje para un id de bodega que no es válido. */
 const BAD_ID = 'El identificador de la bodega no es válido';
 
 /**

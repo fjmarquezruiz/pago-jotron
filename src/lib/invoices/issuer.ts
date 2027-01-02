@@ -2,6 +2,7 @@ import type { InvoiceIssuer } from './types';
 
 export type { InvoiceIssuer };
 
+/** Variables de entorno con los datos del emisor de facturas. */
 const VARIABLES = {
     name: 'INVOICE_ISSUER_NAME',
     taxId: 'INVOICE_ISSUER_TAX_ID',

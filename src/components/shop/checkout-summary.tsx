@@ -22,6 +22,7 @@ import type { OrderQuote } from '@/lib/orders/quote';
 /** Una modalidad de envío del selector: una fila de `shipping_types` activa (`deliveryOptions`). */
 export type ShippingChoice = ShippingOptionInput & { id: number };
 
+/** Propiedades de `CheckoutSummary`. */
 interface CheckoutSummaryProps {
     /** Subtotal y total del presupuesto del servidor (`quoteOrder`); `null` mientras no se tiene (se pintan "—"). */
     quote: Pick<OrderQuote, 'subtotalCents' | 'totalCents'> | null;
@@ -67,6 +68,7 @@ export function CheckoutSummary({
     note,
     cta,
 }: CheckoutSummaryProps) {
+    /** Importe en euros, o raya si todavía no se conoce. */
     const money = (cents: number | undefined) => (cents === undefined ? '—' : formatCents(cents));
     const selected = shippingOptions.find((option) => option.id === shippingTypeId);
     return (

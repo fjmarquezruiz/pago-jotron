@@ -43,9 +43,11 @@ const profile = {
     idCard: null,
 };
 
+/** Respuesta JSON simulada. */
 const json = (body: unknown, status = 200) =>
     Promise.resolve(new Response(JSON.stringify(body), { status }));
 
+/** Simula las rutas del API. */
 const routes =
     (map: Record<string, () => Promise<Response>>): OrderFetch =>
     (url) =>
@@ -77,6 +79,7 @@ describe('loadConfirmationOrder', () => {
     });
 
     it('traduce los códigos de error del pedido', async () => {
+        /** Motivo de fallo para cada código de respuesta. */
         const reason = async (status: number) =>
             loadConfirmationOrder(12, {
                 fetchFn: routes({

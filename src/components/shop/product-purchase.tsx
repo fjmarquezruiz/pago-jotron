@@ -11,6 +11,7 @@ import { formatPresentation, pickDefaultVariant, soldOutMessage } from '@/lib/ca
 import { formatEuros } from '@/lib/utils';
 import type { ProductDetail } from '@/lib/db/queries';
 
+/** Propiedades de `ProductPurchase`. */
 export interface ProductPurchaseProps {
     /** Presentaciones a la venta del producto (`product.variants`), de menor a mayor capacidad. */
     variants: ProductDetail['variants'];

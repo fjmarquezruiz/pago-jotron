@@ -43,8 +43,8 @@ export async function getSessionUserId(): Promise<number | null> {
  * middleware ya filtra, pero una API no debe fiarse solo de eso.
  *
  * El id sale del JWT, pero el rol y el estado se leen de la BD en cada llamada: el token sigue
- * diciendo lo que decía al iniciar sesión, y si se desactiva la cuenta o se cambia su rol (RF12)
- * ha de valer el cambio, no el token.
+ * diciendo lo que decía al iniciar sesión. Si se desactiva la cuenta o se cambia su rol (RF12) ha
+ * de valer el cambio, no el token.
  *
  * @returns `{ id, role }` con el rol de la BD, o `null` si no hay sesión, su id no es válido, la
  * cuenta no existe o está desactivada.

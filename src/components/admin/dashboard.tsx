@@ -34,6 +34,7 @@ export interface DashboardData {
     orders?: { stats: OrderStats; recent: RecentOrder[]; activity: RecentActivity[] };
 }
 
+/** Formato de números en español. */
 const NUMBER = new Intl.NumberFormat('es-ES');
 
 /** Tarjeta del panel (Figma: Frame / TopSellingCard / QuickActionsCard): borde, radio 4 y 24 px de relleno. */
@@ -84,6 +85,7 @@ function CardHeader({
     );
 }
 
+/** Número con su palabra en singular o plural. */
 function plural(n: number, one: string, many: string): string {
     return `${NUMBER.format(n)} ${n === 1 ? one : many}`;
 }
@@ -130,6 +132,7 @@ function StatCards({ catalog, stats }: { catalog: CatalogStats; stats?: OrderSta
     );
 }
 
+/** Tarjeta con los últimos pedidos. */
 function RecentOrdersCard({ rows }: { rows: RecentOrder[] }) {
     return (
         <Card className="col-span-12 lg:col-span-8">
@@ -200,6 +203,7 @@ function RecentOrdersCard({ rows }: { rows: RecentOrder[] }) {
     );
 }
 
+/** Tarjeta con los vinos más vendidos. */
 function TopSellingCard({ wines, className }: { wines: TopSellingWine[]; className?: string }) {
     return (
         <Card className={className}>
@@ -237,6 +241,7 @@ function TopSellingCard({ wines, className }: { wines: TopSellingWine[]; classNa
     );
 }
 
+/** Tarjeta de accesos directos según el rol. */
 function QuickActionsCard({ isAdmin, className }: { isAdmin: boolean; className?: string }) {
     return (
         <Card className={className}>
@@ -255,6 +260,7 @@ function QuickActionsCard({ isAdmin, className }: { isAdmin: boolean; className?
     );
 }
 
+/** Tarjeta con la última actividad del registro. */
 function RecentActivityCard({ rows, now }: { rows: RecentActivity[]; now: Date }) {
     return (
         <Card className="col-span-12 lg:col-span-9">

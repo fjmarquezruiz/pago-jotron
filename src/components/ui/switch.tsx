@@ -5,6 +5,7 @@ import { Switch as SwitchPrimitive } from 'radix-ui';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@/lib/utils';
 
+/** Variantes de estilo de `switch`. */
 const switchVariants = cva(
     "peer inline-flex shrink-0 cursor-pointer items-center rounded-full max-md:relative max-md:after:absolute max-md:after:-inset-4 max-md:after:content-[''] transition-colors disabled:cursor-not-allowed",
     {
@@ -25,6 +26,7 @@ const switchVariants = cva(
     },
 );
 
+/** Propiedades de `Switch`. */
 export interface SwitchProps
     extends
         React.ComponentPropsWithoutRef<typeof SwitchPrimitive.Root>,

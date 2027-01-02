@@ -55,6 +55,7 @@ describe('AdminDenominationsFilters', () => {
     });
 });
 
+/** Denominación de prueba con el número de productos indicado. */
 const data = (productCount: number): AdminDenomination => ({
     denomination: {
         id: 5,
@@ -70,6 +71,7 @@ const data = (productCount: number): AdminDenomination => ({
     productCount,
 });
 
+/** Bodegas relacionadas de prueba. */
 const related = (total: number) => ({
     items: total ? [{ id: 1, name: 'Pago de Jotrón', city: 'Málaga', productCount: 14 }] : [],
     total,

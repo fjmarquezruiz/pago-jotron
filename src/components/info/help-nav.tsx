@@ -34,6 +34,7 @@ function useActiveSection(ids: string[]): string {
 
     useEffect(() => {
         const list = key.split(',');
+        /** Marca en el índice la sección que se está viendo. */
         const update = () => {
             const { scrollHeight } = document.documentElement;
             const atEnd = window.innerHeight + window.scrollY >= scrollHeight - 2;

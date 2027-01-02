@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { cn } from '@/lib/utils';
 
+/** Propiedades de `OTPInput`. */
 export interface OTPInputProps {
     value: string;
     onValueChange: (value: string) => void;
@@ -16,6 +17,7 @@ export interface OTPInputProps {
     className?: string;
 }
 
+/** Tamaño de las casillas. */
 const cellSizes = {
     xs: 'h-otp-h-xs w-otp-w-xs text-lg',
     sm: 'h-otp-h-sm w-otp-w-sm text-lg',
@@ -43,6 +45,7 @@ function OTPInput({
     const refs = React.useRef<(HTMLInputElement | null)[]>([]);
     const chars = value.padEnd(length, ' ').slice(0, length).split('');
 
+    /** Cambia el carácter de una casilla. */
     const setAt = (i: number, ch: string) => {
         const next = chars.slice();
         next[i] = ch || ' ';

@@ -23,6 +23,7 @@ export interface OrderSummaryItem {
     totalCents: number;
 }
 
+/** Propiedades de `OrderSummary`. */
 interface OrderSummaryProps {
     /** Dirección de entrega, o `null` con recogida en bodega (se enseña dónde recoger). */
     address: AddressLike | null;

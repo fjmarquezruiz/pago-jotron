@@ -9,6 +9,7 @@ import {
 } from '@/components/shop/carousel-layout';
 import { cn } from '@/lib/utils';
 
+/** Propiedades de `ShopCarouselSkeleton`. */
 interface ShopCarouselSkeletonProps {
     /** Título de la sección: es texto fijo, así que se pinta de verdad y no solo su hueco. */
     title: string;

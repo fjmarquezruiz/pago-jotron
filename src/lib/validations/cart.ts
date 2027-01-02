@@ -42,6 +42,7 @@ export const persistedCartSchema = z.object({
  */
 export const cartItemsRequestSchema = z.object({ items: cartSchema });
 
+/** Petición con las líneas del carrito. */
 export type CartItemsRequest = z.infer<typeof cartItemsRequestSchema>;
 
 /**
@@ -55,4 +56,5 @@ export const cartLinesRequestSchema = z.object({
         .transform((ids) => Array.from(new Set(ids))),
 });
 
+/** Petición para pedir los datos de las líneas. */
 export type CartLinesRequest = z.infer<typeof cartLinesRequestSchema>;

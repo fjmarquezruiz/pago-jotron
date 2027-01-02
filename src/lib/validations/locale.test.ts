@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { checkoutPaymentRequestSchema } from './checkout';
 
+/** Primer mensaje de error del esquema. */
 const firstError = (schema: z.ZodType, value: unknown) => {
     const result = schema.safeParse(value);
     return result.success ? null : result.error.issues[0].message;

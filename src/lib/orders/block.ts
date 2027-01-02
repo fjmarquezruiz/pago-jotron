@@ -8,6 +8,7 @@ import {
 import { orderNumber } from './format';
 import { ORDER_STATUS, shouldBlock, type OrderStatus } from './status';
 
+/** Resultado de bloquear un pedido. */
 export type BlockOrderResult =
     | { ok: true; from: OrderStatus }
     | { ok: false; code: 'not_found' | 'not_blockable' | 'conflict'; message: string };

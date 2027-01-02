@@ -25,6 +25,7 @@ export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = { title: 'Pedidos | Pago de Jotrón' };
 
+/** Descripción del listado de pedidos. */
 const DESCRIPTION =
     'Gestiona las transacciones de los clientes, consulta el estado de los envíos y tramita los envíos de vino pendientes.';
 
@@ -43,6 +44,7 @@ export default async function AdminOrdersPage({
     if (user === null || user.role !== 'Administrador') redirect('/acceso-denegado');
 
     const { page: requested, ...filters } = parseAdminOrderParams(searchParams);
+    /** Envuelve el contenido con la cabecera de la página. */
     const frame = (children: React.ReactNode) => (
         <AdminPage breadcrumb={[{ label: 'Pedidos' }]} title="Pedidos" description={DESCRIPTION}>
             {children}

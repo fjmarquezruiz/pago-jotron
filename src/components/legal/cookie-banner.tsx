@@ -8,6 +8,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { TextLink } from '@/components/ui/link';
 import { consentCookie, OPEN_SETTINGS_EVENT, readConsent } from '@/lib/cookies/consent';
 
+/** Qué parte del aviso de cookies se ve. */
 type View = 'hidden' | 'banner' | 'settings';
 
 /** Categoría de la configuración: casilla, nombre y explicación. */
@@ -49,6 +50,7 @@ export function CookieBanner() {
 
     React.useEffect(() => {
         if (!readConsent(document.cookie)) setView('banner');
+        /** Abre los ajustes con lo que el usuario ya había elegido. */
         const open = () => {
             setAnalytics(readConsent(document.cookie)?.analytics ?? false);
             setView('settings');
@@ -75,6 +77,7 @@ export function CookieBanner() {
 
     if (view === 'hidden') return null;
 
+    /** Guarda la decisión sobre las cookies. */
     const decide = (value: boolean) => {
         document.cookie = consentCookie({ analytics: value }, location.protocol === 'https:');
         setView('hidden');

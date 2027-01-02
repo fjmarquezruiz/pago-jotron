@@ -9,6 +9,7 @@ vi.mock('@/lib/admin/winery-service', () => ({
 
 import { PATCH } from './route';
 
+/** Bloquea o reactiva las ventas de una bodega. */
 const patch = (id: string, body: unknown) =>
     PATCH(
         new Request(`http://localhost/api/admin/bodegas/${id}/ventas`, {

@@ -19,9 +19,12 @@ export type WineryFailureCode = 'not_found' | 'duplicate' | 'in_use';
 export type WineryResult<T = object> =
     ({ ok: true } & T) | { ok: false; code: WineryFailureCode; message: string };
 
+/** Resultado fallido con su código y mensaje. */
 const fail = (code: WineryFailureCode, message: string) => ({ ok: false as const, code, message });
 
+/** Mensaje si la bodega no existe. */
 const NOT_FOUND = 'La bodega no existe';
+/** Mensaje si el nombre ya está en uso. */
 const DUPLICATE = 'Ya existe una bodega con ese nombre';
 
 /**

@@ -19,8 +19,10 @@ import { POST } from './route';
 const URL = 'http://localhost/api/carrito/fusionar';
 /** Petición `POST` con un cuerpo en bruto (para poder mandar JSON roto). */
 const post = (body: string) => POST(new Request(URL, { method: 'POST', body }));
+/** Envía el cuerpo como JSON. */
 const postJson = (body: unknown) => post(JSON.stringify(body));
 
+/** Línea de carrito de prueba. */
 const item = (variantId: number, quantity: number) => ({ variantId, quantity });
 const NO_SESSION = { message: 'Inicia sesión para continuar' };
 const INTERNAL = { message: 'Error interno del servidor' };

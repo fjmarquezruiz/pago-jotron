@@ -30,6 +30,7 @@ export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = { title: 'Registro de actividad | Pago de Jotrón' };
 
+/** Título de la página de auditoría. */
 const TITLE = 'Registro de actividad';
 
 /**
@@ -47,6 +48,7 @@ export default async function AdminAuditPageRoute({
     if (user === null || user.role !== 'Administrador') redirect('/acceso-denegado');
 
     const { page: requested, ...filters } = parseAdminAuditParams(searchParams);
+    /** Envuelve el contenido con la cabecera de la página. */
     const frame = (children: React.ReactNode) => (
         <AdminPage breadcrumb={[{ label: TITLE }]} title={TITLE}>
             {children}

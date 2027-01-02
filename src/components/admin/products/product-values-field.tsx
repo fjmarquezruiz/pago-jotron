@@ -9,6 +9,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Tag } from '@/components/ui/tag';
 import { cn } from '@/lib/utils';
 
+/** Propiedades de `ProductValuesField`. */
 export interface ProductValuesFieldProps {
     /** Rótulo del campo («Categorías», «Etiquetas de cata»). */
     label: string;
@@ -68,6 +69,7 @@ export function ProductValuesField({
         !options.some((option) => same(option, typed)) &&
         !value.some((item) => same(item, typed));
 
+    /** Añade un valor a la lista. */
     function add(name: string) {
         onChange([...value, name]);
         setQuery('');

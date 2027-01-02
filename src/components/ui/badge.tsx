@@ -64,9 +64,12 @@ const tones = {
     },
 } as const;
 
+/** Tonos de la etiqueta. */
 type Tone = keyof typeof tones;
+/** Estilos de la etiqueta. */
 type Style = 'subtle' | 'solid' | 'outline';
 
+/** Variantes de estilo de `badge`. */
 const badgeVariants = cva(
     'inline-flex w-fit shrink-0 items-center rounded-full border border-transparent font-medium whitespace-nowrap [&_svg]:shrink-0',
     {
@@ -82,8 +85,10 @@ const badgeVariants = cva(
     },
 );
 
+/** Tamaño del punto según la etiqueta. */
 const dotSizes = { xs: 'size-badge-dot-xs', sm: 'size-badge-dot-sm', md: 'size-badge-dot-md' };
 
+/** Propiedades de `Badge`. */
 export interface BadgeProps
     extends React.HTMLAttributes<HTMLSpanElement>, VariantProps<typeof badgeVariants> {
     /** Tono semántico o tipo de vino. */

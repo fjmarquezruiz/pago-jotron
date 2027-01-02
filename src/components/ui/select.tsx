@@ -20,9 +20,12 @@ import { controlBase } from '@/components/ui/input';
  * </Select>
  */
 const Select = SelectPrimitive.Root;
+/** Reexportación del primitivo de Radix. */
 const SelectGroup = SelectPrimitive.Group;
+/** Reexportación del primitivo de Radix. */
 const SelectValue = SelectPrimitive.Value;
 
+/** Variantes de estilo de `selectTrigger`. */
 const selectTriggerVariants = cva(
     cn(
         controlBase,
@@ -61,6 +64,7 @@ const clearPosition = {
     lg: 'right-[calc(var(--inset-xl)+1.25rem+var(--gap-xs))]',
 } as const;
 
+/** Propiedades de `SelectTrigger`. */
 export interface SelectTriggerProps
     extends
         React.ComponentPropsWithoutRef<typeof SelectPrimitive.Trigger>,

@@ -8,6 +8,7 @@ const SEARCH_MAX = 50;
 /** Un parámetro opcional: si no es válido (o viene repetido), no filtra en lugar de dar error. */
 const optional = <T extends z.ZodType>(schema: T) => schema.optional().catch(undefined);
 
+/** Parámetros admitidos en la URL de tipologías. */
 const searchParamsSchema = z.object({
     tipo: optional(z.enum(PRODUCT_TYPES)),
     q: optional(z.string().trim().min(1).max(SEARCH_MAX)),
@@ -63,4 +64,5 @@ export const typologySchema = z
     })
     .strict();
 
+/** Datos válidos de una tipología. */
 export type TypologyInput = z.infer<typeof typologySchema>;

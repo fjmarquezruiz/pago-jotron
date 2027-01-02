@@ -38,6 +38,7 @@ RadioGroup.displayName = 'RadioGroup';
 const chipClassName =
     'inline-flex h-control-md shrink-0 cursor-pointer items-center justify-center rounded-sm border border-input bg-transparent px-inset-lg text-sm font-medium whitespace-nowrap text-foreground transition-colors select-none hover:bg-accent disabled:cursor-not-allowed disabled:border-transparent disabled:bg-muted disabled:text-muted-foreground data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground data-[state=checked]:hover:bg-primary/90';
 
+/** Variantes de estilo de `radio`. */
 const radioVariants = cva(
     'peer inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full border border-input bg-card transition-colors group-data-[invalid=true]/fieldset:border-destructive hover:bg-brand-subtle disabled:cursor-not-allowed disabled:bg-muted aria-invalid:border-destructive data-[state=checked]:border-brand data-[state=checked]:bg-brand group-data-[invalid=true]/fieldset:data-[state=checked]:border-destructive aria-invalid:data-[state=checked]:border-destructive disabled:data-[state=checked]:border-input disabled:data-[state=checked]:bg-muted',
     {
@@ -53,6 +54,7 @@ const radioVariants = cva(
     },
 );
 
+/** Propiedades de `RadioGroupItem`. */
 export interface RadioGroupItemProps
     extends
         React.ComponentPropsWithoutRef<typeof RadioGroupPrimitive.Item>,

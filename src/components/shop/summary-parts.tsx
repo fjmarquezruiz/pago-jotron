@@ -3,13 +3,14 @@ import { Lock, RotateCcw, ShieldLock } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
 import { cn } from '@/lib/utils';
 
-// Texto del diseño de Figma que no sale de la BD: confirmar con la bodega.
+/** Texto del diseño de Figma que no sale de la BD: confirmar con la bodega. */
 const TRUST_BADGES = [
     { icon: ShieldLock, text: 'Pago seguro' },
     { icon: RotateCcw, text: 'Devoluciones gratuitas' },
     { icon: Lock, text: 'Cifrado SSL' },
 ];
 
+/** Propiedades de `SummaryPanel`. */
 interface SummaryPanelProps extends Omit<React.HTMLAttributes<HTMLElement>, 'title'> {
     /** Título del panel. Por defecto "Resumen del pedido". */
     title?: React.ReactNode;
@@ -49,6 +50,7 @@ export function SummaryPanel({
     );
 }
 
+/** Propiedades de `SummaryRow`. */
 interface SummaryRowProps {
     label: React.ReactNode;
     value: React.ReactNode;

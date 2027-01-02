@@ -6,6 +6,7 @@ import { snapToStep } from '@/lib/number-step';
 import { cn } from '@/lib/utils';
 import { inputVariants } from '@/components/ui/input';
 
+/** Propiedades de `NumberInput`. */
 export interface NumberInputProps extends Omit<
     React.InputHTMLAttributes<HTMLInputElement>,
     'size' | 'value' | 'onChange' | 'type'
@@ -53,10 +54,12 @@ const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
         const [draft, setDraft] = React.useState<string | null>(null);
         const range = { min, max, step };
 
+        /** Avisa solo si el valor cambia. */
         const change = (next: number) => {
             if (next !== value) onValueChange(next);
         };
 
+        /** Guarda lo que se teclea mientras se escribe. */
         const type = (text: string) => {
             const n = text === '' ? NaN : Number(text);
             if (n > max) {
@@ -69,12 +72,14 @@ const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
             if (snapToStep(n, range) === n) change(n);
         };
 
+        /** Aplica lo escrito dentro de los límites. */
         const commit = () => {
             if (draft === null) return;
             setDraft(null);
             if (draft !== '') change(snapToStep(Number(draft), range));
         };
 
+        /** Botón de sumar o restar. */
         const stepButton = (label: string, direction: 1 | -1, icon: React.ReactNode) => {
             const atLimit = direction === 1 ? value >= max : value <= min;
             const name = props['aria-label'];

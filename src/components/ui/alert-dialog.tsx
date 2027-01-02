@@ -27,6 +27,7 @@ import { dialogContentVariants } from '@/components/ui/dialog';
  * </AlertDialog>
  */
 const AlertDialog = AlertDialogPrimitive.Root;
+/** Reexportación del primitivo de Radix. */
 const AlertDialogTrigger = AlertDialogPrimitive.Trigger;
 
 /** Contenido de la confirmación, con overlay. */

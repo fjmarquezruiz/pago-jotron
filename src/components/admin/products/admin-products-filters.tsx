@@ -51,6 +51,7 @@ export function AdminProductsFilters({
     const [winery, setWinery] = useState(String(filters.wineryId ?? ALL));
     const [status, setStatus] = useState<string>(filters.status ?? ALL);
 
+    /** Devuelve los filtros a lo que dice la URL. */
     const resetFromUrl = () => {
         setTypology(String(filters.typologyId ?? ALL));
         setGuarantee(String(filters.guaranteeOfOriginId ?? ALL));
@@ -58,6 +59,7 @@ export function AdminProductsFilters({
         setStatus(filters.status ?? ALL);
     };
 
+    /** Pinta un desplegable de filtro. */
     const field = (
         key: string,
         label: string,

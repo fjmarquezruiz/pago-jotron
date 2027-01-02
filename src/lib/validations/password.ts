@@ -62,4 +62,5 @@ export const passwordChangeSchema = z.object({
     newPassword: newPasswordSchema,
 });
 
+/** Datos del cambio de contraseña. */
 export type PasswordChangeInput = z.infer<typeof passwordChangeSchema>;

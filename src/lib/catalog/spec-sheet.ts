@@ -26,13 +26,16 @@ export interface SpecRow {
     value: string;
 }
 
+/** Formato del grado alcohólico. */
 const alcoholFormat = new Intl.NumberFormat('es-ES', {
     minimumFractionDigits: 1,
     maximumFractionDigits: 2,
 });
+/** Formato de la temperatura. */
 const temperatureFormat = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 1 });
+/** Formato de porcentajes. */
 const percentageFormat = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 2 });
-// `useGrouping: true` agrupa siempre los miles (`4.500`); por defecto, en español, solo desde 5 cifras.
+/** `useGrouping: true` agrupa siempre los miles (`4.500`); por defecto, en español, solo desde 5 cifras. */
 const thousandsFormat = new Intl.NumberFormat('es-ES', { useGrouping: true });
 
 /** Texto sin espacios sobrantes, o `null` si no tiene contenido. */

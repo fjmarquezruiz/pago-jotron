@@ -15,6 +15,7 @@ const SEARCH_MAX = 100;
 /** Un parámetro opcional: si no es válido (o viene repetido), no filtra en lugar de dar error. */
 const optional = <T extends z.ZodType>(schema: T) => schema.optional().catch(undefined);
 
+/** Número de página de la URL. */
 const pageSchema = optional(
     z
         .string()
@@ -23,6 +24,7 @@ const pageSchema = optional(
         .pipe(z.number().int().min(1).max(ADMIN_DENOMINATIONS_MAX_PAGE)),
 );
 
+/** Parámetros admitidos en la URL de denominaciones. */
 const searchParamsSchema = z.object({
     pagina: pageSchema,
     region: optional(z.string().trim().min(1).max(100)),

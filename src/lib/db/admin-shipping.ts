@@ -18,6 +18,7 @@ export async function getAdminShippingTypes() {
         .orderBy(asc(shippingTypes.id));
 }
 
+/** Fila del listado de tipos de envío. */
 export type AdminShippingTypeRow = Awaited<ReturnType<typeof getAdminShippingTypes>>[number];
 
 /** Valores que se guardan de un tipo de envío; el coste va como texto decimal (`'4.95'`). */

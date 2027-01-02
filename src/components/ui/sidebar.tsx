@@ -7,13 +7,16 @@ import { cn } from '@/lib/utils';
 import { IconButton } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
+/** Variantes de la barra lateral. */
 type SidebarVariant = 'default' | 'admin';
 
+/** Estado de la barra lateral compartido con sus elementos. */
 const SidebarContext = React.createContext<{ collapsed: boolean; variant: SidebarVariant }>({
     collapsed: false,
     variant: 'default',
 });
 
+/** Propiedades de `Sidebar`. */
 export interface SidebarProps extends React.HTMLAttributes<HTMLElement> {
     /**
      * `default`: el componente Sidebar de Figma (enlace actual en `brand-subtle`). `admin`: el
@@ -143,6 +146,7 @@ const SidebarGroupLabel = React.forwardRef<
 });
 SidebarGroupLabel.displayName = 'SidebarGroupLabel';
 
+/** Propiedades de `SidebarItem`. */
 export interface SidebarItemProps extends React.AnchorHTMLAttributes<HTMLAnchorElement> {
     /** Icono de Lucide. */
     icon?: React.ReactNode;
@@ -236,6 +240,7 @@ const SidebarItem = React.forwardRef<HTMLAnchorElement, SidebarItemProps>(
 );
 SidebarItem.displayName = 'SidebarItem';
 
+/** Propiedades de `SidebarSubmenu`. */
 export interface SidebarSubmenuProps {
     /** Texto del grupo. */
     label: React.ReactNode;

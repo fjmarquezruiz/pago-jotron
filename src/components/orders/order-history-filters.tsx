@@ -48,6 +48,7 @@ export function OrderHistoryFilters({ filters }: { filters: HistoryFilters }) {
     const labels = historyFilterLabels(filters);
     const invertedRange = from !== '' && to !== '' && from > to;
 
+    /** Lleva los filtros elegidos a la URL. */
     const apply = (event: React.FormEvent) => {
         event.preventDefault();
         if (invertedRange) return;
@@ -61,7 +62,7 @@ export function OrderHistoryFilters({ filters }: { filters: HistoryFilters }) {
         );
     };
 
-    // Al abrir se parte de lo que dice la URL, no de lo que se tecleó y no se aplicó.
+    /** Al abrir se parte de lo que dice la URL, no de lo que se tecleó y no se aplicó. */
     const onOpenChange = (next: boolean) => {
         if (next) {
             setStatus(filters.status ?? ALL);

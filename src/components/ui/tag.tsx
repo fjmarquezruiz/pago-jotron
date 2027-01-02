@@ -5,6 +5,7 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
+/** Variantes de estilo de `tag`. */
 const tagVariants = cva(
     'inline-flex items-center gap-1 rounded-full border font-medium transition-colors aria-disabled:pointer-events-none aria-disabled:border-input aria-disabled:bg-muted aria-disabled:text-muted-foreground',
     {
@@ -33,6 +34,7 @@ const tagVariants = cva(
     },
 );
 
+/** Propiedades de `Tag`. */
 export interface TagProps
     extends
         Omit<React.HTMLAttributes<HTMLSpanElement>, 'onClick'>,

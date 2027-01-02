@@ -27,6 +27,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { TextLink } from '@/components/ui/link';
 
+/** Requisitos de la contraseña que se muestran bajo el campo. */
 const PASSWORD_HINT = 'Mínimo 8 caracteres, con mayúscula, minúscula y número.';
 
 /** Campos que la API puede devolver en `errors` y que existen en el formulario. */
@@ -81,6 +82,7 @@ export function RegisterForm({ callbackUrl }: { callbackUrl: string }) {
 
     const birthError = errors.birthDay ?? errors.birthMonth ?? errors.birthYear;
 
+    /** Registra la cuenta. */
     async function onSubmit(data: RegisterFormInput) {
         setFormError(null);
 

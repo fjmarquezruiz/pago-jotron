@@ -9,6 +9,7 @@ import { toast } from '@/components/ui/toast';
 import { imageFileName } from '@/lib/admin/products';
 import { uploadProductImage } from './product-requests';
 
+/** Propiedades de `ProductImageField`. */
 export interface ProductImageFieldProps {
     /** `public_id` de la imagen en Cloudinary (`products.image`), o `null` si no hay. */
     value: string | null;
@@ -36,6 +37,7 @@ export function ProductImageField({
     const [uploading, setUploading] = useState(false);
     const [error, setError] = useState<string>();
 
+    /** Sube la imagen elegida. */
     async function upload([file]: File[]) {
         if (!file) return;
         setError(undefined);

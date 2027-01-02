@@ -18,14 +18,20 @@ import { cn } from '@/lib/utils';
  * </DropdownMenu>
  */
 const DropdownMenu = MenuPrimitive.Root;
+/** Reexportación del primitivo de Radix. */
 const DropdownMenuTrigger = MenuPrimitive.Trigger;
+/** Reexportación del primitivo de Radix. */
 const DropdownMenuGroup = MenuPrimitive.Group;
+/** Reexportación del primitivo de Radix. */
 const DropdownMenuSub = MenuPrimitive.Sub;
+/** Reexportación del primitivo de Radix. */
 const DropdownMenuRadioGroup = MenuPrimitive.RadioGroup;
 
+/** Clases del panel desplegable. */
 const surface =
     'z-50 max-w-80 min-w-45 overflow-hidden rounded-xl border bg-popover p-inset-2xs text-popover-foreground shadow-lg data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0';
 
+/** Clases comunes de las opciones del menú. */
 const itemBase =
     "relative flex min-h-control-sm cursor-pointer items-center gap-gap-xs rounded-sm px-inset-sm py-inset-xs text-sm select-none focus-visible:-outline-offset-2 data-disabled:pointer-events-none data-disabled:text-muted-foreground data-highlighted:bg-accent [&_svg]:shrink-0 [&_svg:not([class*='text-'])]:text-muted-foreground [&_svg:not([class*='size-'])]:size-4";
 

@@ -8,6 +8,7 @@ import {
 
 const now = new Date('2026-12-07T10:00:00Z');
 const fresh = { expiresAt: resetTokenExpiry(now), usedAt: null };
+/** Fecha a los minutos indicados desde `now`. */
 const minutesLater = (minutes: number) => new Date(now.getTime() + minutes * 60_000);
 
 describe('token de recuperación', () => {

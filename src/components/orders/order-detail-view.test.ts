@@ -11,6 +11,7 @@ import type { OrderDetail } from '@/lib/orders/detail';
 import { ORDER_STATUS as S, type OrderStatus } from '@/lib/orders/status';
 import { OrderDetailView } from './order-detail-view';
 
+/** Detalle de pedido de prueba. */
 const detail = (overrides: Partial<OrderDetail> = {}): OrderDetail => ({
     id: 4521,
     number: 'PJ-4521',
@@ -73,8 +74,10 @@ const detail = (overrides: Partial<OrderDetail> = {}): OrderDetail => ({
     ...overrides,
 });
 
+/** Renderiza el detalle a HTML. */
 const html = (d: OrderDetail) =>
     renderToStaticMarkup(createElement(OrderDetailView, { detail: d }));
+/** HTML del detalle en el estado indicado. */
 const of = (status: OrderStatus, extra: Partial<OrderDetail> = {}) =>
     html(detail({ status, ...extra }));
 

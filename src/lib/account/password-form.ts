@@ -7,8 +7,10 @@ export interface PasswordFormValues {
     confirmPassword: string;
 }
 
+/** Campos del formulario de contraseña. */
 export type PasswordFormField = keyof PasswordFormValues;
 
+/** Resultado de validar el formulario de contraseña. */
 export type PasswordFormResult =
     | { ok: true; data: { currentPassword: string; newPassword: string } }
     | { ok: false; errors: Partial<Record<PasswordFormField, string>> };

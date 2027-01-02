@@ -25,6 +25,7 @@ export function escapeHtml(text: string): string {
         .replace(/'/g, '&#39;');
 }
 
+/** Nombre de la línea con la añada, si tiene. */
 const lineLabel = ({ name, vintage }: OrderEmailData['lines'][number]) =>
     vintage === null ? name : `${name} ${vintage}`;
 

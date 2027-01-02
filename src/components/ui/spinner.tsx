@@ -2,6 +2,7 @@ import * as React from 'react';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@/lib/utils';
 
+/** Variantes de estilo de `spinner`. */
 const spinnerVariants = cva('inline-block shrink-0 animate-spin rounded-full border-solid', {
     variants: {
         variant: {
@@ -24,6 +25,7 @@ const spinnerVariants = cva('inline-block shrink-0 animate-spin rounded-full bor
     defaultVariants: { variant: 'brand', size: 'md' },
 });
 
+/** Propiedades de `Spinner`. */
 export interface SpinnerProps
     extends React.HTMLAttributes<HTMLSpanElement>, VariantProps<typeof spinnerVariants> {
     /** Texto para lectores de pantalla. Por defecto, "Cargando". */

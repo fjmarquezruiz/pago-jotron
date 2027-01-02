@@ -9,6 +9,7 @@ import { formatCityLine, formatPhone, formatStreetLine } from '@/lib/checkout/ad
 import type { UserAddress } from '@/lib/db/queries';
 import { cn } from '@/lib/utils';
 
+/** Clases comunes de las tarjetas de dirección. */
 const cardBase =
     'relative flex min-h-54 min-w-0 flex-1 rounded-sm border border-border bg-background p-6 transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring';
 /**
@@ -17,6 +18,7 @@ const cardBase =
  */
 const cardSelected = 'border-ring ring-1 ring-ring ring-inset';
 
+/** Propiedades de `AddressCard`. */
 interface AddressCardProps {
     /** La dirección que enseña la tarjeta. */
     address: UserAddress;
@@ -27,7 +29,7 @@ interface AddressCardProps {
 /**
  * Tarjeta de una dirección guardada (Figma: saved-address-card). Va dentro de un `RadioGroup`
  * (`AddressCardGroup`): la cabecera tiene la insignia del tipo (Envío o Facturación) a la izquierda
- * y el radio a la derecha, y el radio se estira sobre toda la tarjeta, así que se puede pulsar en
+ * y el radio a la derecha. El radio se estira sobre toda la tarjeta, así que se puede pulsar en
  * cualquier punto y las flechas del teclado cambian de tarjeta. El nombre y la dirección son la
  * descripción accesible del radio.
  *
@@ -78,6 +80,7 @@ export function AddressCard({ address, selected = false }: AddressCardProps) {
     );
 }
 
+/** Propiedades de `AddAddressCard`. */
 interface AddAddressCardProps {
     /**
      * `true` si el formulario de nueva dirección está abierto: borde sólido de 2 px `ring`. Si no se
@@ -123,6 +126,7 @@ export function AddAddressCard({ active, onClick }: AddAddressCardProps) {
     );
 }
 
+/** Propiedades de `AddressCardGroup`. */
 interface AddressCardGroupProps {
     /** Direcciones guardadas, en el orden en que se enseñan. */
     addresses: readonly UserAddress[];

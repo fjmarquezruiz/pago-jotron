@@ -8,6 +8,7 @@ const CHECKOUT_STEPS = [
     { label: 'Confirmar' },
 ];
 
+/** Propiedades de `CheckoutSteps`. */
 interface CheckoutStepsProps {
     /**
      * Paso activo: 0 Carrito, 1 Datos, 2 Pago, 3 Confirmar. Los anteriores se ven completados. Por

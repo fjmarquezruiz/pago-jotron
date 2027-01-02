@@ -9,6 +9,7 @@ vi.mock('@/lib/users/change-access', () => ({
 
 import { PATCH } from './route';
 
+/** Envía un cambio de acceso de un usuario. */
 const patch = (id: string, body: unknown) =>
     PATCH(
         new Request(`http://localhost/api/admin/usuarios/${id}`, {

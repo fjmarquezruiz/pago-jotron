@@ -3,9 +3,9 @@ import { Skeleton } from '@/components/ui/skeleton';
 
 /**
  * Esqueleto de la página "Datos" mientras se recuperan el carrito y las elecciones del checkout y
- * se cargan la cuenta y las líneas: los pasos, el título, los dos bloques del formulario y el
- * resumen, con las medidas de Figma (452 y 412 px de alto; el resumen como el del carrito) para
- * que no haya salto al llegar los datos.
+ * se cargan la cuenta y las líneas. Pinta los pasos, el título, los dos bloques del formulario y el
+ * resumen, con las medidas de Figma (452 y 412 px de alto; el resumen como el del carrito) para que
+ * no haya salto al llegar los datos.
  *
  * @example
  * if (!ready) return <CheckoutDataSkeleton />;

@@ -42,6 +42,7 @@ export interface CatalogStats {
     lowStockProducts: number;
 }
 
+/** Total de productos y cuántos tienen poco stock. */
 export async function getCatalogStats(): Promise<CatalogStats> {
     const [[total], [low]] = await Promise.all([
         db.select({ value: count() }).from(products),
@@ -99,6 +100,7 @@ export interface OrderStats {
     monthRevenue: string;
 }
 
+/** Pedidos activos, pendientes e ingresos. */
 export async function getOrderStats(now: Date): Promise<OrderStats> {
     const [[active], [pending], [revenue]] = await Promise.all([
         db
@@ -140,6 +142,7 @@ export interface RecentOrder {
     status: string;
 }
 
+/** Últimos pedidos. */
 export async function getRecentOrders(): Promise<RecentOrder[]> {
     return db
         .select({
@@ -166,6 +169,7 @@ export interface RecentActivity {
     loggedAt: string;
 }
 
+/** Última actividad del registro de auditoría. */
 export async function getRecentActivity(): Promise<RecentActivity[]> {
     return db
         .select({

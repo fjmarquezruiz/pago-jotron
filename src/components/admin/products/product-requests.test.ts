@@ -7,6 +7,7 @@ import {
 } from './product-requests';
 
 const values = { name: 'x' } as ProductFormValues;
+/** Simula la respuesta del servidor. */
 const json = (body: unknown, status = 200) =>
     vi.fn().mockResolvedValue(new Response(JSON.stringify(body), { status }));
 
@@ -88,6 +89,7 @@ describe('setProductBlockedRequest', () => {
 });
 
 describe('uploadProductImage', () => {
+    /** Fichero de prueba con el tipo y tamaño indicados. */
     const file = (type = 'image/png', size = 100) => {
         const f = new File(['x'], 'a.png', { type });
         Object.defineProperty(f, 'size', { value: size });

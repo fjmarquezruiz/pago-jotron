@@ -24,6 +24,7 @@ export function useSignOut() {
     const router = useRouter();
     const [pending, setPending] = useState(false);
 
+    /** Cierra la sesión dejando antes el carrito guardado. */
     async function handleSignOut() {
         setPending(true);
         try {

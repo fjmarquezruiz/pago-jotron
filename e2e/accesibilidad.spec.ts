@@ -68,6 +68,7 @@ async function invisibleFocus(page: Page): Promise<string[]> {
         const problem = await page.evaluate(() => {
             const focused = document.activeElement as HTMLElement | null;
             if (!focused || focused === document.body) return null;
+            /** Dice si el elemento muestra un indicador de foco (contorno o sombra). */
             const outlined = (element: Element) => {
                 const style = getComputedStyle(element);
                 return (
@@ -195,6 +196,7 @@ test.describe('Estructura de la página', () => {
                 const scrolls = await box.evaluate((el) => el.scrollWidth > el.clientWidth);
                 if (width < 768) expect(scrolls).toBe(true);
                 if (scrolls) await expect(box).toHaveAttribute('tabindex', '0');
+                /** Borde derecho del elemento, en píxeles de la ventana. */
                 const right = (el: Element) => el.getBoundingClientRect().right;
                 expect(await headers.last().evaluate(right)).toBeLessThanOrEqual(
                     (await box.evaluate(right)) + 1,

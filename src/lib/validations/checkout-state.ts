@@ -23,6 +23,7 @@ export const persistedCheckoutSchema = z.object({
     billingAddressId: optionalId.default(null),
 });
 
+/** Datos del checkout que se guardan en el navegador. */
 export type PersistedCheckout = z.infer<typeof persistedCheckoutSchema>;
 
 /**
@@ -39,6 +40,7 @@ export const profileResponseSchema = z.object({
     }),
 });
 
+/** Perfil que usa el checkout. */
 export type CheckoutProfile = z.infer<typeof profileResponseSchema>['profile'];
 
 /** Una dirección tal como llega de `GET /api/cuenta/direcciones` (ver `UserAddress`). */

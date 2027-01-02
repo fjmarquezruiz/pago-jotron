@@ -23,6 +23,7 @@ const labelClassName = 'text-muted-foreground';
 /** Identificador del grupo de radios "Tipo de dirección" (lo enlaza su etiqueta). */
 const TYPE_LABEL_ID = 'new-address-type-label';
 
+/** Función vacía para las props que no hacen nada. */
 function noop() {}
 
 /** Distribución de la rejilla: la del checkout (4 columnas) o la del modal de la cuenta (3). */
@@ -50,10 +51,11 @@ const LAYOUTS = {
 
 /**
  * Formulario de nueva dirección (Figma: frame v2, fieldset 2296:23220). Con `layout="dialog"` es la
- * rejilla de 3 columnas del modal de la cuenta (Figma: account-add-address-modal). Rejilla de 4 columnas desde
- * `md` (una por debajo), campos de 40 px (`size="md"`, más pequeños que los de contacto) y el
- * orden visual de la spec: tipo de vía, nombre de la vía, número, piso y puerta, código postal,
- * ciudad, provincia, país, teléfono y tipo de dirección (radios Envío / Facturación).
+ * rejilla de 3 columnas del modal de la cuenta (Figma: account-add-address-modal). Rejilla de 4
+ * columnas desde `md` (una por debajo), campos de 40 px (`size="md"`, más pequeños que los de
+ * contacto). El orden visual es el de la spec: tipo de vía, nombre de la vía, número, piso y
+ * puerta, código postal, ciudad, provincia, país, teléfono y tipo de dirección (radios Envío /
+ * Facturación).
  *
  * No lleva botones: los pone quien lo usa (`AddressDialog`, con Cancelar y Guardar). Hay que
  * pintarlo dentro de un `FormProvider` con `DatosFormValues`.

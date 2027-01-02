@@ -1,6 +1,7 @@
 import { CheckoutSection } from '@/components/shop/checkout-section';
 import { PaymentNotice } from '@/components/shop/payment-notice';
 
+/** Propiedades de `TransferDetails`. */
 interface TransferDetailsProps {
     /** Titular de la cuenta (`getTransferDetails()`, del servidor). */
     holder: string;

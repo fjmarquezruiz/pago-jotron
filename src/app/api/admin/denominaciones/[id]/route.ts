@@ -5,6 +5,7 @@ import { denominationFormSchema } from '@/lib/validations/admin-denominations';
 // Depende de la sesión de cada petición: nunca se genera ni se guarda de antemano.
 export const dynamic = 'force-dynamic';
 
+/** Mensaje para un id de denominación que no es válido. */
 const BAD_ID = 'El identificador de la denominación no es válido';
 
 /**

@@ -6,11 +6,14 @@ import type { AccessNotice } from '@/lib/emails/templates';
 import { userNumber } from '@/lib/admin/users';
 import { leavesNoAdmin, type AccessChange } from './last-admin';
 
+/** Motivos por los que falla un cambio de acceso. */
 export type ChangeAccessFailureCode = 'not_found' | 'last_admin';
 
+/** Resultado de cambiar el acceso de un usuario. */
 export type ChangeAccessResult =
     { ok: true; changed: boolean } | { ok: false; code: ChangeAccessFailureCode; message: string };
 
+/** Resultado fallido con su código y mensaje. */
 const fail = (code: ChangeAccessFailureCode, message: string): ChangeAccessResult => ({
     ok: false,
     code,

@@ -15,8 +15,10 @@ export const ORDER_STATUS = {
     CANCELLED: 'Anulado',
 } as const;
 
+/** Estado de un pedido. */
 export type OrderStatus = (typeof ORDER_STATUS)[keyof typeof ORDER_STATUS];
 
+/** Alias corto de los estados. */
 const S = ORDER_STATUS;
 
 /** Siguiente estado del camino normal de un pedido; los finales y Bloqueado no tienen. */
@@ -43,7 +45,9 @@ export const CUSTOMER_CANCEL_HOURS = 24;
 /** Días en el mismo estado a partir de los cuales un pedido se bloquea. */
 export const BLOCK_AFTER_DAYS = 15;
 
+/** Milisegundos de una hora. */
 const HOUR_MS = 3_600_000;
+/** Milisegundos de un día. */
 const DAY_MS = 24 * HOUR_MS;
 
 /** Lo que necesitan las reglas de tiempo de un pedido. */
@@ -55,6 +59,7 @@ export interface OrderTiming {
     statusUpdatedAt: Date | string;
 }
 
+/** Condiciones que cambian las transiciones permitidas. */
 export interface TransitionOptions {
     /** El pedido solo tiene visitas o catas: puede pasar directamente a Entregado. */
     onlyEvents?: boolean;

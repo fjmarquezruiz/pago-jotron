@@ -22,6 +22,7 @@ import {
     type SalesBlockScope,
 } from '@/lib/admin/sales-block';
 
+/** Propiedades de `SalesBlockOrders`. */
 export interface SalesBlockOrdersProps {
     /** `GET` que devuelve `{ orders }`: la ruta de ventas o de estado de lo que se bloquea. */
     url: string;

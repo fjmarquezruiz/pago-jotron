@@ -319,6 +319,7 @@ test.describe('Pedidos del cliente (RF8)', () => {
         // Administración entrega el primer pedido: el cliente no tiene NIF → factura simplificada.
         const admin = await newDevice(browser);
         await signInAsAdmin(admin);
+        /** Marca como entregado un pedido desde el panel. */
         const deliver = (id: number) =>
             admin.request.patch(`/api/admin/pedidos/${id}/estado`, {
                 data: { status: 'Entregado' },

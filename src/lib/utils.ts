@@ -1,6 +1,7 @@
 import { clsx, type ClassValue } from 'clsx';
 import { extendTailwindMerge } from 'tailwind-merge';
 
+/** Tamaños del diseño que `tailwind-merge` tiene que reconocer. */
 const sizes = ['3xs', '2xs', 'xxs', 'xs', 'sm', 'md', 'lg', 'xl', '2xl', '3xl'];
 
 /** Familias de medida de `globals.css`: densidad, iconos y medidas propias de cada componente. */
@@ -54,6 +55,7 @@ export function cn(...inputs: ClassValue[]): string {
     return twMerge(clsx(inputs));
 }
 
+/** Formato de euros en español. */
 const euroFormat = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' });
 
 /**

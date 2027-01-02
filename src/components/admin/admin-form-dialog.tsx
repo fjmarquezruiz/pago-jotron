@@ -11,6 +11,7 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 
+/** Propiedades de `AdminFormDialog`. */
 export interface AdminFormDialogProps {
     /** Título del modal: «Añadir variedad de uva». */
     title: string;
@@ -29,10 +30,10 @@ export interface AdminFormDialogProps {
 }
 
 /**
- * Modal de alta y edición de un valor del panel (Figma: grape-variety-create-modal): 480 px, cabecera
- * con el título de 18 px y la X de 36 px a 24 px del borde, cuerpo con 24 px de relleno y 24 px entre
- * campos, y pie con «Cancelar» y «Guardar» de 40 px a la derecha. Es el hermano de `DialogFrame`
- * para formularios: rol `dialog` (no `alertdialog`), que sí se cierra con Esc.
+ * Modal de alta y edición de un valor del panel (Figma: grape-variety-create-modal). Mide 480 px:
+ * cabecera con el título de 18 px y la X de 36 px a 24 px del borde, cuerpo con 24 px de relleno y
+ * 24 px entre campos, y pie con «Cancelar» y «Guardar» de 40 px a la derecha. Es el hermano de
+ * `DialogFrame` para formularios: rol `dialog` (no `alertdialog`), que sí se cierra con Esc.
  *
  * Se monta solo mientras está abierto: cada vez parte de un formulario nuevo.
  *

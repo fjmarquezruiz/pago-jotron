@@ -23,6 +23,7 @@ import type { Role } from '@/types/auth';
 import { changeAccessRequest } from './change-access-request';
 import { UserStatusControl } from './user-status-control';
 
+/** Propiedades de `AdminUserActions`. */
 export interface AdminUserActionsProps {
     userId: number;
     /** Nombre y apellidos, o el correo. */
@@ -35,6 +36,7 @@ export interface AdminUserActionsProps {
     isSelf: boolean;
 }
 
+/** Diálogo abierto en las acciones de usuario. */
 type Dialog = { kind: 'role'; to: Role } | { kind: 'last-admin' };
 
 /**
@@ -58,6 +60,7 @@ export function AdminUserActions({
     const [dialog, setDialog] = useState<Dialog | null>(null);
     const [busy, setBusy] = useState(false);
 
+    /** Cambia el rol del usuario. */
     async function run(role: Role) {
         if (busy) return;
         setBusy(true);
@@ -77,7 +80,7 @@ export function AdminUserActions({
         router.refresh();
     }
 
-    // Aviso en vez de confirmación cuando ya se sabe que no se puede.
+    /** Aviso en vez de confirmación cuando ya se sabe que no se puede. */
     const start = (next: Dialog) => setDialog(isLastAdmin ? { kind: 'last-admin' } : next);
 
     return (

@@ -14,7 +14,7 @@ import type { StateStorage } from 'zustand/middleware';
  * createJSONStorage(() => withValidJson(browserStorage('session')));
  */
 export function browserStorage(area: 'local' | 'session'): StateStorage {
-    // Se resuelve en cada uso: acceder a `window.localStorage` ya puede lanzar.
+    /** Se resuelve en cada uso: acceder a `window.localStorage` ya puede lanzar. */
     const pick = () => (area === 'local' ? localStorage : sessionStorage);
     return {
         getItem: (name) => {
@@ -54,6 +54,7 @@ export function browserStorage(area: 'local' | 'session'): StateStorage {
  * createJSONStorage(() => withValidJson(browserStorage('local')));
  */
 export function withValidJson(storage: StateStorage): StateStorage {
+    /** Descarta lo que no sea JSON. */
     const valid = (raw: string | null): string | null => {
         if (raw === null) return null;
         try {

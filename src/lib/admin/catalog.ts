@@ -18,6 +18,7 @@ export const CATALOG_ENTITIES = {
     shipping_type: 'Tipo de envío',
 } as const;
 
+/** Entidades del catálogo que gestiona el panel. */
 export type CatalogEntity = keyof typeof CATALOG_ENTITIES;
 
 /**

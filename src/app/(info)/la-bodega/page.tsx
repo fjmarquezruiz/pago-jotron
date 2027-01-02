@@ -9,7 +9,7 @@ import { cn } from '@/lib/utils';
 
 export const metadata: Metadata = { title: 'La bodega' };
 
-// Textos y datos del diseño (Figma: the-winery); la antigüedad, 225 años.
+/** Textos y datos del diseño (Figma: the-winery); la antigüedad, 225 años. */
 const FIGURES = [
     { value: '225 años', label: 'DE HISTORIA' },
     { value: '45 hectáreas', label: 'VIÑEDO DE LA FINCA' },
@@ -17,11 +17,13 @@ const FIGURES = [
     { value: '27.000', label: 'BOTELLAS AL AÑO' },
 ];
 
+/** Variedades de uva que se destacan en la página. */
 const GRAPES = [
     { name: 'Pedro Ximénez', notes: 'Rico, concentrado y meloso' },
     { name: 'Moscatel', notes: 'Floral, aromático y elegante' },
 ];
 
+/** Pasos de la elaboración del vino. */
 const PROCESS = [
     {
         title: 'Cosecha',
@@ -43,6 +45,7 @@ const PROCESS = [
     },
 ];
 
+/** Miembros del equipo. */
 const TEAM = [
     { name: 'Carlos Martínez', role: 'Enólogo jefe', image: 'equipo-carlos' },
     { name: 'Isabella Ruiz', role: 'Responsable de viñedos', image: 'equipo-isabella' },
@@ -50,6 +53,7 @@ const TEAM = [
     { name: 'Ana García', role: 'Directora de hospitalidad', image: 'equipo-ana' },
 ];
 
+/** Espaciado común de las secciones de la página. */
 const SECTION = 'px-6 py-16 md:px-10 md:py-24 xl:py-40';
 
 /** Antetítulo y título de una sección. */

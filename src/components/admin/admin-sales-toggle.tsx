@@ -6,6 +6,7 @@ import { AdminStatusToggle } from '@/components/admin/admin-status-toggle';
 import { Badge } from '@/components/ui/badge';
 import { salesStatusLabel } from '@/lib/admin/catalog';
 
+/** Propiedades de `AdminSalesSteps`. */
 export interface AdminSalesStepsProps {
     /** Qué se bloquea, en minúscula: «producto», «bodega», «denominación de origen». Va en el título. */
     noun: string;
@@ -62,6 +63,7 @@ export function salesStatusSteps({
     };
 }
 
+/** Propiedades de `AdminSalesToggle`. */
 export interface AdminSalesToggleProps extends AdminSalesStepsProps {
     /** `is_blocked` actual de la fila. El interruptor está encendido cuando NO está bloqueada. */
     isBlocked: boolean;

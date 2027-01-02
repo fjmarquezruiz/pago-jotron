@@ -19,8 +19,10 @@ import { GET, PUT } from './route';
 const URL = 'http://localhost/api/carrito';
 /** Petición `PUT` con un cuerpo en bruto (para poder mandar JSON roto). */
 const put = (body: string) => PUT(new Request(URL, { method: 'PUT', body }));
+/** Guarda el carrito con el cuerpo en JSON. */
 const putJson = (body: unknown) => put(JSON.stringify(body));
 
+/** Línea de carrito de prueba. */
 const item = (variantId: number, quantity: number) => ({ variantId, quantity });
 const NO_SESSION = { message: 'Inicia sesión para continuar' };
 const INTERNAL = { message: 'Error interno del servidor' };

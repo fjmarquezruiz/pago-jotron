@@ -82,6 +82,7 @@ function Entry({ action }: { action: AdminRowAction }) {
     );
 }
 
+/** Propiedades de `AdminRowMenu`. */
 export interface AdminRowMenuProps {
     /** Nombre de la fila, para el `aria-label` del botón («Acciones de Bodegas Lustau»). */
     name: string;

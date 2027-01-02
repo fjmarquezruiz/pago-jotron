@@ -9,6 +9,7 @@ vi.mock('@/lib/admin/winery-service', () => ({
 
 import { POST } from './route';
 
+/** Envía el alta de una bodega. */
 const post = (body: unknown) =>
     POST(
         new Request('http://localhost/api/admin/bodegas', {

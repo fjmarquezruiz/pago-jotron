@@ -7,6 +7,7 @@ export const SHIPPING_COST_MAX = 99_999_999.99;
 /** Mayor plazo en días (`tinyint unsigned`). */
 export const SHIPPING_DAYS_MAX = 255;
 
+/** Días de un plazo de envío. */
 const days = (what: string) =>
     z
         .number({ error: `El plazo ${what} debe ser un número` })
@@ -49,6 +50,7 @@ export const shippingTypeSchema = z
         },
     );
 
+/** Datos válidos de un tipo de envío. */
 export type ShippingTypeInput = z.infer<typeof shippingTypeSchema>;
 
 /** Valores del formulario del modal: lo que escribe la persona, como texto. */

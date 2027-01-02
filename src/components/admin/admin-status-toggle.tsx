@@ -8,6 +8,7 @@ import {
 } from '@/components/admin/admin-status-dialog';
 import { Switch } from '@/components/ui/switch';
 
+/** Propiedades de `AdminStatusToggle`. */
 export interface AdminStatusToggleProps {
     /** Encendido = activo (A la venta, Activo). */
     checked: boolean;

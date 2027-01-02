@@ -25,6 +25,7 @@ export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = { title: 'Usuarios | Pago de Jotrón' };
 
+/** Descripción del listado de usuarios. */
 const DESCRIPTION =
     'Gestiona los clientes registrados, los administradores del sistema y los permisos del equipo de sumilleres.';
 
@@ -43,6 +44,7 @@ export default async function AdminUsersPageRoute({
     if (user === null || user.role !== 'Administrador') redirect('/acceso-denegado');
 
     const { page: requested, ...filters } = parseAdminUserParams(searchParams);
+    /** Envuelve el contenido con la cabecera de la página. */
     const frame = (children: React.ReactNode) => (
         <AdminPage breadcrumb={[{ label: 'Usuarios' }]} title="Usuarios" description={DESCRIPTION}>
             {children}

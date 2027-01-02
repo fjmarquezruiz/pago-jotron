@@ -8,10 +8,14 @@ import type { InvoiceDocument } from './types';
  * y se mantienen sobrios: la factura es un papel, no una pantalla de la tienda.
  */
 const INK = '#0a0a0a';
+/** Color del texto secundario. */
 const MUTED = '#525252';
+/** Color de las líneas. */
 const LINE = '#d4d4d4';
+/** Color de la cabecera de la tabla. */
 const HEAD = '#f5f5f5';
 
+/** Estilos del PDF de la factura. */
 const styles = StyleSheet.create({
     // Helvetica es una fuente estándar del PDF: no hay que incrustar nada y cubre tildes, ñ y €.
     page: { padding: 40, fontFamily: 'Helvetica', fontSize: 9, color: INK, lineHeight: 1.35 },

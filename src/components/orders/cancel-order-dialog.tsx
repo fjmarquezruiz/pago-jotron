@@ -18,6 +18,7 @@ import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import { cancelOrderRequest } from './cancel-order-request';
 
+/** Propiedades de `CancelOrderDialog`. */
 interface CancelOrderDialogProps {
     orderId: number;
     /** Número que ve el cliente (`PJ-12`). */
@@ -43,6 +44,7 @@ export function CancelOrderDialog({ orderId, orderNumber, paymentMethod }: Cance
     const [open, setOpen] = useState(false);
     const [busy, setBusy] = useState(false);
 
+    /** Cancela el pedido. */
     async function confirm(event: React.MouseEvent) {
         // Radix cierra el diálogo al pulsar la acción: se cierra solo cuando acaba.
         event.preventDefault();

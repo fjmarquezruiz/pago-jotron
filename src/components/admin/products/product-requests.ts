@@ -17,12 +17,14 @@ export type SaveProductOutcome =
     /** Cualquier otro fallo (sin red, sesión caducada, 500). */
     | { kind: 'error' };
 
+/** Lo que puede traer una respuesta del API de productos. */
 interface ResponseBody {
     message?: unknown;
     id?: unknown;
     changed?: unknown;
 }
 
+/** Lee el cuerpo JSON; `null` si no lo hay. */
 async function readBody(response: Response): Promise<ResponseBody | null> {
     return (await response.json().catch(() => null)) as ResponseBody | null;
 }

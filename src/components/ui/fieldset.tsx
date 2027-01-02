@@ -2,8 +2,10 @@ import * as React from 'react';
 import { cn } from '@/lib/utils';
 import { HelperText } from '@/components/ui/helper-text';
 
+/** Tamaño del texto de la leyenda. */
 const legendSizes = { xs: 'text-xs', sm: 'text-xs', md: 'text-sm', lg: 'text-base' };
 
+/** Propiedades de `Fieldset`. */
 export interface FieldsetProps extends Omit<
     React.FieldsetHTMLAttributes<HTMLFieldSetElement>,
     'title'
@@ -82,6 +84,7 @@ const Fieldset = React.forwardRef<HTMLFieldSetElement, FieldsetProps>(
 );
 Fieldset.displayName = 'Fieldset';
 
+/** Propiedades de `SwitchGroupItem`. */
 export interface SwitchGroupItemProps {
     id: string;
     label: React.ReactNode;

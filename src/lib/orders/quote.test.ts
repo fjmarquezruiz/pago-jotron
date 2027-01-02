@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { quoteOrder, SHIPPING_TAX_RATE, type QuoteLineInput } from './quote';
 
+/** Línea de vino de prueba. */
 const wine = (quantity: number, price: string): QuoteLineInput => ({
     quantity,
     price,
     taxRate: '21.00',
 });
+/** Línea de pasas de prueba. */
 const raisins = (quantity: number, price: string): QuoteLineInput => ({
     quantity,
     price,

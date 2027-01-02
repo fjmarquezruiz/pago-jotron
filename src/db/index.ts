@@ -5,13 +5,14 @@ import * as schema from './schema';
 /** Conexión de callbacks de `mysql2`, la que llega en el evento `connection` del pool. */
 type CallbackConnection = import('mysql2').Connection;
 
+/** Guarda el pool en global para no abrir otro en cada recarga en desarrollo. */
 const globalForDb = globalThis as unknown as { pool?: mysql.Pool };
 
 /**
  * Crea el pool y fuerza la hora de cada conexión a UTC. Las columnas `datetime` llegan como texto
- * sin zona y `status.ts` las lee como UTC (plazo de 24 h, bloqueo a los 15 días): si la sesión de
- * MySQL o de TiDB estuviera en otra zona, `CURRENT_TIMESTAMP` se guardaría en esa hora y los
- * plazos se desplazarían.
+ * sin zona y `status.ts` las lee como UTC (plazo de 24 h, bloqueo a los 15 días). Si la sesión de
+ * MySQL o de TiDB estuviera en otra zona, `CURRENT_TIMESTAMP` se guardaría en esa hora y los plazos
+ * se desplazarían.
  */
 function createPool(): mysql.Pool {
     const created = mysql.createPool({

@@ -16,6 +16,7 @@ import { toast } from '@/components/ui/toast';
 import { denominationHref, denominationNumber } from '@/lib/admin/denominations';
 import type { AdminDenominationsPage } from '@/lib/db/admin-denominations';
 
+/** Fila del listado de denominaciones. */
 type Row = AdminDenominationsPage['items'][number];
 
 /**
@@ -44,6 +45,7 @@ export function AdminDenominationsTable({
     const [toDelete, setToDelete] = useState<Row | null>(null);
     const [busy, setBusy] = useState(false);
 
+    /** Borra la denominación de la fila. */
     async function remove(row: Row) {
         if (busy) return;
         setBusy(true);

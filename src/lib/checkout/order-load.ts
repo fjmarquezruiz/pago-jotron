@@ -40,6 +40,7 @@ export async function loadConfirmationOrder(
     const fetchFn = options.fetchFn ?? ((input, init) => globalThis.fetch(input, init));
     const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
 
+    /** Petición con tiempo límite. */
     const get = (url: string) => {
         const timeout = AbortSignal.timeout(timeoutMs);
         return fetchFn(url, {
@@ -48,6 +49,7 @@ export async function loadConfirmationOrder(
         });
     };
 
+    /** Carga el perfil; `null` si falla. */
     const loadProfile = async (): Promise<CheckoutProfile | null> => {
         try {
             const response = await get('/api/cuenta/perfil');

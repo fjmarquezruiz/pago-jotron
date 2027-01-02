@@ -3,6 +3,7 @@ import { Tag } from '@/components/ui/tag';
 import { TextLink } from '@/components/ui/link';
 import type { ActiveFilter, FilterKey } from '@/lib/catalog/active-filters';
 
+/** Propiedades de `CatalogActiveFilters`. */
 interface CatalogActiveFiltersProps {
     /** Filtros activos, uno por chip (`activeFilters`). */
     filters: ActiveFilter[];

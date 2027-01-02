@@ -7,6 +7,7 @@ import { controlBase } from '@/components/ui/input';
 import { Calendar, type CalendarProps } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 
+/** Propiedades de `DatePicker`. */
 export interface DatePickerProps extends Pick<CalendarProps, 'min' | 'max'> {
     value?: Date;
     onValueChange: (date: Date) => void;
@@ -19,6 +20,7 @@ export interface DatePickerProps extends Pick<CalendarProps, 'min' | 'max'> {
     'aria-describedby'?: string;
 }
 
+/** Altura y texto según el tamaño. */
 const sizes = {
     xs: 'h-control-xs px-inset-sm text-xs',
     sm: 'h-control-sm px-inset-sm text-sm',
@@ -26,6 +28,7 @@ const sizes = {
     lg: 'h-control-lg px-inset-xl text-base',
 };
 
+/** Clase del icono según el tamaño. */
 const iconSizes = {
     xs: 'size-icon-2xs',
     sm: 'size-icon-xs',

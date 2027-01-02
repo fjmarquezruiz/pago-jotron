@@ -23,6 +23,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
         formState: { errors, isSubmitting },
     } = useForm<ResetPasswordFormInput>({ resolver: zodResolver(resetPasswordFormSchema) });
 
+    /** Guarda la contraseña nueva. */
     async function onSubmit({ password }: ResetPasswordFormInput) {
         setError(null);
         const response = await fetch('/api/auth/restablecer', {

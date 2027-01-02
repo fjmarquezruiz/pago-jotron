@@ -75,6 +75,7 @@ describe('cartSchema', () => {
     });
 
     it(`admite ${CART_MAX_LINES} líneas y rechaza más`, () => {
+        /** Líneas de prueba. */
         const lines = (count: number) =>
             Array.from({ length: count }, (_, i) => ({ variantId: i + 1, quantity: 1 }));
         expect(cartSchema.safeParse(lines(CART_MAX_LINES)).success).toBe(true);
@@ -183,6 +184,7 @@ describe('cartLinesRequestSchema', () => {
     });
 
     it(`admite ${CART_MAX_LINES} ids y rechaza más`, () => {
+        /** Ids de prueba. */
         const ids = (count: number) => Array.from({ length: count }, (_, i) => i + 1);
         expect(cartLinesRequestSchema.safeParse({ variantIds: ids(CART_MAX_LINES) }).success).toBe(
             true,

@@ -6,6 +6,7 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { Check, Minus } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
+/** Variantes de estilo de `checkbox`. */
 const checkboxVariants = cva(
     'peer inline-flex shrink-0 cursor-pointer items-center justify-center rounded-sm border border-input bg-card text-brand-foreground transition-colors hover:bg-brand-subtle disabled:cursor-not-allowed disabled:bg-muted aria-invalid:border-destructive data-[state=checked]:border-brand data-[state=checked]:bg-brand data-[state=indeterminate]:border-brand data-[state=indeterminate]:bg-brand aria-invalid:data-[state=checked]:border-destructive aria-invalid:data-[state=indeterminate]:border-destructive disabled:data-[state=checked]:border-input disabled:data-[state=checked]:bg-muted disabled:data-[state=checked]:text-muted-foreground disabled:data-[state=indeterminate]:border-input disabled:data-[state=indeterminate]:bg-muted disabled:data-[state=indeterminate]:text-muted-foreground',
     {
@@ -21,6 +22,7 @@ const checkboxVariants = cva(
     },
 );
 
+/** Propiedades de `Checkbox`. */
 export interface CheckboxProps
     extends
         React.ComponentPropsWithoutRef<typeof CheckboxPrimitive.Root>,

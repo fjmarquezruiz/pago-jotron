@@ -84,6 +84,7 @@ async function typeIn(page: Page, field: Locator, text: string): Promise<void> {
  * @param dialog - El diálogo abierto.
  */
 async function expectFocusTrapped(page: Page, dialog: Locator): Promise<void> {
+    /** Dice si el foco sigue dentro del diálogo. */
     const inside = () =>
         dialog.evaluate((element) => element.contains(document.activeElement), undefined, {
             timeout: 2_000,

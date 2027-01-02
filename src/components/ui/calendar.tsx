@@ -5,8 +5,11 @@ import { MoveLeft, MoveRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { IconButton } from '@/components/ui/button';
 
+/** Iniciales de los días, empezando en lunes. */
 const WEEKDAYS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
+/** Nombres de los días para los lectores de pantalla. */
 const WEEKDAYS_LONG = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
+/** Nombre del mes en español. */
 const monthName = (m: number) =>
     new Intl.DateTimeFormat('es-ES', { month: 'long' }).format(new Date(2000, m, 1));
 
@@ -26,6 +29,7 @@ function startOfDay(d: Date): Date {
     return new Date(d.getFullYear(), d.getMonth(), d.getDate());
 }
 
+/** Propiedades de `Calendar`. */
 export interface CalendarProps {
     selected?: Date;
     onSelect: (date: Date) => void;
@@ -58,12 +62,14 @@ function Calendar({ selected, onSelect, min, max, rangeEnd, className }: Calenda
     const offset = (new Date(year, month, 1).getDay() + 6) % 7;
     const days = Array.from({ length: 42 }, (_, i) => new Date(year, month, 1 - offset + i));
 
+    /** Dice si la fecha queda fuera del rango permitido. */
     const isDisabled = (d: Date) =>
         (min && d < startOfDay(min)) || (max && d > startOfDay(max)) || false;
     const minYear = min?.getFullYear() ?? today.getFullYear() - 100;
     const maxYear = max?.getFullYear() ?? today.getFullYear() + 5;
     const years = Array.from({ length: maxYear - minYear + 1 }, (_, i) => maxYear - i);
 
+    /** Lleva el foco a otro día. */
     const moveFocus = (d: Date) => {
         setFocused(d);
         if (d.getMonth() !== month || d.getFullYear() !== year)
@@ -73,6 +79,7 @@ function Calendar({ selected, onSelect, min, max, rangeEnd, className }: Calenda
         );
     };
 
+    /** Navegación del calendario con el teclado. */
     const onKeyDown = (e: React.KeyboardEvent) => {
         const y = focused.getFullYear();
         const m = focused.getMonth();

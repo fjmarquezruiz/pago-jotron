@@ -31,6 +31,7 @@ export const AUDIT_KINDS = [
     { kind: 'Sistema', prefixes: [], dot: 'bg-muted-foreground', tone: 'neutral' },
 ] as const;
 
+/** Tipos de acción del registro de actividad. */
 export type AuditKind = (typeof AUDIT_KINDS)[number]['kind'];
 
 /** Nombres de los tipos, en orden. */
@@ -103,6 +104,7 @@ export function adminAuditHref({
     return text ? `${ADMIN_AUDIT_PATH}?${text}` : ADMIN_AUDIT_PATH;
 }
 
+/** Fecha corta a partir de una fecha ISO; a mediodía para que no cambie de día. */
 const day = (iso: string) => formatShortDate(`${iso} 12:00:00`);
 
 /**

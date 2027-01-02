@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { isAdult, isRealDate } from '@/lib/auth/age';
 import { newPasswordSchema } from '@/lib/validations/password';
 
+/** Aviso para menores de edad. */
 const ADULT_MESSAGE = 'Tienes que ser mayor de edad (18 años o más) para registrarte';
 
 /** Fecha `AAAA-MM-DD` que existe en el calendario. No comprueba la edad. */
@@ -19,6 +20,7 @@ export const registerSchema = z.object({
     acceptPrivacy: z.boolean().refine((v) => v === true, 'Debes aceptar la política de privacidad'),
 });
 
+/** Datos de registro que recibe el API. */
 export type RegisterInput = z.infer<typeof registerSchema>;
 
 /** Día, mes y año de los tres desplegables de fecha de nacimiento. */
@@ -28,6 +30,7 @@ const birthPartsShape = {
     birthYear: z.string().min(1, 'Elige el año'),
 };
 
+/** Fecha de nacimiento por partes. */
 type BirthParts = { birthDay: string; birthMonth: string; birthYear: string };
 
 /**
@@ -69,6 +72,7 @@ export const registerFormSchema = z
         checkBirthParts(data, ctx, true);
     });
 
+/** Campos del formulario de registro. */
 export type RegisterFormInput = z.infer<typeof registerFormSchema>;
 
 /** Compone la fecha `AAAA-MM-DD` que espera la API a partir de los tres desplegables. */
@@ -84,6 +88,7 @@ export const ageGateFormSchema = z
     .object(birthPartsShape)
     .superRefine((data, ctx) => checkBirthParts(data, ctx, false));
 
+/** Campos de la verificación de edad. */
 export type AgeGateFormInput = z.infer<typeof ageGateFormSchema>;
 
 /** Cuerpo de `POST /api/verificar-edad` (RNF3): solo la fecha, que no se guarda. */
@@ -95,11 +100,13 @@ export const loginSchema = z.object({
     password: z.string().min(1, 'Introduce tu contraseña'),
 });
 
+/** Campos del inicio de sesión. */
 export type LoginInput = z.infer<typeof loginSchema>;
 
 /** Petición del enlace de recuperación (CU16): formulario y `POST /api/auth/recuperar`. */
 export const forgotPasswordSchema = z.object({ email: loginSchema.shape.email });
 
+/** Campos para recuperar la contraseña. */
 export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>;
 
 /** Cuerpo de `POST /api/auth/restablecer`: el token del enlace y la contraseña nueva. */
@@ -119,4 +126,5 @@ export const resetPasswordFormSchema = z
         message: 'Las contraseñas no coinciden',
     });
 
+/** Campos para poner la contraseña nueva. */
 export type ResetPasswordFormInput = z.infer<typeof resetPasswordFormSchema>;

@@ -26,6 +26,7 @@ import {
 import type { ProductFormValues } from '@/lib/validations/admin-products';
 import { inputToNumber, numberToInput, emptyVariant } from './product-form-values';
 
+/** Propiedades de `ProductVariantsBox`. */
 export interface ProductVariantsBoxProps {
     form: UseFormReturn<ProductFormValues>;
     /** Unidad con la que se propone una presentación nueva (según la tipología). */

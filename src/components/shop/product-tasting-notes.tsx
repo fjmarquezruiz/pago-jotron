@@ -1,6 +1,7 @@
 import { Badge } from '@/components/ui/badge';
 import type { ProductDetail } from '@/lib/db/queries';
 
+/** Propiedades de `ProductTastingNotes`. */
 interface ProductTastingNotesProps {
     /** Producto cargado con `getProductBySlug`. */
     product: ProductDetail;

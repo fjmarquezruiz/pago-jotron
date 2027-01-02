@@ -3,6 +3,7 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@/lib/utils';
 import { controlBase } from '@/components/ui/input';
 
+/** Variantes de estilo de `textarea`. */
 const textareaVariants = cva(cn(controlBase, 'field-sizing-content resize-y'), {
     variants: {
         size: {
@@ -15,6 +16,7 @@ const textareaVariants = cva(cn(controlBase, 'field-sizing-content resize-y'), {
     defaultVariants: { size: 'md' },
 });
 
+/** Propiedades de `Textarea`. */
 export interface TextareaProps
     extends
         React.TextareaHTMLAttributes<HTMLTextAreaElement>,

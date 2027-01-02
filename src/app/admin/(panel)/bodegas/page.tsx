@@ -31,6 +31,7 @@ export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = { title: 'Bodegas | Pago de Jotrón' };
 
+/** Descripción del listado de bodegas. */
 const DESCRIPTION =
     'Un registro de bodegas colaboradoras, volúmenes de producción y países de origen.';
 
@@ -51,6 +52,7 @@ export default async function AdminWineriesPageRoute({
         redirect('/acceso-denegado');
 
     const { page: requested, ...filters } = parseAdminWineryParams(searchParams);
+    /** Envuelve el contenido con la cabecera de la página. */
     const frame = (children: React.ReactNode) => (
         <AdminPage breadcrumb={[{ label: 'Bodegas' }]} title="Bodegas" description={DESCRIPTION}>
             {children}

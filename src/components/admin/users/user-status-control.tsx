@@ -18,6 +18,7 @@ import { selfChangeWarning } from '@/lib/admin/users';
 import { changeAccessRequest } from './change-access-request';
 import { UserStatusBadge } from './user-badges';
 
+/** Propiedades de `UserStatusControl`. */
 export interface UserStatusControlProps {
     userId: number;
     /** Nombre y apellidos, o el correo. */
@@ -56,6 +57,7 @@ export function UserStatusControl({
     const router = useRouter();
     const [lastAdminNotice, setLastAdminNotice] = useState(false);
 
+    /** Activa o desactiva la cuenta. */
     async function change(nextIsActive: boolean): Promise<boolean> {
         const outcome = await changeAccessRequest(userId, { isActive: nextIsActive });
         if (outcome.kind === 'last_admin') {

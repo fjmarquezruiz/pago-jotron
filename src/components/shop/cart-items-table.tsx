@@ -24,6 +24,7 @@ export interface CartRow {
     quantity: number;
 }
 
+/** Propiedades de `CartItemsTable`. */
 interface CartItemsTableProps {
     rows: readonly CartRow[];
     /** Cambia las unidades de una presentación (ya limitadas al stock por `NumberInput`). */

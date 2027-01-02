@@ -2,7 +2,7 @@ import { CloudinaryImage } from '@/components/ui/cloudinary-image';
 import { HOME_IMAGES } from '@/lib/home/collections';
 import { cn } from '@/lib/utils';
 
-// Textos del diseño; los dos primeros estaban en inglés y van traducidos.
+/** Textos del diseño; los dos primeros estaban en inglés y van traducidos. */
 const BLOCKS = [
     {
         title: 'Desde el Parque Natural Montes de Málaga',

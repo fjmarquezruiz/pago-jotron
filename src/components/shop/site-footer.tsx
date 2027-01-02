@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { catalogResultsHref } from '@/lib/catalog/catalog-url';
 import { SOCIAL_LINKS } from '@/lib/social';
 
+/** Enlace del pie de página. */
 interface FooterLink {
     label: string;
     href: string;

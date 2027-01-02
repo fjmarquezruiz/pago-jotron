@@ -4,6 +4,7 @@ import { ArrowRight } from 'lucide-react';
 import { CloudinaryImage } from '@/components/ui/cloudinary-image';
 import { cn } from '@/lib/utils';
 
+/** Propiedades de `CategoryCard`. */
 export interface CategoryCardProps {
     /** Nombre de la categoría: lo que se pinta abajo a la izquierda. */
     name: string;

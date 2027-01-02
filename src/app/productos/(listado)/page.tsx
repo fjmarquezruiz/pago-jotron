@@ -26,6 +26,7 @@ export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = { title: 'La tienda | Pago de Jotrón' };
 
+/** Propiedades de `CatalogPage`. */
 interface CatalogPageProps {
     searchParams: Record<string, string | string[] | undefined>;
 }
@@ -36,7 +37,7 @@ interface CatalogPageProps {
  *
  * La URL lleva el estado: `page`, `q`, `do`, `bodega`, `uva`, `tipologia`, `precio`, `anada` y
  * `orden` se validan con `catalogSearchParamsSchema` (lo inválido no rompe la página: se corrige o
- * se ignora) y los ids se comprueban además contra las opciones de los selects: un id que no se
+ * se ignora). Los ids se comprueban además contra las opciones de los selects: un id que no se
  * puede elegir (no existe, está bloqueado o no tiene productos) se descarta en vez de filtrar por
  * algo que la barra no deja quitar. Si la página pedida pasa de la última, redirige a la última
  * conservando los filtros.

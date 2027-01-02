@@ -7,6 +7,7 @@ vi.mock('@/lib/orders/block-overdue', () => ({
 
 import { GET } from './route';
 
+/** Llama al cron con la cabecera de autorización indicada. */
 const call = (authorization?: string) =>
     GET(
         new Request('http://localhost/api/cron/bloquear-pedidos', {

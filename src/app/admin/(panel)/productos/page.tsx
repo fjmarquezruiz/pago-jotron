@@ -31,6 +31,7 @@ export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = { title: 'Catálogo | Pago de Jotrón' };
 
+/** Descripción del catálogo del panel. */
 const DESCRIPTION =
     'Configura los productos de la finca, asigna denominaciones de origen, controla las existencias de las bodegas y gestiona los precios base.';
 
@@ -51,6 +52,7 @@ export default async function AdminProductsPageRoute({
         redirect('/acceso-denegado');
 
     const { page: requested, ...filters } = parseAdminProductParams(searchParams);
+    /** Envuelve el contenido con la cabecera de la página. */
     const frame = (children: React.ReactNode) => (
         <AdminPage breadcrumb={[{ label: 'Catálogo' }]} title="Catálogo" description={DESCRIPTION}>
             {children}

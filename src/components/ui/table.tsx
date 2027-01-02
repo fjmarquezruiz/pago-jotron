@@ -29,6 +29,7 @@ function useHorizontalScroll() {
     React.useEffect(() => {
         const box = ref.current;
         if (!box) return;
+        /** Actualiza si la tabla se puede desplazar en horizontal. */
         const update = () => {
             const max = box.scrollWidth - box.clientWidth;
             box.toggleAttribute('data-hidden-left', box.scrollLeft > 1);
@@ -161,6 +162,7 @@ const TableRow = React.forwardRef<HTMLTableRowElement, React.HTMLAttributes<HTML
 );
 TableRow.displayName = 'TableRow';
 
+/** Propiedades de `TableHead`. */
 export interface TableHeadProps extends React.ThHTMLAttributes<HTMLTableCellElement> {
     /**
      * Orden de la columna (Figma: sort). Con `none` la columna es ordenable pero no está
@@ -175,6 +177,7 @@ export interface TableHeadProps extends React.ThHTMLAttributes<HTMLTableCellElem
     sticky?: StickySide;
 }
 
+/** Clase de alineación de las celdas. */
 const alignClass = { left: 'text-left', center: 'text-center', right: 'text-right' };
 
 /**

@@ -2,8 +2,10 @@ import * as React from 'react';
 import { CircleCheck } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
+/** Estado de un paso. */
 export type StepStatus = 'upcoming' | 'active' | 'completed' | 'error';
 
+/** Paso que se muestra en el stepper. */
 export interface Step {
     label: string;
     description?: string;
@@ -11,6 +13,7 @@ export interface Step {
     icon?: React.ReactNode;
 }
 
+/** Propiedades de `Stepper`. */
 export interface StepperProps extends React.OlHTMLAttributes<HTMLOListElement> {
     steps: Step[];
     /** Índice (desde 0) del paso activo. Los anteriores se marcan como completados. */
@@ -32,36 +35,39 @@ export interface StepperProps extends React.OlHTMLAttributes<HTMLOListElement> {
     disabled?: boolean;
     /**
      * Seguimiento de un pedido (Figma: account-order-*, `checkout-steps`): el paso `current` es el
-     * último ALCANZADO y se ve completado (con check), no activo; los pasos por venir atenúan su
-     * indicador al 40 %; los pasos van centrados con su texto y los conectores ocupan el espacio
+     * último ALCANZADO y se ve completado (con check), no activo. Los pasos por venir atenúan su
+     * indicador al 40 %. Los pasos van centrados con su texto y los conectores ocupan el espacio
      * que sobra entre ellos. Solo en horizontal y sin `variant="progress-bar"`.
      */
     tracking?: boolean;
 }
 
+/** Tamaño del indicador. */
 const indicatorSizes = {
     sm: 'size-6 text-xs [&_svg]:size-icon-3xs',
     md: 'size-8 text-sm [&_svg]:size-icon-xs',
     lg: 'size-10 text-base [&_svg]:size-icon-sm',
     xl: 'size-control-lg text-lg [&_svg]:size-icon-md',
 };
-// El check de los pasos completados es algo mayor que el icono en sm y md.
+/** El check de los pasos completados es algo mayor que el icono en sm y md. */
 const completedSizes = {
     sm: '[&_svg]:size-icon-xs',
     md: '[&_svg]:size-icon-sm',
     lg: '[&_svg]:size-icon-sm',
     xl: '[&_svg]:size-icon-md',
 };
+/** Tamaño de la etiqueta. */
 const labelSizes = { sm: 'text-xs', md: 'text-sm', lg: 'text-base', xl: 'text-lg' };
+/** Tamaño de la descripción. */
 const descSizes = { sm: 'text-xs', md: 'text-xs', lg: 'text-sm', xl: 'text-base' };
-// Hueco entre pasos en horizontal.
+/** Hueco entre pasos en horizontal. */
 const listGap = { sm: 'gap-gap-xs', md: 'gap-gap-xs', lg: 'gap-gap-sm', xl: 'gap-gap-xs' };
-// Hueco entre indicador, texto y conector dentro de un paso.
+/** Hueco entre indicador, texto y conector dentro de un paso. */
 const itemGap = {
     horizontal: { sm: 'gap-gap-xs', md: 'gap-gap-xs', lg: 'gap-gap-sm', xl: 'gap-gap-md' },
     vertical: { sm: 'gap-gap-sm', md: 'gap-gap-md', lg: 'gap-5', xl: 'gap-gap-lg' },
 };
-// En vertical la distancia entre pasos es el relleno inferior del texto.
+/** En vertical la distancia entre pasos es el relleno inferior del texto. */
 const verticalPadding = { sm: 'pb-inset-xl', md: 'pb-inset-2xl', lg: 'pb-10', xl: 'pb-12' };
 
 /**

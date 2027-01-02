@@ -12,6 +12,7 @@ import {
 import { catalogResultsHref, type CatalogUrlState } from '@/lib/catalog/catalog-url';
 import { getPageWindow } from '@/lib/catalog/pagination';
 
+/** Propiedades de `CatalogPagination`. */
 interface CatalogPaginationProps extends CatalogUrlState {
     /** Página actual, ya ajustada al rango (`getPagination`). */
     page: number;
@@ -28,9 +29,10 @@ interface CatalogPaginationProps extends CatalogUrlState {
  * hay una sola página.
  *
  * Los enlaces conservan la búsqueda, los filtros y el orden (`filters` y `orden`): pasar de página
- * no los pierde, y llevan el ancla `#resultados`: al cambiar de página se baja a los resultados
- * en vez de volver al inicio de la página, por encima del hero. Son `CatalogLink`: al pulsarlos, el listado se marca como cargando mientras llega
- * la página nueva (hay que usarla dentro de `CatalogPendingProvider`).
+ * no los pierde. Además, llevan el ancla `#resultados`: al cambiar de página se baja a los
+ * resultados en vez de volver al inicio de la página, por encima del hero. Son `CatalogLink`: al
+ * pulsarlos, el listado se marca como cargando mientras llega la página nueva (hay que usarla
+ * dentro de `CatalogPendingProvider`).
  *
  * @example
  * <CatalogPagination page={3} totalPages={10} filters={{ tipologia: 1 }} orden="nombre" />
@@ -38,6 +40,7 @@ interface CatalogPaginationProps extends CatalogUrlState {
 export function CatalogPagination({ page, totalPages, filters, orden }: CatalogPaginationProps) {
     if (totalPages <= 1) return null;
 
+    /** Enlace a la página indicada con los mismos filtros y orden. */
     const href = (target: number) => catalogResultsHref(target, { filters, orden });
 
     const hasPrevious = page > 1;

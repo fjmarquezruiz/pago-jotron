@@ -12,6 +12,7 @@ import {
 import { typologyTone } from '@/lib/catalog/typology-tone';
 import type { ProductDetail } from '@/lib/db/queries';
 
+/** Propiedades de `ProductHeader`. */
 interface ProductHeaderProps {
     /** Producto cargado con `getProductBySlug`. */
     product: ProductDetail;

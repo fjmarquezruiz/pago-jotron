@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { addToCartWithFeedback } from '@/components/shop/add-to-cart';
 import { Button } from '@/components/ui/button';
 
+/** Propiedades de `ProductCardAddButton`. */
 interface ProductCardAddButtonProps {
     slug: string;
     name: string;
@@ -22,7 +23,7 @@ interface ProductCardAddButtonProps {
  * - Con una sola presentación, añade 1 unidad al carrito y sale el aviso con "Ver carrito".
  * - Con varias (por ejemplo, una caja de 500 g y otra de 1000 g, con distinto precio y stock),
  *   dice "Elegir formato" (no "Añadir": no añade nada, y el botón debe cumplir lo que promete) y
- *   lleva a la ficha: no se mete en el carrito algo que el cliente no ha elegido.
+ *   lleva a la ficha. Así no se mete en el carrito algo que el cliente no ha elegido.
  *
  * Por debajo de 640 px está siempre a la vista. Desde 640 px aparece al pasar el ratón o al enfocar,
  * así que en pantallas táctiles no se ve y no recibe toques: quien toca una tarjeta entra en su ficha.
