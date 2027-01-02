@@ -179,7 +179,7 @@ export function AdminUserDetail({
                                 <col />
                                 <col className="w-40" />
                                 <col className="w-40" />
-                                {/* Lleva dos botones, que en móvil miden 48 px. */}
+                                {/* Lleva dos botones, que en móvil miden 44 px. */}
                                 <TableActionsCol className="max-md:w-34" />
                             </colgroup>
                             <TableHeader>

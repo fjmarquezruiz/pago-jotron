@@ -23,7 +23,7 @@ export interface StepperProps extends React.OlHTMLAttributes<HTMLOListElement> {
     orientation?: 'horizontal' | 'vertical';
     /** `progress-bar`: indicador centrado entre dos barras y el texto debajo (Figma: style). */
     variant?: 'default' | 'progress-bar';
-    /** Tamaño del indicador: sm 24, md 32, lg 40, xl 48 px. */
+    /** Tamaño del indicador: sm 24, md 32, lg 40, xl 44 px. */
     size?: 'sm' | 'md' | 'lg' | 'xl';
     /**
      * Atenúa los indicadores al 40 % (Figma: StepItem state=disabled). Para cuando el proceso no

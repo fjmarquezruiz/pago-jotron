@@ -20,7 +20,7 @@ interface CatalogPaginationProps extends CatalogUrlState {
 }
 
 /**
- * Paginación del listado (Figma: Pagination, talla lg de 48 px). Cada página es un enlace
+ * Paginación del listado (Figma: Pagination, talla lg de 44 px). Cada página es un enlace
  * `?page=N`, no un botón: se abre en otra pestaña, los buscadores la recorren y el botón
  * Atrás funciona. Desde `md` es la variante `full` (Anterior, números con `…` y Siguiente); por
  * debajo, la `mobile` (Anterior, "Página X de Y" y Siguiente, solo con las flechas). En la primera
