@@ -13,6 +13,7 @@ export const metadata: Metadata = {
     referrer: 'no-referrer',
 };
 
+/** Propiedades de ``. */
 type Props = { searchParams: { token?: string | string[] } };
 
 /** Contraseña nueva desde el enlace del correo (CU16), o aviso de que el enlace ya no sirve. */

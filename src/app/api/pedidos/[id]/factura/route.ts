@@ -21,7 +21,7 @@ function fileName(number: string): string {
 
 /**
  * La factura en PDF de un pedido del cliente (RF8, CU8). Solo para la cuenta de la sesión y solo si
- * el pedido está Entregado: el pedido de otra cuenta, uno que no existe, uno sin factura y uno que
+ * el pedido está Entregado. El pedido de otra cuenta, uno que no existe, uno sin factura y uno que
  * aún no se ha entregado responden igual (404), para no revelar qué ids existen ni en qué estado
  * están. El PDF sale de la copia que se guardó al emitir la factura (`invoices.snapshot`), no de
  * datos vivos, así que no cambia aunque cambie el perfil o el producto.

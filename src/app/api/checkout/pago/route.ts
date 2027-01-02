@@ -18,10 +18,10 @@ function respond(body: unknown, status = 200) {
 
 /**
  * Autoriza el pago del carrito del cliente (RF7): reserva el importe en su tarjeta sin cobrarlo.
- * Todo se calcula aquí, con lo que dice la BD: lee el carrito guardado de la cuenta de la sesión,
+ * Todo se calcula aquí, con lo que dice la BD. Lee el carrito guardado de la cuenta de la sesión,
  * comprueba que hay stock de cada línea, vuelve a calcular el presupuesto (`quoteOrder`) con el
- * precio, el IVA y el coste de envío de ahora, y crea un PaymentIntent de captura manual con ese
- * importe y la huella del carrito. El navegador solo dice el envío y la dirección elegidos. El
+ * precio, el IVA y el coste de envío de ahora. Después crea un PaymentIntent de captura manual con
+ * ese importe y la huella del carrito. El navegador solo dice el envío y la dirección elegidos. El
  * cobro y el pedido vienen después: capturar, descontar el stock y vaciar el carrito.
  *
  * Cuerpo: `{ shippingTypeId, shippingAddressId }` o, con recogida en bodega,

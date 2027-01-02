@@ -10,6 +10,7 @@ vi.mock('@/lib/orders/change-status', () => ({
 
 import { POST } from './route';
 
+/** Cancela el pedido indicado. */
 const post = (id: string) =>
     POST(new Request(`http://localhost/api/pedidos/${id}/cancelar`, { method: 'POST' }), {
         params: { id },

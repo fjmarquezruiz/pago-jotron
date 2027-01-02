@@ -10,6 +10,7 @@ export const metadata: Metadata = {
     title: 'Crear cuenta | Pago de Jotrón',
 };
 
+/** Propiedades de ``. */
 type Props = { searchParams: { callbackUrl?: string | string[] } };
 
 /** Pantalla de registro. Si ya hay sesión, redirige a `callbackUrl` (saneado). */

@@ -17,7 +17,9 @@ vi.mock('@/lib/emails/account-emails', () => ({
 import { POST } from './route';
 
 const URL = 'http://localhost/api/cuenta/contrasena';
+/** Envía el cuerpo en crudo. */
 const post = (body: string) => POST(new Request(URL, { method: 'POST', body }));
+/** Envía el cuerpo como JSON. */
 const postJson = (body: unknown) => post(JSON.stringify(body));
 const valid = { currentPassword: 'Vieja123', newPassword: 'Nueva123!' };
 

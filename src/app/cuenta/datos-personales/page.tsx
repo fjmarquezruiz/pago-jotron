@@ -16,6 +16,7 @@ export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = { title: 'Datos personales | Pago de Jotrón' };
 
+/** Ruta de la página de datos personales. */
 const PERSONAL_DATA_PATH = '/cuenta/datos-personales';
 
 /**

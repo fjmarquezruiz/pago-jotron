@@ -19,6 +19,7 @@ const valid = {
     acceptPrivacy: true,
 };
 
+/** Envía el formulario de registro. */
 const post = (body: unknown) =>
     POST(
         new Request('http://localhost/api/auth/registro', {

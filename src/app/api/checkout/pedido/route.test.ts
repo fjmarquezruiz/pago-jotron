@@ -12,7 +12,9 @@ import { PaymentError } from '@/lib/payments';
 import { POST } from './route';
 
 const URL = 'http://localhost/api/checkout/pedido';
+/** Envía el cuerpo en crudo. */
 const post = (body: string) => POST(new Request(URL, { method: 'POST', body }));
+/** Envía el cuerpo como JSON. */
 const postJson = (body: unknown) => post(JSON.stringify(body));
 
 const card = {

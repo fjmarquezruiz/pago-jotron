@@ -7,6 +7,7 @@ export const metadata: Metadata = {
     title: 'Verificar edad | Pago de Jotrón',
 };
 
+/** Propiedades de ``. */
 type Props = { searchParams: { callbackUrl?: string | string[] } };
 
 /** Verificación de edad (RNF3): pública. Tras verificar, vuelve a `callbackUrl` (saneado). */

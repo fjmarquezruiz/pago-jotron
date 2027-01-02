@@ -11,6 +11,7 @@ export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = { title: 'Direcciones | Pago de Jotrón' };
 
+/** Ruta de la página de direcciones. */
 const ADDRESSES_PATH = '/cuenta/direcciones';
 
 /**

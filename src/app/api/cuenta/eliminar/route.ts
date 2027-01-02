@@ -10,6 +10,7 @@ function respond(body: unknown, status = 200) {
     return NextResponse.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
 }
 
+/** Respuesta para las peticiones sin sesión. */
 const NO_SESSION = { message: 'Inicia sesión para continuar' };
 
 /**

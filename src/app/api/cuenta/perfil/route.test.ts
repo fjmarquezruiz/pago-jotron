@@ -13,7 +13,9 @@ vi.mock('@/lib/db/queries', () => ({
 import { GET, PATCH } from './route';
 
 const URL = 'http://localhost/api/cuenta/perfil';
+/** Envía el cambio de perfil en crudo. */
 const patch = (body: string) => PATCH(new Request(URL, { method: 'PATCH', body }));
+/** Envía el cambio de perfil como JSON. */
 const patchJson = (body: unknown) => patch(JSON.stringify(body));
 
 const profile = {

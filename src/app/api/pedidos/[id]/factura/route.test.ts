@@ -11,6 +11,7 @@ vi.mock('@/lib/db/queries', () => ({
 
 import { GET } from './route';
 
+/** Pide la factura de un pedido del cliente. */
 const get = (id: string) =>
     GET(new Request(`http://localhost/api/pedidos/${id}/factura`), { params: { id } });
 

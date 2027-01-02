@@ -10,6 +10,7 @@ vi.mock('@/lib/db/queries', () => ({
 
 import { DELETE } from './route';
 
+/** Borra la dirección indicada. */
 const call = (id: string) =>
     DELETE(new Request(`http://localhost/api/cuenta/direcciones/${id}`, { method: 'DELETE' }), {
         params: { id },

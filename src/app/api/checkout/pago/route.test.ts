@@ -26,7 +26,9 @@ vi.mock('@/lib/payments', async () => ({
 import { POST } from './route';
 
 const URL = 'http://localhost/api/checkout/pago';
+/** Envía el cuerpo en crudo. */
 const post = (body: string) => POST(new Request(URL, { method: 'POST', body }));
+/** Envía el cuerpo como JSON. */
 const postJson = (body: unknown) => post(JSON.stringify(body));
 
 const request = { shippingTypeId: 2, shippingAddressId: 5 };

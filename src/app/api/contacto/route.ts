@@ -5,6 +5,7 @@ import { sendEmail } from '@/lib/emails/send';
 import { contactEmail } from '@/lib/emails/templates';
 import { contactSchema } from '@/lib/validations/contact';
 
+/** Mensaje que ve el usuario si no se puede enviar el formulario de contacto. */
 const SEND_ERROR = 'No hemos podido enviar tu mensaje. Inténtalo de nuevo más tarde.';
 
 /**

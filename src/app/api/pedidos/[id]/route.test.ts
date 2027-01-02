@@ -10,6 +10,7 @@ vi.mock('@/lib/db/queries', () => ({
 
 import { GET } from './route';
 
+/** Pide el detalle de un pedido. */
 const get = (id: string) =>
     GET(new Request(`http://localhost/api/pedidos/${id}`), { params: { id } });
 

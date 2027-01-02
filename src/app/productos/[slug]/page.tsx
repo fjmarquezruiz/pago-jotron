@@ -20,6 +20,7 @@ import { getProductBySlug, getShippingTypes } from '@/lib/db/queries';
  */
 export const dynamic = 'force-dynamic';
 
+/** Propiedades de `ProductPage`. */
 interface ProductPageProps {
     params: { slug: string };
 }
