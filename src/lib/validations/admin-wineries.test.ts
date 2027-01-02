@@ -49,6 +49,7 @@ describe('wineryFormSchema', () => {
         ).toBe(false);
     });
     it('normaliza el teléfono a +34 y 9 dígitos y rechaza los que no lo son', () => {
+        /** Teléfono tal y como queda tras validar. */
         const ok = (phone: string) =>
             wineryFormSchema.parse({ ...EMPTY_WINERY_FORM, name: 'A', phone }).phone;
         expect(ok('+34 952 000 000')).toBe('+34952000000');

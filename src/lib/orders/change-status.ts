@@ -39,6 +39,7 @@ export interface StatusActor {
     userId: number;
 }
 
+/** Datos opcionales de un cambio de estado. */
 export interface ChangeStatusOptions {
     /** Motivo de la anulación (`cancellation_types`). Obligatorio al anular desde administración. */
     cancellationTypeId?: number;
@@ -48,6 +49,7 @@ export interface ChangeStatusOptions {
     now?: Date;
 }
 
+/** Motivos por los que falla un cambio de estado. */
 export type ChangeStatusFailureCode =
     | 'not_found'
     | 'forbidden'
@@ -60,6 +62,7 @@ export type ChangeStatusFailureCode =
 /** Qué pasó con el dinero al anular: `none` si no había nada que devolver. */
 export type RefundOutcome = 'none' | 'done' | 'failed';
 
+/** Resultado de un cambio de estado. */
 export type ChangeStatusResult =
     | {
           ok: true;
@@ -71,6 +74,7 @@ export type ChangeStatusResult =
       }
     | { ok: false; code: ChangeStatusFailureCode; message: string };
 
+/** Resultado fallido con su código y mensaje. */
 const fail = (code: ChangeStatusFailureCode, message: string): ChangeStatusResult => ({
     ok: false,
     code,

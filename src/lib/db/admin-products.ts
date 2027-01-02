@@ -113,8 +113,9 @@ export type AdminProductRow = AdminProductsPage['items'][number];
 
 /**
  * Un producto para el formulario de edición: sus datos (también los de la ficha: notas de cata,
- * ficha técnica y datos clave), sus uvas con porcentaje, categorías, etiquetas de cata (por
- * nombre), pasos de elaboración por posición y todas sus presentaciones (también las bloqueadas), de menor a mayor capacidad.
+ * ficha técnica y datos clave). Incluye sus uvas con porcentaje, categorías, etiquetas de cata (por
+ * nombre), pasos de elaboración por posición y todas sus presentaciones (también las bloqueadas),
+ * de menor a mayor capacidad.
  *
  * @param productId - `products.product_id`.
  * @returns El producto, o `null` si no existe.

@@ -588,6 +588,7 @@ describe('createCartStore', () => {
 
         /** `localStorage` cuyos métodos lanzan, como con los datos del sitio bloqueados o sin espacio. */
         const brokenLocalStorage = () => {
+            /** Simula un almacenamiento bloqueado. */
             const fail = () => {
                 throw new DOMException('bloqueado', 'SecurityError');
             };

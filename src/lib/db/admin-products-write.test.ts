@@ -60,6 +60,7 @@ const emptySheet = {
     steps: [],
 };
 
+/** Formulario de producto de prueba. */
 const form = (stock: number, loadedStock: number) =>
     ({
         name: 'Jotrón Reserva',
@@ -108,6 +109,7 @@ const product = {
     vineyardAltitude: null,
     yield: null,
 };
+/** Presentación guardada de prueba. */
 const variantRow = (stock: number) => ({
     id: 10,
     productId: 5,
@@ -133,6 +135,7 @@ const readsFor = (currentStock: number) => [
     [],
     [],
 ];
+/** Escrituras de stock que se han hecho. */
 const stockWrites = () =>
     writes.filter(
         (w) =>

@@ -15,6 +15,7 @@ export const ADMIN_PRODUCTS_PAGE_SIZE = 10;
 
 /** Estados de venta que se pueden filtrar (el interruptor guarda `is_blocked`). */
 export const PRODUCT_STATUSES = ['Activo', 'Bloqueado'] as const;
+/** Estado de un producto. */
 export type ProductStatus = (typeof PRODUCT_STATUSES)[number];
 
 /** Cómo se rotula cada estado filtrable: es el de venta, como el resto del panel (A la venta / Ventas bloqueadas). */
@@ -100,6 +101,7 @@ export function adminProductFilterChips(
     { typologyId, guaranteeOfOriginId, wineryId, status, q }: AdminProductFilters,
     names: AdminProductFilterNames,
 ): { label: string; variant?: 'outline' }[] {
+    /** Nombre de un id dentro de una lista. */
     const nameOf = (list: readonly { id: number; name: string }[], id: number) =>
         list.find((item) => item.id === id)?.name ?? `#${id}`;
     const typology = typologyId ? nameOf(names.typologies, typologyId).toLowerCase() : 'todos';

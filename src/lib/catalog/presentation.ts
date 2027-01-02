@@ -5,6 +5,7 @@ export interface PresentationInput {
     capacityUnit: 'ml' | 'g';
 }
 
+/** Formato de números en español. */
 const numberFormat = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 2 });
 
 /**

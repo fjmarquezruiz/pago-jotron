@@ -16,8 +16,10 @@ const valid = {
     addressType: 'Envío',
 };
 
+/** Valida una dirección de prueba con cambios. */
 const parse = (overrides: Record<string, unknown>) =>
     addressSchema.safeParse({ ...valid, ...overrides });
+/** Campos que dan error. */
 const errorPaths = (overrides: Record<string, unknown>) => {
     const result = parse(overrides);
     return result.success ? [] : result.error.issues.map((issue) => issue.path[0]);

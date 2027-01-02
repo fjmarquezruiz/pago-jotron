@@ -1,8 +1,8 @@
 /**
  * Lógica pura del paso Pago del checkout (RF7): qué hace falta para poder pagar, cómo se
- * interpretan las respuestas de Stripe y del servidor y el orquestador `placeOrder`, que recibe
- * por parámetro todo lo que toca el navegador (`fetch`, la confirmación de la tarjeta) para poder
- * probarse sin jsdom.
+ * interpretan las respuestas de Stripe y del servidor. Incluye el orquestador `placeOrder`, que
+ * recibe por parámetro todo lo que toca el navegador (`fetch`, la confirmación de la tarjeta) para
+ * poder probarse sin jsdom.
  */
 
 /** Métodos de pago que ofrece la tienda (PayPal no se implementa). */

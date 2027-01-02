@@ -17,18 +17,21 @@ import { isDuplicateEntryError } from '@/lib/db/errors';
 import type { AuthorizedUser } from '@/lib/auth/require-role';
 import type { TypologyInput } from '@/lib/validations/admin-typologies';
 
+/** Motivos por los que falla una operación con tipologías. */
 export type TypologyFailureCode = 'not_found' | 'duplicate' | 'in_use';
 
 /** Resultado de una escritura; las reglas de negocio no lanzan, devuelven `ok: false`. */
 export type TypologyResult<T> =
     { ok: true; value: T } | { ok: false; code: TypologyFailureCode; message: string };
 
+/** Resultado fallido con su código y mensaje. */
 const fail = (code: TypologyFailureCode, message: string): TypologyResult<never> => ({
     ok: false,
     code,
     message,
 });
 
+/** Mensaje si el nombre ya está en uso. */
 const DUPLICATE = 'Ya existe una tipología con ese nombre';
 
 /** Nombres con los que sale cada campo en el asiento de auditoría. */

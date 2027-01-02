@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { findStockProblems } from './stock';
 
+/** Línea de carrito de prueba. */
 const item = (variantId: number, quantity: number) => ({ variantId, quantity });
+/** Stock de una presentación. */
 const line = (variantId: number, stock: number) => ({ variantId, stock });
 
 describe('findStockProblems', () => {

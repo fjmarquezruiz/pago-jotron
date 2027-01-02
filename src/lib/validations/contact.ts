@@ -27,4 +27,5 @@ export const contactSchema = z.object({
     message: requiredText('El mensaje', CONTACT_MESSAGE_MAX),
 });
 
+/** Campos del formulario de contacto. */
 export type ContactValues = z.infer<typeof contactSchema>;

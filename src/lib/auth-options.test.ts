@@ -6,6 +6,7 @@ vi.mock('@/lib/db/queries', () => ({ getUserByEmail: (e: string) => getUserByEma
 
 import { authOptions } from './auth-options';
 
+/** Firma de `authorize` de NextAuth. */
 type Authorize = (credentials: Record<string, string>) => Promise<unknown>;
 // El proveedor guarda `authorize` en `options` al construirse.
 const authorize = (authOptions.providers[0] as unknown as { options: { authorize: Authorize } })

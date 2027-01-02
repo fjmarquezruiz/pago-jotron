@@ -23,6 +23,7 @@ const isoDate = z
 /** Un parámetro opcional: si no es válido (o viene repetido), no filtra en lugar de dar error. */
 const optional = <T extends z.ZodType>(schema: T) => schema.optional().catch(undefined);
 
+/** Parámetros admitidos en la URL de pedidos. */
 const searchParamsSchema = z.object({
     pagina: optional(
         z
@@ -49,10 +50,11 @@ export interface OrderHistoryParams {
 }
 
 /**
- * Lee los `searchParams` de `/cuenta/pedidos` (`?pagina=2&estado=Enviado&desde=2026-01-01&hasta=2026-03-31`).
- * Nunca falla: lo que no es válido (página `0` o `abc`, un estado que no existe, una fecha
- * imposible, un parámetro repetido) se ignora, y si el rango está al revés (`desde` > `hasta`) se
- * descartan las dos fechas, porque no se puede saber cuál es la buena.
+ * Lee los `searchParams` de `/cuenta/pedidos`
+ * (`?pagina=2&estado=Enviado&desde=2026-01-01&hasta=2026-03-31`). Nunca falla: lo que no es válido
+ * (página `0` o `abc`, un estado que no existe, una fecha imposible, un parámetro repetido) se
+ * ignora. Si el rango está al revés (`desde` > `hasta`) se descartan las dos fechas, porque no se
+ * puede saber cuál es la buena.
  *
  * @param input - `searchParams` de la página (un valor, varios o ninguno por clave).
  * @returns La página (1 por defecto) y los filtros que sí eran válidos.

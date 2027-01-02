@@ -101,6 +101,7 @@ function baseCents(grossCents: number, rateHundredths: number): number {
 export function quoteOrder(lines: readonly QuoteLineInput[], shippingCost: string): OrderQuote {
     // Tipo en centésimas → importe bruto de ese tipo, y el texto con el que se guardó el tipo.
     const grossByRate = new Map<number, { rate: string; grossCents: number }>();
+    /** Acumula base y cuota por tipo de IVA. */
     const add = (rate: string, grossCents: number) => {
         const key = rateToHundredths(rate);
         const row = grossByRate.get(key);

@@ -223,6 +223,7 @@ describe('createCheckoutStore', () => {
 
         /** `sessionStorage` cuyos métodos lanzan, como con los datos del sitio bloqueados. */
         const brokenStorage = () => {
+            /** Simula un almacenamiento bloqueado. */
             const fail = () => {
                 throw new DOMException('bloqueado', 'SecurityError');
             };

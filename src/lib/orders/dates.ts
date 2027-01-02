@@ -10,13 +10,16 @@ export function parseDbDate(value: string): Date {
     return new Date(`${value.replace(' ', 'T')}Z`);
 }
 
+/** Formateador de fechas en la zona horaria de la tienda. */
 const format = (options: Intl.DateTimeFormatOptions) =>
     new Intl.DateTimeFormat('es-ES', { timeZone: SHOP_TIME_ZONE, ...options });
 
 /** Quita el punto que `es-ES` pone tras el mes abreviado (`oct.` → `oct`). */
 const noDot = (text: string) => text.replace(/\./g, '');
 
+/** Fecha corta. */
 const SHORT_DATE = format({ day: 'numeric', month: 'short', year: 'numeric' });
+/** Fecha de los pasos del pedido. */
 const STEP_DATE = format({
     day: 'numeric',
     month: 'short',
@@ -24,7 +27,9 @@ const STEP_DATE = format({
     minute: '2-digit',
     hourCycle: 'h23',
 });
+/** Fecha larga. */
 const LONG_DATE = format({ day: 'numeric', month: 'long', year: 'numeric' });
+/** Hora y minutos. */
 const TIME = format({ hour: 'numeric', minute: '2-digit', hourCycle: 'h23' });
 
 /** `10 jul 2025`: la columna Fecha del historial. */
@@ -43,6 +48,7 @@ export function formatOrderMoment(value: string): { date: string; time: string }
     return { date: LONG_DATE.format(moment), time: TIME.format(moment) };
 }
 
+/** Partes de la fecha para calcular el desfase horario. */
 const ZONE_PARTS = format({
     year: 'numeric',
     month: '2-digit',
@@ -69,6 +75,7 @@ function shopOffsetMinutes(instant: number): number {
     return Math.round((local - instant) / 60_000);
 }
 
+/** Instante a `DATETIME` en UTC. */
 const toDbDatetime = (instant: number) =>
     new Date(instant).toISOString().slice(0, 19).replace('T', ' ');
 

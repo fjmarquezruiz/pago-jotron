@@ -7,6 +7,7 @@ import {
     catalogSearchParamsSchema,
 } from './catalog';
 
+/** Parámetros del catálogo ya validados. */
 const parse = (searchParams: Record<string, unknown>) =>
     catalogSearchParamsSchema.parse(searchParams);
 

@@ -44,6 +44,7 @@ describe('readJsonBody', () => {
 });
 
 describe('catalogRoute', () => {
+    /** Llama a la ruta con un id de prueba. */
     const call = (route: ReturnType<typeof catalogRoute<{ id: string }>>) =>
         route(new Request('http://x'), { params: { id: '1' } });
 

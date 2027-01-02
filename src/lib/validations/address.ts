@@ -115,6 +115,7 @@ function withProvince<T extends { postalCode: string }>(data: T) {
  */
 export const addressSchema = addressFields.superRefine(checkShippableZone).transform(withProvince);
 
+/** Dirección ya validada. */
 export type AddressInput = z.infer<typeof addressSchema>;
 
 /**
@@ -127,4 +128,5 @@ export const createAddressRequestSchema = addressFields
     .superRefine(checkShippableZone)
     .transform(withProvince);
 
+/** Cuerpo de la petición de alta de dirección. */
 export type CreateAddressRequest = z.infer<typeof createAddressRequestSchema>;

@@ -18,8 +18,11 @@ function memoryStorage(): StateStorage {
     };
 }
 
+/** Línea de carrito de prueba. */
 const item = (variantId: number, quantity: number) => ({ variantId, quantity });
+/** Respuesta JSON simulada. */
 const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status });
+/** Fallo de red. */
 const networkError = () => Promise.reject(new TypeError('Failed to fetch'));
 
 /** Una promesa que se resuelve a mano: para dejar una petición "en vuelo". */
@@ -116,8 +119,10 @@ function createFakeServer(session: number | null, saved: Cart) {
     };
 }
 
+/** Servidor falso del carrito. */
 type FakeServer = ReturnType<typeof createFakeServer>;
 
+/** Opciones para montar la prueba de sincronización. */
 interface SetupOptions {
     /** Cuenta con sesión en el servidor; `null` si no hay. */
     session?: number | null;

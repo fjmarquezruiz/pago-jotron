@@ -14,6 +14,7 @@ export const ADMIN_GRAPES_PAGE_SIZE = 10;
 
 /** Colores de la piel, como el enum de `grapes.color`, en el orden en que se ofrecen. */
 export const GRAPE_COLORS = ['Tinta', 'Blanca', 'Rosada'] as const;
+/** Color de la uva. */
 export type GrapeColor = (typeof GRAPE_COLORS)[number];
 
 /** Filtros del listado tal como viajan en la URL (`color`, `q`). */

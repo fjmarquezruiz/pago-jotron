@@ -103,7 +103,7 @@ describe('catalogItemsQuery', () => {
         expect(params.slice(-2)).toEqual([12, 24]);
     });
 
-    // Tras las 4 condiciones de bloqueo vienen `limit` y, si no es 0, `offset`.
+    /** Tras las 4 condiciones de bloqueo vienen `limit` y, si no es 0, `offset`. */
     const limitAndOffset = (args: { page: number; pageSize: number }) => {
         const [limit, offset = 0] = catalogItemsQuery(args).toSQL().params.slice(4);
         return [limit, offset];
@@ -306,6 +306,7 @@ describe('catalogItemsQuery con filtros', () => {
 });
 
 describe('catalogOrderBy', () => {
+    /** SQL del orden del catálogo. */
     const render = (orden?: Parameters<typeof catalogOrderBy>[0]) =>
         new MySqlDialect().sqlToQuery(sql.join(catalogOrderBy(orden), sql`, `)).sql;
 
@@ -379,6 +380,7 @@ describe('catalogCountQuery con filtros', () => {
     it('usa exactamente las mismas condiciones que la consulta de productos', () => {
         const items = catalogItemsQuery({ page: 2, pageSize: 12, filters }).toSQL();
         const total = catalogCountQuery(filters).toSQL();
+        /** Condiciones `where` y `having` de la consulta. */
         const conditions = (sql: string) => ({
             where: sql.match(/ where (.*?) group by /)?.[1],
             having: sql.match(/ having (.*?)(?: order by |\) `matching`)/)?.[1],
@@ -496,6 +498,7 @@ describe('relatedProductsQuery', () => {
 
 describe('catalogFilterOptionsQueries', () => {
     const queries = catalogFilterOptionsQueries();
+    /** SQL de la consulta. */
     const sqlOf = (name: keyof typeof queries) => queries[name].toSQL();
 
     it('devuelve una consulta por lista de opciones', () => {
@@ -1004,6 +1007,7 @@ describe('orderLinesQuery: producto', () => {
 });
 
 describe('userOrdersPageQuery', () => {
+    /** Consulta paginada de pedidos de prueba. */
     const page = (extra = {}) =>
         userOrdersPageQuery(12, { page: 3, pageSize: 10, ...extra }).toSQL();
 

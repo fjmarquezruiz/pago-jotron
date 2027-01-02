@@ -47,7 +47,9 @@ export async function getAdminTypologies(filters: AdminTypologyFilters) {
     return { items, overall: all?.total ?? 0 };
 }
 
+/** Listado de tipologías. */
 export type AdminTypologiesList = Awaited<ReturnType<typeof getAdminTypologies>>;
+/** Fila del listado de tipologías. */
 export type AdminTypologyRow = AdminTypologiesList['items'][number];
 
 /** Valores que se guardan de una tipología; el IVA va como texto decimal (`'21.00'`). */

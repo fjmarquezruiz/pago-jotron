@@ -21,7 +21,9 @@ export interface AdminNavItem {
     roles: readonly Role[];
 }
 
+/** Roles del panel a partir de editor. */
 const EDITOR_UP = ['Editor', 'Administrador'] as const;
+/** Solo administradores. */
 const ADMIN_ONLY = ['Administrador'] as const;
 
 /**

@@ -7,13 +7,14 @@ const SHOP_TIME_ZONE = 'Europe/Madrid';
 /** Prefijo de la serie. */
 export const INVOICE_SERIES_PREFIX = 'F';
 
+/** Año en la zona horaria de la tienda. */
 const YEAR = new Intl.DateTimeFormat('en-CA', { timeZone: SHOP_TIME_ZONE, year: 'numeric' });
 
 /**
  * Año de una factura: el de su fecha de expedición en la hora de la tienda (Madrid), no el de UTC.
  * Una factura emitida el 31 de diciembre a las 23:30 en Madrid es de ese año aunque en UTC sea la
- * 22:30 del mismo día, y una emitida el 1 de enero a las 00:30 en Madrid es del año nuevo aunque
- * en UTC aún sea el 31 de diciembre.
+ * 22:30 del mismo día. Una emitida el 1 de enero a las 00:30 en Madrid es del año nuevo aunque en
+ * UTC aún sea el 31 de diciembre.
  *
  * @param issueDate - Cuándo se emite.
  * @returns El año, por ejemplo `2026`.

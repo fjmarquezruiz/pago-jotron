@@ -3,6 +3,7 @@ import { db } from '@/db';
 import { contactAttempts } from '@/db/schema';
 import { CONTACT_WINDOW_MINUTES } from '@/lib/contact/rate-limit';
 
+/** Inicio de la ventana en la que se cuentan los envíos de contacto. */
 const windowStart = sql`CURRENT_TIMESTAMP - INTERVAL ${sql.raw(String(CONTACT_WINDOW_MINUTES))} MINUTE`;
 
 /**

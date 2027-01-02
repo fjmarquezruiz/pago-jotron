@@ -73,6 +73,7 @@ describe('provinceForPostalCode', () => {
     });
 });
 
+/** Simula la respuesta del servidor. */
 const reply = (status: number, body: unknown = {}) =>
     vi.fn().mockResolvedValue(new Response(JSON.stringify(body), { status }));
 

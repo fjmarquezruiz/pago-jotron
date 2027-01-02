@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { leavesNoAdmin, type AccessChange, type AccessTarget } from './last-admin';
 
+/** Administrador de prueba. */
 const admin = (id: number, isActive = true): AccessTarget => ({
     id,
     role: 'Administrador',

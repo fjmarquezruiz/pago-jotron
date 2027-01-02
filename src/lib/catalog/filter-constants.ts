@@ -8,7 +8,7 @@ export const PRICE_RANGES = ['hasta-10', '10-15', '15-25', 'mas-25'] as const;
 /**
  * Tramo de precio (`?precio=10-15`). Se mide sobre el precio mínimo de las presentaciones del
  * producto, en euros, con el extremo inferior incluido y el superior excluido para que no haya
- * huecos ni solapes: `hasta-10` es < 10, `10-15` es >= 10 y < 15, `15-25` es >= 15 y < 25 y
+ * huecos ni solapes. Así, `hasta-10` es < 10, `10-15` es >= 10 y < 15, `15-25` es >= 15 y < 25 y
  * `mas-25` es >= 25.
  */
 export type PriceRange = (typeof PRICE_RANGES)[number];
@@ -27,6 +27,7 @@ export const SEARCH_MAX_LENGTH = 100;
 
 /** Añadas que acepta `anada`: fuera de este rango no puede haber un vino y se descarta. */
 export const VINTAGE_MIN = 1900;
+/** Año de añada más alto que admite el filtro. */
 export const VINTAGE_MAX = 2100;
 
 /** Los filtros que se eligen en un select, en el orden en que se pintan (Figma: WinesFilter). */

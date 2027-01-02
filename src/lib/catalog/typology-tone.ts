@@ -1,5 +1,6 @@
 import type { BadgeTone } from '@/components/ui/badge';
 
+/** Color de etiqueta de cada tipología. */
 const TONES: Record<string, BadgeTone> = {
     Tinto: 'wine-red',
     Blanco: 'wine-white',

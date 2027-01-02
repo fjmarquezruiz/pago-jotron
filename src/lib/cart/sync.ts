@@ -28,10 +28,10 @@ export interface CartSyncContext {
  * - `'merge'`: solo si el carrito local es anónimo (`localOwner === null`) y tiene líneas. Es el
  *   carrito que el cliente armó antes de iniciar sesión: se manda al servidor para fusionarlo
  *   con el guardado (mayor cantidad por presentación).
- * - `'adopt'`: en cualquier otro caso se queda lo del servidor y se descarta lo local: el local
- *   está vacío (nada que fusionar), ya era de esta cuenta (el servidor es la fuente de verdad), o
- *   era de otra cuenta (equipo compartido, sesión caducada: no se mezcla lo de una persona con
- *   lo de otra).
+ * - `'adopt'`: en cualquier otro caso se queda lo del servidor y se descarta lo local. Pasa cuando
+ *   el local está vacío (nada que fusionar), ya era de esta cuenta (el servidor es la fuente de
+ *   verdad), o era de otra cuenta (equipo compartido, sesión caducada: no se mezcla lo de una
+ *   persona con lo de otra).
  *
  * @param context - Dueño del carrito local, cuenta de la sesión y líneas locales.
  * @returns `'merge'` o `'adopt'`.

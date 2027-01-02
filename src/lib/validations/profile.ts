@@ -36,4 +36,5 @@ export const profileSchema = z.object({
     idCard: idCardSchema,
 });
 
+/** Datos del perfil. */
 export type ProfileInput = z.infer<typeof profileSchema>;

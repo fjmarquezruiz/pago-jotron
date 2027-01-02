@@ -152,10 +152,12 @@ export function createCartSync(options: CartSyncOptions = {}): CartSync {
         }
     }
 
+    /** Avisa a los suscriptores. */
     function notify() {
         Array.from(listeners).forEach((listener) => listener());
     }
 
+    /** Anula el guardado pendiente. */
     function cancelTimer() {
         if (timer !== null) clearTimeout(timer);
         timer = null;
@@ -169,9 +171,9 @@ export function createCartSync(options: CartSyncOptions = {}): CartSync {
     }
 
     /**
-     * La cuenta a la que hay cambios que subir, o `null` si no hay nada que subir: sin sesión, con
-     * un carrito que no es de la cuenta activa (todavía sin fusionar, o de otra persona) o con las
-     * líneas que el servidor ya tiene.
+     * La cuenta a la que hay cambios que subir, o `null` si no hay nada que subir. Esto pasa sin
+     * sesión, con un carrito que no es de la cuenta activa (todavía sin fusionar, o de otra
+     * persona) o con las líneas que el servidor ya tiene.
      */
     function pendingUser(): number | null {
         const { owner, items } = store.getState();
@@ -269,6 +271,7 @@ export function createCartSync(options: CartSyncOptions = {}): CartSync {
         else if (reply.body !== null) adoptServerCart(userId, reply.body.items);
     }
 
+    /** Una pasada de sincronización con el servidor. */
     async function syncOnce() {
         const session = await checkSession();
         if (session.kind === 'unknown') {
@@ -288,6 +291,7 @@ export function createCartSync(options: CartSyncOptions = {}): CartSync {
         else adoptServerCart(userId, serverItems);
     }
 
+    /** Sincroniza y recoge los errores. */
     async function runSync(): Promise<void> {
         try {
             await syncOnce();
@@ -301,6 +305,7 @@ export function createCartSync(options: CartSyncOptions = {}): CartSync {
         }
     }
 
+    /** Sincroniza sin solapar dos ejecuciones. */
     function sync(): Promise<void> {
         syncing ??= runSync().finally(() => {
             syncing = null;
@@ -308,6 +313,7 @@ export function createCartSync(options: CartSyncOptions = {}): CartSync {
         return syncing;
     }
 
+    /** Empieza a escuchar los cambios del carrito. */
     function start(): () => void {
         const unsubscribe = store.subscribe(onStoreChange);
         return () => {
@@ -316,15 +322,18 @@ export function createCartSync(options: CartSyncOptions = {}): CartSync {
         };
     }
 
+    /** Guarda ya lo que estuviera pendiente. */
     async function flush(): Promise<void> {
         cancelTimer();
         await enqueueUpload();
     }
 
+    /** Vuelve a sincronizar si ha cambiado el usuario. */
     function resyncIfOwnerChanged(): Promise<void> {
         return store.getState().owner !== activeUserId ? sync() : Promise.resolve();
     }
 
+    /** Deja el carrito guardado antes de cerrar sesión. */
     async function prepareSignOut(): Promise<void> {
         await flush();
         setActiveUser(null);
@@ -333,6 +342,7 @@ export function createCartSync(options: CartSyncOptions = {}): CartSync {
         store.getState().clear();
     }
 
+    /** Suscribe un aviso a los cambios. */
     function subscribe(listener: () => void): () => void {
         listeners.add(listener);
         return () => {

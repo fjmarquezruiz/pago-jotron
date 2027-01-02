@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { orderLinesByVariantIds } from './lines';
 
+/** Filas de prueba. */
 const rows = (...ids: number[]) => ids.map((variantId) => ({ variantId, name: `v${variantId}` }));
 
 describe('orderLinesByVariantIds', () => {

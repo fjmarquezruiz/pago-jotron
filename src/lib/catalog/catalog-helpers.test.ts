@@ -199,6 +199,7 @@ describe('buildSpecRows', () => {
     });
 
     describe('formato de botella', () => {
+        /** Fila de formato de la ficha con esas presentaciones. */
         const formatOf = (variants: SpecSheetInput['variants']) =>
             buildSpecRows({ ...empty, variants }).find((row) => row.label === 'Formato de botella')
                 ?.value ?? null;

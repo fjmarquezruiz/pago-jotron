@@ -23,6 +23,7 @@ const profile = {
     idCard: null,
 };
 
+/** Respuesta JSON simulada. */
 const json = (body: unknown, status = 200) =>
     Promise.resolve(new Response(JSON.stringify(body), { status }));
 
@@ -90,6 +91,7 @@ describe('loadCheckoutData', () => {
     });
 
     it('una petición que no contesta se da por perdida pasado el tiempo máximo', async () => {
+        /** Petición que no responde hasta que se aborta. */
         const hang: CheckoutFetch = (_url, init) =>
             new Promise((_resolve, reject) => {
                 init?.signal?.addEventListener('abort', () => reject(init.signal?.reason));

@@ -49,4 +49,5 @@ export async function middleware(req: NextRequest) {
     return NextResponse.next();
 }
 
+/** El middleware pasa por todo menos los estáticos. */
 export const config = { matcher: ['/((?!_next|favicon.ico|.*\\..*).*)'] };

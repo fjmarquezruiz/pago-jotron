@@ -9,6 +9,7 @@ import {
 } from './status';
 
 const ALL = Object.values(S) as OrderStatus[];
+/** Fecha a partir de un texto ISO. */
 const at = (iso: string) => new Date(iso);
 
 describe('canTransition', () => {
@@ -89,6 +90,7 @@ describe('canTransition', () => {
 
 describe('canCustomerCancel', () => {
     const created = '2026-11-01T10:00:00Z';
+    /** Pedido de prueba. */
     const order = (status: OrderStatus) => ({
         status,
         createdAt: created,
@@ -131,6 +133,7 @@ describe('canCustomerCancel', () => {
 
 describe('shouldBlock', () => {
     const since = '2026-11-01T00:00:00Z';
+    /** Pedido de prueba. */
     const order = (status: OrderStatus) => ({
         status,
         createdAt: '2026-01-01T00:00:00Z',

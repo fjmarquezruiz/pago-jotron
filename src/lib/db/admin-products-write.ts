@@ -28,6 +28,7 @@ import type { ProductFormValues } from '@/lib/validations/admin-products';
 import { slugify } from '@/lib/utils';
 import type { AuthorizedUser } from '@/lib/auth/require-role';
 
+/** Motivos por los que falla guardar un producto. */
 export type ProductWriteFailureCode =
     | 'not_found'
     | 'invalid_reference'
@@ -37,9 +38,11 @@ export type ProductWriteFailureCode =
     | 'stock_conflict'
     | 'parent_blocked';
 
+/** Resultado de guardar un producto. */
 export type ProductWriteResult<T> =
     { ok: true; value: T } | { ok: false; code: ProductWriteFailureCode; message: string };
 
+/** Resultado fallido con su código y mensaje. */
 const fail = (code: ProductWriteFailureCode, message: string) =>
     ({ ok: false, code, message }) as const;
 
@@ -145,6 +148,7 @@ async function missingReference(tx: CatalogTx, input: ProductFormValues): Promis
     return null;
 }
 
+/** Número a texto con dos decimales para `DECIMAL(10,2)`. */
 const toDecimal = (value: number) => value.toFixed(2);
 
 /** Columnas de `products` que llegan de la ficha (notas, ficha técnica y datos clave); vacío es `NULL`. */
@@ -187,12 +191,14 @@ async function syncCategoriesAndTags(
 ): Promise<string[]> {
     const created: string[] = [];
 
+    /** Ids de los nombres indicados; crea los que falten. */
     async function idsFor(
         table: typeof categories | typeof tastingTags,
         names: string[],
         noun: string,
     ): Promise<number[]> {
         if (names.length === 0) return [];
+        /** Lee los nombres que ya existen. */
         const read = () => tx.select({ id: table.id, name: table.name }).from(table);
         const { known, toCreate } = splitKnownNames(names, await read());
         const ids = [...known];
@@ -323,10 +329,10 @@ export async function createProduct(
  * se dan de baja con `isBlocked`, porque los pedidos las referencian).
  *
  * **Stock con control optimista:** de una presentación que ya existe, `stock` solo se escribe si
- * difiere de `loadedStock` (lo que leyó el formulario) y la fila aún tiene ese valor; si no lo
+ * difiere de `loadedStock` (lo que leyó el formulario) y la fila aún tiene ese valor. Si no lo
  * tiene (una compra o un ajuste lo cambió mientras se editaba) no se guarda NADA y se devuelve
- * `stock_conflict`. Si el formulario no tocó el stock no se escribe, para no pisar las compras.
- * La fila se bloquea (`FOR UPDATE`), así la comprobación y la escritura no se separan.
+ * `stock_conflict`. Si el formulario no tocó el stock no se escribe, para no pisar las compras. La
+ * fila se bloquea (`FOR UPDATE`), así la comprobación y la escritura no se separan.
  *
  * El slug no cambia aunque cambie el nombre: la URL de la ficha debe seguir siendo la misma.
  *

@@ -1,3 +1,4 @@
+/** Grupos del índice de ayuda. */
 export type HelpGroup = 'Empezar' | 'Visitante' | 'Cliente' | 'Panel de administración';
 
 /** Captura de pantalla de un apartado (en `public/images/ayuda/`). */
@@ -9,6 +10,7 @@ export interface HelpImage {
     height: number;
 }
 
+/** Sección de la página de ayuda. */
 export interface HelpSection {
     /** Grupo del índice. */
     group: HelpGroup;

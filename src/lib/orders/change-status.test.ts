@@ -216,6 +216,7 @@ describe('changeOrderStatus: cambios de estado', () => {
 });
 
 describe('changeOrderStatus: Entregado emite la factura (RF8)', () => {
+    /** Deja el pedido en estado Enviado. */
     const delivered = () =>
         getOrderForStatusChange.mockResolvedValue(order({ statusId: STATUS_IDS[S.SHIPPED] }));
 
@@ -441,8 +442,10 @@ describe('changeOrderStatus: anular (stock, motivo y reembolso)', () => {
 });
 
 describe('changeOrderStatus: anular un pedido Bloqueado', () => {
+    /** Pedido bloqueado desde el estado indicado. */
     const blocked = (from: string) =>
         order({ statusId: STATUS_IDS[S.BLOCKED], blockedFromStatusId: STATUS_IDS[from as never] });
+    /** Anula el pedido de prueba como administrador. */
     const cancel = () =>
         changeOrderStatus(5, S.CANCELLED, ADMIN, { cancellationTypeId: 2, now: NOW });
 

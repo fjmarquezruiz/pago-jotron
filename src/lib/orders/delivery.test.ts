@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { calendarDate, estimatedDeliveryDate, formatDeliveryDate, toIsoDate } from './delivery';
 
+/** Fecha estimada de entrega en ISO. */
 const deliver = (from: string, days: number) =>
     toIsoDate(estimatedDeliveryDate(calendarDate(from), days));
 

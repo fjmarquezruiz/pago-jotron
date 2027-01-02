@@ -85,6 +85,7 @@ export function staffPendingRefundEmail(
 /** Qué ha pasado con un cobro que hay que revisar a mano. */
 export type PaymentIssue = 'unknown' | 'not_undone';
 
+/** Texto de cada incidencia de pago. */
 const PAYMENT_ISSUE_TEXT: Record<PaymentIssue, string> = {
     unknown:
         'No se sabe si la tarjeta se ha cobrado: el cobro falló y Stripe no responde. El pedido sigue Confirmado.',
@@ -115,6 +116,7 @@ export function staffBlockedOrdersEmail(
     { blocked, failed }: { blocked: readonly number[]; failed: readonly number[] },
     url: string | null,
 ): EmailContent {
+    /** Números de pedido separados por comas. */
     const list = (ids: readonly number[]) => ids.map(orderNumber).join(', ');
     return staffEmail(
         blocked.length > 0

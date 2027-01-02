@@ -9,11 +9,14 @@ import { userNumber } from '@/lib/admin/users';
 import { orderNumber } from '@/lib/orders/format';
 import { leavesNoAdmin } from './last-admin';
 
+/** Motivos por los que no se puede dar de baja una cuenta. */
 export type DeleteAccountFailureCode = 'not_found' | 'open_orders' | 'last_admin';
 
+/** Resultado de la baja de una cuenta. */
 export type DeleteAccountResult =
     { ok: true } | { ok: false; code: DeleteAccountFailureCode; message: string };
 
+/** Resultado fallido con su código y mensaje. */
 const fail = (code: DeleteAccountFailureCode, message: string): DeleteAccountResult => ({
     ok: false,
     code,

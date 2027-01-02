@@ -1,5 +1,6 @@
 import { PICKUP_POINT } from '@/lib/pickup';
 
+/** Sección de preguntas frecuentes. */
 export interface FaqSection {
     /** Ancla de la sección (`/preguntas-frecuentes#envios`). */
     id: string;

@@ -24,11 +24,13 @@ function stockOf(spec = ''): StockInfo[] {
         });
 }
 
+/** Aviso de producto quitado. */
 const removed = (variantId: number, reason: 'sold-out' | 'unavailable'): CartChange => ({
     type: 'removed',
     variantId,
     reason,
 });
+/** Aviso de cantidad recortada. */
 const clamped = (variantId: number, from: number, to: number): CartChange => ({
     type: 'clamped',
     variantId,

@@ -10,6 +10,7 @@ import type { Role } from '@/types/auth';
 /** `users.registration_date` como texto `AAAA-MM-DD HH:MM:SS` (UTC), igual que el resto de fechas del panel. */
 const registeredAt = sql<string>`date_format(${users.registrationDate}, '%Y-%m-%d %H:%i:%s')`;
 
+/** Transacción de Drizzle. */
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
 /** `WHERE` del listado: rol, estado y búsqueda por nombre, apellidos o correo. */

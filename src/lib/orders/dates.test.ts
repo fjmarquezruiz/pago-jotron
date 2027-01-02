@@ -68,6 +68,7 @@ describe('días de la tienda como rango UTC', () => {
     });
 
     it('el rango de esos días mide 23 y 25 horas', () => {
+        /** Hora de fin del día en la tienda. */
         const hours = (day: string) =>
             (parseDbDate(shopDayEndUtc(day)).getTime() -
                 parseDbDate(shopDayStartUtc(day)).getTime()) /

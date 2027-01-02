@@ -171,11 +171,15 @@ export interface CatalogPageParams {
     orden?: CatalogSort;
 }
 
-// Uniones del listado. Las comparten la consulta de productos y la del total, para que cuenten
-// exactamente lo mismo. Solo cuentan las presentaciones a la venta (sin bloquear): el `innerJoin`
-// deja fuera los productos que no tienen ninguna, igual que la ficha (`isProductPageAvailable`).
+/**
+ * Uniones del listado. Las comparten la consulta de productos y la del total, para que cuenten
+ * exactamente lo mismo. Solo cuentan las presentaciones a la venta (sin bloquear): el `innerJoin`
+ * deja fuera los productos que no tienen ninguna, igual que la ficha (`isProductPageAvailable`).
+ */
 const joinWinery = eq(wineries.id, products.wineryId);
+/** Unión de productos con su denominación. */
 const joinOrigin = eq(guaranteesOfOrigin.id, products.guaranteeOfOriginId);
+/** Unión con las presentaciones a la venta. */
 const joinSellableVariant = and(
     eq(productVariants.productId, products.id),
     eq(productVariants.isBlocked, false),

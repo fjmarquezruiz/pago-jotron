@@ -2,11 +2,13 @@ import '@/lib/validations/locale';
 import { z } from 'zod';
 import { MAX_ID } from '@/lib/validations/ids';
 
+/** Id entero válido. */
 const idSchema = z.number().int().min(1).max(MAX_ID);
 
 /** Sin ninguna de las dos direcciones no hay pedido posible, ni a domicilio ni de recogida. */
 const hasSomeAddress = (body: { shippingAddressId?: number; billingAddressId?: number }) =>
     body.shippingAddressId !== undefined || body.billingAddressId !== undefined;
+/** Error cuando falta elegir dirección. */
 const missingAddress = { path: ['shippingAddressId'], error: 'Elige una dirección' };
 
 /**
@@ -25,6 +27,7 @@ export const checkoutPaymentRequestSchema = z
     })
     .refine(hasSomeAddress, missingAddress);
 
+/** Petición para iniciar el pago. */
 export type CheckoutPaymentRequest = z.infer<typeof checkoutPaymentRequestSchema>;
 
 /** Métodos de pago con los que se puede crear un pedido (`orders.payment_method`; PayPal no se ofrece). */
@@ -71,4 +74,5 @@ export const checkoutOrderRequestSchema = z
     )
     .refine(hasSomeAddress, missingAddress);
 
+/** Petición para crear el pedido. */
 export type CheckoutOrderRequest = z.infer<typeof checkoutOrderRequestSchema>;

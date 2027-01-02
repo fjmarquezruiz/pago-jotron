@@ -19,13 +19,16 @@ export type DenominationFailureCode = 'not_found' | 'duplicate' | 'in_use';
 export type DenominationResult<T = object> =
     ({ ok: true } & T) | { ok: false; code: DenominationFailureCode; message: string };
 
+/** Resultado fallido con su código y mensaje. */
 const fail = (code: DenominationFailureCode, message: string) => ({
     ok: false as const,
     code,
     message,
 });
 
+/** Mensaje si la denominación no existe. */
 const NOT_FOUND = 'La denominación de origen no existe';
+/** Mensaje si el nombre ya está en uso. */
 const DUPLICATE = 'Ya existe una denominación de origen con ese nombre';
 
 /**
