@@ -10,6 +10,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { registerFormSchema, toBirthDate, type RegisterFormInput } from '@/lib/validations/auth';
 import { BirthDateSelects } from '@/components/auth/birth-date-selects';
 import { PasswordInput } from '@/components/auth/password-input';
+import { HelpLink } from '@/components/info/help-link';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -242,6 +243,7 @@ export function RegisterForm({ callbackUrl }: { callbackUrl: string }) {
             </div>
 
             {formError && <Alert type="error">{formError}</Alert>}
+            {(formError || Object.keys(errors).length > 0) && <HelpLink section="registro" />}
 
             <Button
                 type="submit"
