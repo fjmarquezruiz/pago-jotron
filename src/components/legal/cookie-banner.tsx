@@ -57,6 +57,22 @@ export function CookieBanner() {
         return () => window.removeEventListener(OPEN_SETTINGS_EVENT, open);
     }, []);
 
+    // El aviso es fijo: mientras está abierto, la página deja debajo un hueco de su alto para que se
+    // pueda llegar a los enlaces del pie.
+    const [banner, setBanner] = React.useState<HTMLElement | null>(null);
+    React.useEffect(() => {
+        if (!banner) return;
+        const observer = new ResizeObserver(() => {
+            const gap = parseFloat(getComputedStyle(banner).bottom) || 0;
+            document.body.style.paddingBottom = `${banner.offsetHeight + gap * 2}px`;
+        });
+        observer.observe(banner);
+        return () => {
+            observer.disconnect();
+            document.body.style.paddingBottom = '';
+        };
+    }, [banner]);
+
     if (view === 'hidden') return null;
 
     const decide = (value: boolean) => {
@@ -67,6 +83,7 @@ export function CookieBanner() {
 
     return (
         <section
+            ref={setBanner}
             aria-labelledby="cookie-banner-title"
             className="fixed inset-x-4 bottom-4 z-40 mx-auto flex max-h-[calc(100dvh-2rem)] max-w-9xl flex-col gap-6 overflow-y-auto rounded-sm border bg-card p-6 text-foreground shadow-lg lg:bottom-11"
         >

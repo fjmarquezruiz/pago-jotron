@@ -31,7 +31,7 @@ export function CartSkeleton() {
                                 <Skeleton variant="text" className="w-2/3" />
                                 <Skeleton variant="text" className="w-1/2" />
                             </div>
-                            <Skeleton className="h-12 w-34 max-xl:hidden" />
+                            <Skeleton className="h-control-lg w-34 max-xl:hidden" />
                             <Skeleton className="h-6 w-20 max-xl:hidden" />
                         </div>
                     ))}

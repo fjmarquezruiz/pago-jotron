@@ -19,14 +19,13 @@ export interface CategoryCardProps {
 /**
  * Tarjeta de categoría (Figma: CategoryCard): foto a todo el tamaño con un degradado oscuro en la
  * mitad inferior y el nombre abajo a la izquierda, en xl medium (2xl desde 1280 px). Toda la tarjeta
- * es un enlace. Al pasar el ratón o enfocarla, el nombre se aclara y aparece una flecha a su derecha.
+ * es un enlace. Al pasar el ratón o enfocarla aparece
+ * una flecha a la derecha del nombre; con el foco, además, un borde doble por dentro.
  *
  * Se estira al ancho que le dé el contenedor. Su alto cambia con el ancho, como en Figma: cuadrada
  * por debajo de 640 px (una por vista), de 450 px de alto de 640 a 1279 px, y de 336 × 501 px
- * (proporción 336/501) desde 1280 px. El degradado llega al 50 % de opacidad, y al 30 % desde 1280 px.
- *
- * El nombre es `text-foreground` por defecto, como en el diseño: sobre fotos muy oscuras casi no se
- * lee hasta el hover.
+ * (proporción 336/501) desde 1280 px. El degradado llega al 80 % de opacidad para
+ * que el nombre se lea también sobre fotos claras.
  *
  * @example
  * <CategoryCard name="Generosos" image="pago-jotron/home/coleccion-copas" cloudinary href="/productos" />
@@ -37,7 +36,7 @@ export function CategoryCard({ name, image, cloudinary, href, className }: Categ
         <Link
             href={href}
             className={cn(
-                'group relative isolate flex aspect-square w-full items-end overflow-hidden rounded-sm p-8 sm:aspect-auto sm:h-112.5 xl:aspect-[336/501] xl:h-auto',
+                'group relative isolate flex aspect-square w-full items-end overflow-hidden rounded-sm p-8 focus-visible:outline-none sm:aspect-auto sm:h-112.5 xl:aspect-[336/501] xl:h-auto',
                 className,
             )}
         >
@@ -50,15 +49,20 @@ export function CategoryCard({ name, image, cloudinary, href, className }: Categ
             />
             <span
                 aria-hidden="true"
-                className="absolute inset-0 bg-linear-to-b from-transparent via-transparent via-50% to-[rgba(23,23,23,0.5)] xl:to-[rgba(23,23,23,0.3)]"
+                className="absolute inset-0 bg-linear-to-b from-transparent via-transparent via-45% to-[rgba(23,23,23,0.8)]"
             />
-            <span className="relative flex items-center gap-2 text-xl font-medium text-foreground group-hover:text-primary-foreground group-focus-visible:text-primary-foreground xl:text-2xl">
+            <span className="relative flex items-center gap-2 text-xl font-medium text-foreground xl:text-2xl">
                 {name}
                 <ArrowRight
                     aria-hidden="true"
                     className="hidden size-6 group-hover:block group-focus-visible:block"
                 />
             </span>
+            {/* Foco por dentro y en dos tonos: se ve sobre fotos claras y oscuras y el carrusel no lo recorta. */}
+            <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 hidden rounded-sm border-2 border-[var(--neutral-950)] ring-2 ring-[var(--neutral-50)] ring-inset group-focus-visible:block"
+            />
         </Link>
     );
 }

@@ -51,7 +51,7 @@ const BottomNavigationItem = React.forwardRef<HTMLAnchorElement, BottomNavigatio
                 <span
                     className={cn(
                         'relative flex items-center justify-center rounded-full px-inset-md py-inset-2xs transition-colors [&_svg]:size-icon-md',
-                        current && 'bg-brand-subtle text-brand',
+                        current && 'bg-brand-subtle text-brand-subtle-foreground',
                     )}
                     aria-hidden="true"
                 >

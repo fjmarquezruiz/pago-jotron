@@ -149,7 +149,12 @@ export function MobileMenu({ links, signedIn, canOpenPanel, accountCurrent }: Mo
                         <ul className="flex justify-center gap-5 pt-6">
                             {SOCIAL_LINKS.map(({ label, href, icon }) => (
                                 <li key={label}>
-                                    <Button asChild variant="ghost" size="icon" className="size-12">
+                                    <Button
+                                        asChild
+                                        variant="ghost"
+                                        size="icon"
+                                        className="size-control-lg"
+                                    >
                                         <a
                                             href={href}
                                             aria-label={label}

@@ -196,7 +196,7 @@ export interface NavbarItemProps extends React.AnchorHTMLAttributes<HTMLAnchorEl
 /**
  * Enlace de la barra de navegación (Figma: NavbarItem). Dentro de un `Navbar` con
  * `variant="inverse"` cambia solo a los colores invertidos, y con `layout="centered"` se pinta
- * como texto suelto de 14 px (48 px de alto, sin relleno ni fondo; subrayado al pasar el ratón).
+ * como texto suelto de 14 px (44 px de alto, sin relleno ni fondo; subrayado al pasar el ratón).
  * El `Drawer` móvil lo vuelve a pintar como enlace normal.
  *
  * @example
@@ -235,7 +235,7 @@ const NavbarItem = React.forwardRef<HTMLAnchorElement, NavbarItemProps>(
                                       ? 'bg-primary-foreground/15 text-primary-foreground'
                                       : 'text-primary-foreground/80 hover:bg-primary-foreground/10 hover:text-primary-foreground'
                                   : current
-                                    ? 'bg-brand-subtle text-brand hover:bg-accent'
+                                    ? 'bg-brand-subtle text-brand-subtle-foreground hover:bg-accent'
                                     : 'text-muted-foreground hover:bg-accent hover:text-foreground',
                           ],
                     className,

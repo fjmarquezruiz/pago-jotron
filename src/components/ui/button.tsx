@@ -11,7 +11,7 @@ const buttonVariants = cva(
             variant: {
                 default:
                     'bg-primary text-primary-foreground hover:bg-primary/90 active:bg-primary/80',
-                brand: 'bg-brand text-brand-foreground hover:bg-brand/90 active:bg-brand/80',
+                brand: 'bg-brand text-brand-foreground hover:bg-brand-hover active:bg-brand-active',
                 outline:
                     'border border-input bg-transparent text-foreground hover:bg-accent not-aria-busy:disabled:bg-transparent',
                 ghost: 'bg-transparent text-foreground hover:bg-accent not-aria-busy:disabled:bg-transparent',
@@ -63,8 +63,8 @@ export interface ButtonProps
  * Botón de acción (Figma: Button / IconButton).
  *
  * - `variant`: default (primario), brand (terracota), outline, ghost, destructive y link.
- * - `size`: xxs (24 px), xs (32), sm (36), md (40, por defecto) y lg (48); `icon-*` para botones solo icono.
- *   Por debajo de md (768 px) todos miden 48 px (táctil, A12): xxs por aquí y xs, sm y md por los tokens.
+ * - `size`: xxs (24 px), xs (32), sm (36), md (40, por defecto) y lg (44); `icon-*` para botones solo icono.
+ *   Por debajo de md (768 px) todos miden 44 px (táctil, A12): xxs por aquí y xs, sm y md por los tokens.
  * - Los botones solo icono necesitan `aria-label`.
  *
  * @example

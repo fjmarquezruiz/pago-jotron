@@ -196,8 +196,11 @@
     --info-subtle: var(--blue-50);
 
     --brand: var(--terracota-600);
+    --brand-hover: var(--terracota-700);
+    --brand-active: var(--terracota-800);
     --brand-foreground: var(--neutral-50);
     --brand-subtle: var(--terracota-50);
+    --brand-subtle-foreground: var(--terracota-700);
 
     --border: var(--neutral-200);
     --input: var(--black-alpha-300);
@@ -275,8 +278,11 @@
     --info-subtle: var(--blue-950);
 
     --brand: var(--terracota-600);
+    --brand-hover: var(--terracota-700);
+    --brand-active: var(--terracota-800);
     --brand-foreground: var(--neutral-50);
     --brand-subtle: var(--terracota-950);
+    --brand-subtle-foreground: var(--terracota-600);
 
     --border: var(--neutral-700);
     --input: var(--white-alpha-300);
@@ -331,7 +337,7 @@
     --control-xs: 2rem;
     --control-sm: 2.25rem;
     --control-md: 2.5rem;
-    --control-lg: 3rem;
+    --control-lg: 2.75rem;
     --control-xl: 3.5rem;
 
     --inset-3xs: 0.125rem;
@@ -379,7 +385,7 @@
 }
 
 /* Táctil (A12, WCAG 2.5.5): por debajo de md (768 px) los controles de tamaño xs,
-   sm y md miden lo que control-lg (48 px), por encima de los 44 × 44 px mínimos. */
+   sm y md miden lo que control-lg (44 px), el mínimo de 44 × 44 px. */
 @media (max-width: 767.98px) {
     :root {
         --control-xs: var(--control-lg);
@@ -428,8 +434,11 @@
     --color-info-foreground: var(--info-foreground);
     --color-info-subtle: var(--info-subtle);
     --color-brand: var(--brand);
+    --color-brand-hover: var(--brand-hover);
+    --color-brand-active: var(--brand-active);
     --color-brand-foreground: var(--brand-foreground);
     --color-brand-subtle: var(--brand-subtle);
+    --color-brand-subtle-foreground: var(--brand-subtle-foreground);
     --color-border: var(--border);
     --color-input: var(--input);
     --color-ring: var(--ring);
