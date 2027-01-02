@@ -23,6 +23,7 @@ export type ProductCardProduct = Pick<
     | 'isNew'
 >;
 
+/** Propiedades de `ProductCard`. */
 interface ProductCardProps {
     /** Producto del listado, con su precio mínimo, número de presentaciones y stock total. */
     product: ProductCardProduct;
@@ -31,6 +32,7 @@ interface ProductCardProps {
     className?: string;
 }
 
+/** Tamaños que ocupa la imagen de la tarjeta. */
 const imageSizes = '(min-width: 640px) 288px, 240px';
 
 /**
@@ -39,13 +41,13 @@ const imageSizes = '(min-width: 640px) 288px, 240px';
  * alto sobrante para que las tarjetas de una misma fila midan lo mismo aunque un nombre ocupe
  * más líneas.
  *
- * Tiene dos tamaños, como en Figma: por debajo de 640 px (una tarjeta por fila) la compacta, con
- * 24 px de relleno, el nombre en xl y la imagen de 240 px como máximo; desde 640 px la grande, con
- * 32 px, el nombre en 2xl y la imagen de 288 px como máximo. La imagen tiene un alto máximo además
- * del ancho, para que la caja no crezca cuando la tarjeta ocupa todo el ancho.
+ * Tiene dos tamaños, como en Figma: por debajo de 640 px (una tarjeta por fila) la compacta, con 24
+ * px de relleno, el nombre en xl y la imagen de 240 px como máximo. Desde 640 px, la grande, con 32
+ * px, el nombre en 2xl y la imagen de 288 px como máximo. La imagen tiene un alto máximo además del
+ * ancho, para que la caja no crezca cuando la tarjeta ocupa todo el ancho.
  *
  * Toda la tarjeta enlaza a la ficha (`/productos/[slug]`) con un enlace estirado: el `Link` es el
- * nombre y su `::after` cubre la tarjeta, así el lector de pantalla anuncia un solo enlace con el
+ * nombre y su `::after` cubre la tarjeta. Así el lector de pantalla anuncia un solo enlace con el
  * nombre del producto y el foco de teclado se dibuja alrededor de toda la tarjeta.
  *
  * Lleva un botón "Añadir": con una sola presentación la añade al carrito, y con varias dice "Elegir

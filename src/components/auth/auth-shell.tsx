@@ -2,6 +2,7 @@ import Image from 'next/image';
 import { CloudinaryImage } from '@/components/ui/cloudinary-image';
 import { AUTH_IMAGES } from '@/lib/images';
 
+/** Propiedades de `AuthShell`. */
 export interface AuthShellProps {
     /** Imagen del panel izquierdo: nombre en Cloudinary, dentro de `pago-jotron/auth` (por ejemplo `login-bg`). */
     image: string;

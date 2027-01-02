@@ -11,6 +11,7 @@ const SEARCH_DEBOUNCE_MS = 400;
 /** Cómo entra un cambio de la búsqueda en el historial del navegador. */
 export type SearchHistoryMode = 'push' | 'replace';
 
+/** Propiedades de `CatalogSearch`. */
 interface CatalogSearchProps {
     /** Texto de la búsqueda activa en la URL. */
     q: string | undefined;
@@ -49,6 +50,7 @@ export function CatalogSearch({ q, onSearch }: CatalogSearchProps) {
         setValue(fromUrl);
     }, [q]);
 
+    /** Aplica el texto de búsqueda a la URL. */
     const apply = useCallback(
         (text: string) => {
             // Afinar una búsqueda ya aplicada reescribe su entrada del historial; empezarla o

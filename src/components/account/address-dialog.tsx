@@ -27,6 +27,7 @@ import {
 import type { UserAddress } from '@/lib/db/queries';
 import type { DatosFormValues } from '@/lib/validations/checkout-form';
 
+/** Propiedades de `AddressDialog`. */
 interface AddressDialogProps {
     /** `true` mientras el modal está abierto. */
     open: boolean;
@@ -52,6 +53,7 @@ interface AddressDialogProps {
     loginCallbackPath?: string;
 }
 
+/** Valida el formulario con las mismas reglas que el API. */
 const resolver: Resolver<DatosFormValues> = async (values) => {
     const result = validateAddressForm(values);
     if (result.success) return { values, errors: {} };
@@ -123,6 +125,7 @@ export function AddressDialog({
         }
     }, [postalCode, formState.dirtyFields.province, setValue]);
 
+    /** Guarda la dirección si pasa la validación. */
     async function onValid(values: DatosFormValues) {
         const result = validateAddressForm(values);
         if (!result.success) return;

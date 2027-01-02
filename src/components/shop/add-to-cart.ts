@@ -3,6 +3,7 @@ import { describeAdd } from '@/lib/cart/add-feedback';
 import { CART_MAX_LINES } from '@/lib/cart/cart';
 import { cartStore } from '@/stores/cart';
 
+/** Datos para añadir una presentación al carrito. */
 interface AddToCartParams {
     /** Presentación que se añade (`product_variants.variant_id`). */
     variantId: number;
@@ -23,6 +24,7 @@ interface AddToCartParams {
  * addToCartWithFeedback({ variantId: 4, quantity: 1, stock: 12, onViewCart: () => router.push('/carrito') });
  */
 export function addToCartWithFeedback({ variantId, quantity, stock, onViewCart }: AddToCartParams) {
+    /** Unidades de esa presentación que ya hay en el carrito. */
     const unitsInCart = () =>
         cartStore.getState().items.find((item) => item.variantId === variantId)?.quantity ?? 0;
 

@@ -52,6 +52,7 @@ const SELECT_WIDTHS: Record<SelectFilterKey, string> = {
     precio: 'min-w-32.5 max-w-64',
 };
 
+/** Propiedades de `CatalogFilters`. */
 interface CatalogFiltersProps {
     /** Opciones de los selects (`getCatalogFilterOptions`). */
     options: CatalogFilterOptions;
@@ -84,6 +85,7 @@ export function CatalogFilters({ options, filters, orden, total }: CatalogFilter
     const { slow, start } = useCatalogPending();
     const filterLabelId = useId();
 
+    /** Lleva filtros y orden a la URL. */
     const go = (
         next: { filters?: CatalogFiltersState; orden?: CatalogSort },
         mode: 'push' | 'replace' = 'push',
@@ -97,6 +99,7 @@ export function CatalogFilters({ options, filters, orden, total }: CatalogFilter
                 { scroll: false },
             ),
         );
+    /** Cambia un filtro del catálogo. */
     const change = (key: FilterKey, value: string | undefined) =>
         go({ filters: setFilter(filters, key, value) });
 

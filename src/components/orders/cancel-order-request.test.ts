@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { cancelOrderRequest } from './cancel-order-request';
 
+/** Simula la respuesta del servidor. */
 const reply = (status: number, body: unknown) =>
     vi.fn().mockResolvedValue(new Response(JSON.stringify(body), { status }));
 

@@ -15,8 +15,10 @@ import {
     type PasswordFormValues,
 } from '@/lib/account/password-form';
 
+/** Formulario de contraseña vacío. */
 const EMPTY: PasswordFormValues = { currentPassword: '', newPassword: '', confirmPassword: '' };
 
+/** Clases de las etiquetas del formulario. */
 const labelClassName = 'w-full text-muted-foreground';
 
 /**
@@ -47,6 +49,7 @@ export function PasswordForm() {
     } = useForm<PasswordFormValues>({ defaultValues: EMPTY });
     const newPassword = useWatch({ control, name: 'newPassword' });
 
+    /** Valida y envía el cambio de contraseña. */
     async function onSubmit(values: PasswordFormValues) {
         const result = validatePasswordForm(values);
         if (!result.ok) {
@@ -87,6 +90,7 @@ export function PasswordForm() {
         toast.success('Contraseña actualizada');
     }
 
+    /** Limpia el formulario y lo cierra. */
     function close() {
         reset(EMPTY);
         setOpen(false);

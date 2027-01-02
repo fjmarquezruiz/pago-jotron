@@ -4,6 +4,7 @@ import { LEGAL_DOCUMENTS } from '@/lib/legal/documents';
 import type { LegalDocument } from '@/lib/legal/types';
 import { cn } from '@/lib/utils';
 
+/** Formato de la fecha de actualización de los textos legales. */
 const dateFormat = new Intl.DateTimeFormat('es-ES', { dateStyle: 'long', timeZone: 'UTC' });
 
 /**

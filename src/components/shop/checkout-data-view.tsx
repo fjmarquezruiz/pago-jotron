@@ -17,6 +17,7 @@ import { useCartHydrated } from '@/stores/use-cart-hydrated';
 import { useCartSynced } from '@/stores/use-cart-synced';
 import { useCheckoutHydrated } from '@/stores/use-checkout-hydrated';
 
+/** Propiedades de `CheckoutDataView`. */
 interface CheckoutDataViewProps {
     /** Modalidades de envío activas (`deliveryOptions(await getShippingTypes())`). */
     shippingOptions: ShippingChoice[];

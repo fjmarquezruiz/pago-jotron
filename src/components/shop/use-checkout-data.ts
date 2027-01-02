@@ -48,6 +48,7 @@ export function useCheckoutData(): { state: CheckoutDataState; reload: () => voi
         return () => controller.abort();
     }, [attempt]);
 
+    /** Vuelve a cargar los datos del checkout. */
     const reload = useCallback(() => {
         setState({ status: 'loading' });
         setAttempt((value) => value + 1);

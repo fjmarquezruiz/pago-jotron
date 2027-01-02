@@ -50,6 +50,7 @@ export function useConfirmationOrder(orderId: number): {
         return () => controller.abort();
     }, [orderId, attempt]);
 
+    /** Vuelve a cargar el pedido confirmado. */
     const reload = useCallback(() => {
         setState({ status: 'loading' });
         setAttempt((value) => value + 1);

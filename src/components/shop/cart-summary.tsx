@@ -17,6 +17,7 @@ export type CartDelivery = Pick<
     'cost' | 'minDeliveryDays' | 'maxDeliveryDays'
 >;
 
+/** Propiedades de `CartSummary`. */
 interface CartSummaryProps {
     /** Suma de las líneas, en céntimos (`cartSubtotalCents`). */
     subtotalCents: number;

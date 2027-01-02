@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/select';
 import type { FilterChoice } from '@/lib/catalog/active-filters';
 
+/** Propiedades de `CatalogFilterSelect`. */
 interface CatalogFilterSelectProps {
     /** Nombre del filtro ("Tipología"): placeholder del select y nombre accesible. */
     label: string;

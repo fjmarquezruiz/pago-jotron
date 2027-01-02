@@ -13,8 +13,10 @@ import { PhoneInput } from '@/components/ui/phone-input';
 import { Textarea } from '@/components/ui/textarea';
 import { CONTACT_MESSAGE_MAX, contactSchema, type ContactValues } from '@/lib/validations/contact';
 
+/** Clases de las etiquetas del formulario. */
 const labelClassName = 'w-full text-muted-foreground [&>span]:ml-auto';
 
+/** Formulario de contacto vacío. */
 const EMPTY: ContactValues = { name: '', email: '', phone: '', subject: '', message: '' };
 
 /** El prefijo es fijo (+34): el selector existe porque el diseño lo dibuja. */
@@ -36,6 +38,7 @@ export function ContactMessageForm() {
         formState: { errors, isSubmitting },
     } = useForm<ContactValues>({ resolver: zodResolver(contactSchema), defaultValues: EMPTY });
 
+    /** Envía el mensaje de contacto. */
     async function onSubmit(values: ContactValues) {
         setResult(null);
         try {

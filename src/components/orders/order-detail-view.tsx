@@ -13,11 +13,11 @@ import { OrderStatusBadge } from './order-status-badge';
 import { OrderStepper } from './order-stepper';
 
 /**
- * Detalle de un pedido del cliente (Figma: account-order-*): título con su estado, fecha y forma
- * de pago, botones (Cancelar solo dentro del plazo, Factura solo en Entregado y aún deshabilitado),
- * seguimiento, aviso de Pendiente de pago, Bloqueado o Anulado, líneas y la columna de resumen,
- * dirección y pago. Todo sale de `detail` (`buildOrderDetail`): ni el botón ni el aviso repiten las
- * reglas de estado.
+ * Detalle de un pedido del cliente (Figma: account-order-*). Tiene título con su estado, fecha y
+ * forma de pago, botones (Cancelar solo dentro del plazo, Factura solo en Entregado y aún
+ * deshabilitado), seguimiento, aviso de Pendiente de pago, Bloqueado o Anulado, líneas y la columna
+ * de resumen, dirección y pago. Todo sale de `detail` (`buildOrderDetail`): ni el botón ni el aviso
+ * repiten las reglas de estado.
  *
  * @param props.detail - El pedido del cliente.
  *

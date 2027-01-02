@@ -17,6 +17,7 @@ import { useCartStore } from '@/stores/cart';
 import { useCartHydrated } from '@/stores/use-cart-hydrated';
 import { useCartSynced } from '@/stores/use-cart-synced';
 
+/** Propiedades de `CartView`. */
 interface CartViewProps {
     /** El envío más barato con plazo (`cheapestDelivery`), o `null` si no hay ninguno. */
     delivery: CartDelivery | null;

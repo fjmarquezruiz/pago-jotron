@@ -11,6 +11,7 @@ import { cartStore } from '@/stores/cart';
 import { addToCartWithFeedback } from './add-to-cart';
 
 const onViewCart = vi.fn();
+/** Añade al carrito y avisa. */
 const add = (variantId: number, quantity: number, stock: number) =>
     addToCartWithFeedback({ variantId, quantity, stock, onViewCart });
 

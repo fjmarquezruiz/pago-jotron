@@ -81,6 +81,7 @@ function Actions({
 /** Clases que quitan el alto mínimo de 640 px en móvil: allí la tarjeta mide lo que su contenido. */
 const CARD_CLASS = 'max-xl:min-h-0';
 
+/** Propiedades de `PlacedResult`. */
 interface PlacedResultProps {
     /** Id del pedido, para "Ver detalle". */
     orderId: number;

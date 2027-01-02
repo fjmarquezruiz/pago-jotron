@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { cn } from '@/lib/utils';
 
+/** Propiedades de `CheckoutSection`. */
 interface CheckoutSectionProps extends Omit<React.HTMLAttributes<HTMLElement>, 'title'> {
     /** Título del bloque, por ejemplo "Información de contacto". */
     title: React.ReactNode;

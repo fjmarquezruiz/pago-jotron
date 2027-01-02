@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { Alert } from '@/components/ui/alert';
 
+/** Propiedades de `PaymentNotice`. */
 interface PaymentNoticeProps {
     /** Título del aviso (14 px, semibold, del color del tipo). */
     title: React.ReactNode;

@@ -6,7 +6,9 @@ import { OrderNotice } from './order-notice';
 import { OrderStatusBadge } from './order-status-badge';
 import { OrderStepper } from './order-stepper';
 
+/** Renderiza a HTML. */
 const html = (node: React.ReactElement) => renderToStaticMarkup(node);
+/** Cuenta cuántas veces aparece un texto. */
 const count = (text: string, part: string) => text.split(part).length - 1;
 /** El stepper se pinta dos veces (en fila desde `md`, en vertical por debajo): estos tests miran la de fila. */
 const desktop = (markup: string) => markup.split('<div class="md:hidden">')[0];
@@ -33,6 +35,7 @@ describe('OrderStatusBadge', () => {
 });
 
 describe('OrderStepper', () => {
+    /** HTML del stepper con las props indicadas. */
     const stepper = (props: Partial<React.ComponentProps<typeof OrderStepper>> = {}) =>
         html(
             createElement(OrderStepper, {

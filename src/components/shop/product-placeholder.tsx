@@ -1,5 +1,6 @@
 import { cn } from '@/lib/utils';
 
+/** Propiedades de `ProductPlaceholder`. */
 interface ProductPlaceholderProps {
     /** Unidad de las presentaciones del producto: `ml` pinta una botella y `g` (pasas), una caja. */
     unit: 'ml' | 'g';

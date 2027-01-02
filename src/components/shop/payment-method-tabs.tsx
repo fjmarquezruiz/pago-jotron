@@ -9,6 +9,7 @@ const METHOD_LABELS: Record<CheckoutPaymentMethod, string> = {
     Transferencia: 'Transferencia bancaria',
 };
 
+/** Propiedades de `PaymentMethodTabs`. */
 interface PaymentMethodTabsProps {
     /** Método elegido. */
     value: CheckoutPaymentMethod;

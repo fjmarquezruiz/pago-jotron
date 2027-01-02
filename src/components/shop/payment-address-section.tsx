@@ -7,6 +7,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import type { UserAddress } from '@/lib/db/queries';
 
+/** Propiedades de `PaymentAddressSection`. */
 interface PaymentAddressSectionProps {
     /** `false` con recogida en bodega: solo se elige la dirección de facturación. */
     needsShippingAddress: boolean;

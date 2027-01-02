@@ -19,6 +19,7 @@ import { SELECT_FILTER_LABELS, viewResultsLabel } from '@/lib/catalog/filter-lab
 import type { CatalogFilterOptions } from '@/lib/catalog/filter-options';
 import type { CatalogFilters } from '@/lib/validations/catalog';
 
+/** Propiedades de `CatalogFiltersDrawer`. */
 interface CatalogFiltersDrawerProps {
     options: CatalogFilterOptions;
     filters: CatalogFilters;

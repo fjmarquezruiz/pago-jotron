@@ -7,6 +7,7 @@ import {
 } from '@/lib/orders/status-ui';
 import { cn } from '@/lib/utils';
 
+/** Propiedades de `OrderNotice`. */
 type OrderNoticeProps = { className?: string } & (
     | {
           /** Qué aviso enseñar (`stepperProgress(...).notice`). */

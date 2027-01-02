@@ -3,7 +3,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 
 /**
  * Esqueleto de la página Confirmar mientras llega el pedido (o, en el rechazo, el carrito y la
- * cuenta): los pasos, el título y la tarjeta de resultado y el resumen con sus medidas reales
+ * cuenta). Pinta los pasos, el título y la tarjeta de resultado y el resumen con sus medidas reales
  * (Figma: 2/3 + 1/3, 972 px de alto en escritorio), para que no haya salto al llegar los datos.
  *
  * @example

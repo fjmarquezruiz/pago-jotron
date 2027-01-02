@@ -9,12 +9,13 @@ import { Separator } from '@/components/ui/separator';
 import { TextLink } from '@/components/ui/link';
 import { formatShippingOption, type ShippingOptionInput } from '@/lib/catalog/shipping';
 
-// Texto del diseño de Figma que no sale de la BD: confirmar con la bodega.
+/** Texto del diseño de Figma que no sale de la BD: confirmar con la bodega. */
 const SHIPPING_NOTES = [
     'Solo enviamos a la Península y Baleares.',
     'Todos los pedidos se embalan con cuidado en cajas de protección para vino.',
 ];
 
+/** Propiedades de `ProductShippingInfo`. */
 interface ProductShippingInfoProps {
     /** Modalidades de envío disponibles (`getShippingTypes`): de ellas salen el plazo y el precio. */
     shippingTypes: readonly ShippingOptionInput[];

@@ -11,6 +11,7 @@ import { Button, IconButton } from '@/components/ui/button';
 import { SOCIAL_LINKS } from '@/lib/social';
 import { cn } from '@/lib/utils';
 
+/** Propiedades de `MobileMenu`. */
 export interface MobileMenuProps {
     /** Enlaces principales ("Explorar"). */
     links: { label: string; href: string }[];

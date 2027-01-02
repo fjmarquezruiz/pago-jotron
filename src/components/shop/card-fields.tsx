@@ -65,11 +65,13 @@ export const INITIAL_CARD_FIELDS_STATE: CardFieldsState = {
     errors: { number: null, expiry: null, cvc: null },
 };
 
+/** Eventos de cambio de los tres campos de tarjeta de Stripe. */
 type CardChangeEvent =
     | StripeCardNumberElementChangeEvent
     | StripeCardExpiryElementChangeEvent
     | StripeCardCvcElementChangeEvent;
 
+/** Propiedades de `CardField`. */
 interface CardFieldProps {
     label: string;
     /** Mensaje de error de Stripe para este campo, o `null`. */
@@ -100,6 +102,7 @@ function CardFieldControl({ children }: { children: (id: string) => React.ReactN
     return <>{children(id)}</>;
 }
 
+/** Propiedades de `CardFields`. */
 interface CardFieldsProps {
     /** Estado de los tres campos de Stripe. */
     state: CardFieldsState;
@@ -113,10 +116,10 @@ interface CardFieldsProps {
 }
 
 /**
- * Bloque "Tarjeta de crédito" (Figma: sumary-blocks, variante tarjeta): número, caducidad y CVC como
- * campos sueltos de Stripe (`CardNumberElement`, `CardExpiryElement`, `CardCvcElement`, en iframes de
- * Stripe: los datos de la tarjeta no pasan por nuestro código ni por nuestro servidor) y el
- * "Nombre del titular" como `Input` del sistema. Debe pintarse dentro de `<Elements>`.
+ * Bloque "Tarjeta de crédito" (Figma: sumary-blocks, variante tarjeta): con número, caducidad y CVC
+ * como campos sueltos de Stripe (`CardNumberElement`, `CardExpiryElement`, `CardCvcElement`, en
+ * iframes de Stripe: los datos de la tarjeta no pasan por nuestro código ni por nuestro servidor).
+ * El "Nombre del titular" es un `Input` del sistema. Debe pintarse dentro de `<Elements>`.
  *
  * Los tres Elements informan de si están completos y de su error (`onChange`); el estado vive en
  * quien lo pinta (`PaymentView`) porque el botón "Realizar pedido" lo necesita.

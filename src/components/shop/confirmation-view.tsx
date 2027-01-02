@@ -45,6 +45,7 @@ export interface ConfirmationShippingType {
     maxDeliveryDays: number | null;
 }
 
+/** Propiedades de `ConfirmationView`. */
 interface ConfirmationViewProps {
     /** Qué se muestra: un pedido hecho o el rechazo (la página ya redirige lo inválido). */
     target: Exclude<ConfirmationTarget, { kind: 'invalid' }>;

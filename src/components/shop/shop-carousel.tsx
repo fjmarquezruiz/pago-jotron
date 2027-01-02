@@ -13,6 +13,7 @@ import {
 import { IconButton } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
+/** Propiedades de `ShopCarousel`. */
 export interface ShopCarouselProps {
     /** Título de la sección (un `h2`). */
     title: string;
@@ -59,6 +60,7 @@ function useScrollEdges(ref: React.RefObject<HTMLElement>): ScrollEdges {
         const element = ref.current;
         if (!element) return;
 
+        /** Actualiza qué flechas del carrusel se pueden usar. */
         const update = () => {
             const maxScroll = element.scrollWidth - element.clientWidth;
             const next = {

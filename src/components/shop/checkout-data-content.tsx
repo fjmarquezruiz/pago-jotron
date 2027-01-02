@@ -48,8 +48,10 @@ const PROFILE_API_FIELDS = {
     idCard: 'idCard',
 } as const;
 
+/** Aviso cuando no hay conexión con el servidor. */
 const CONNECTION_ERROR =
     'No se ha podido conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.';
+/** Aviso cuando el formulario tiene errores. */
 const VALIDATION_BANNER = 'Corrige los errores de abajo para continuar.';
 
 /** El contacto es lo único que valida el formulario: las direcciones se validan en su modal. */
@@ -78,6 +80,7 @@ async function readJson(response: Response): Promise<Record<string, unknown> | n
     return typeof body === 'object' && body !== null ? (body as Record<string, unknown>) : null;
 }
 
+/** Propiedades de `CheckoutDataContent`. */
 interface CheckoutDataContentProps {
     /** Datos de contacto de la cuenta (`GET /api/cuenta/perfil`). */
     profile: CheckoutProfile;
@@ -270,6 +273,7 @@ export function CheckoutDataContent({
         return false;
     }
 
+    /** Continúa al pago si todo está correcto. */
     async function onValid(values: DatosFormValues) {
         if (Object.keys(problems).length > 0) {
             // Los campos están bien pero falta elegir algo: el foco va a lo primero que falta.
@@ -301,6 +305,7 @@ export function CheckoutDataContent({
         }
     }
 
+    /** Envía el formulario evitando dobles envíos. */
     function onSubmit(event: React.FormEvent<HTMLFormElement>) {
         if (saving) {
             event.preventDefault();

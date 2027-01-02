@@ -4,6 +4,7 @@ import type { OrderStatus } from '@/lib/orders/status';
 import { adminCancellationLabel, adminStepperProgress } from '@/lib/admin/orders';
 import { cancellationLabel, stepperProgress, type PaymentMethod } from '@/lib/orders/status-ui';
 
+/** Propiedades de `OrderStepper`. */
 interface OrderStepperProps {
     /** Estado actual del pedido. */
     status: OrderStatus;
@@ -51,6 +52,7 @@ export function OrderStepper({
 }: OrderStepperProps) {
     const base = stepperProgress({ status, blockedFrom, paymentMethod });
     const { steps, current, errorStep } = admin ? adminStepperProgress(base, status) : base;
+    /** Stepper del estado del pedido en la orientación indicada. */
     const stepper = (orientation: 'horizontal' | 'vertical') => (
         <Stepper
             aria-label="Estado del pedido"

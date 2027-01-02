@@ -2,9 +2,9 @@ import { CheckoutSteps } from '@/components/shop/checkout-steps';
 import { Skeleton } from '@/components/ui/skeleton';
 
 /**
- * Esqueleto de Pago mientras se recuperan las elecciones del checkout, el carrito y las
- * direcciones (y mientras se redirige si falta algo, para que no haya parpadeo): los pasos, el
- * título, el selector de método, dos bloques y el resumen, con las medidas de la página real.
+ * Esqueleto de Pago mientras se recuperan las elecciones del checkout, el carrito y las direcciones
+ * (y mientras se redirige si falta algo, para que no haya parpadeo). Pinta los pasos, el título, el
+ * selector de método, dos bloques y el resumen, con las medidas de la página real.
  *
  * @example
  * if (!ready) return <PaymentSkeleton />;

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { CartLine } from '@/lib/db/queries';
 
+/** Estado de la carga de las líneas del carrito. */
 export type CartLinesStatus = 'loading' | 'ready' | 'error';
 
 /**
@@ -71,6 +72,7 @@ export function useCartLines(variantIds: readonly number[], onLoaded: (lines: Ca
         return () => controller.abort();
     }, [key, attempt]);
 
+    /** Vuelve a pedir las líneas. */
     const retry = useCallback(() => setAttempt((current) => current + 1), []);
     return { lines, status, retry };
 }

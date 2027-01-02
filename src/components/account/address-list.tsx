@@ -22,6 +22,7 @@ import { deleteAddressRequest } from '@/lib/account/address-form';
 import { formatCityLine, formatPhone, formatStreetLine } from '@/lib/checkout/address';
 import type { UserAddress } from '@/lib/db/queries';
 
+/** Propiedades de `AddressList`. */
 interface AddressListProps {
     /** Direcciones vigentes de la cuenta. */
     addresses: readonly UserAddress[];
@@ -47,11 +48,13 @@ export function AddressList({ addresses, recipientName, defaultPhone }: AddressL
     const [toDelete, setToDelete] = useState<UserAddress | null>(null);
     const [deleting, setDeleting] = useState(false);
 
+    /** Abre el diálogo para crear una dirección o editar la indicada. */
     function openDialog(address: UserAddress | null) {
         setEditing(address);
         setDialogOpen(true);
     }
 
+    /** Borra la dirección elegida. */
     async function confirmDelete(event: React.MouseEvent) {
         // Radix cierra el diálogo al pulsar la acción: se cierra solo cuando acaba.
         event.preventDefault();

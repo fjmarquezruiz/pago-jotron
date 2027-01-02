@@ -1,5 +1,6 @@
 import { Alert } from '@/components/ui/alert';
 
+/** Propiedades de `CartNotices`. */
 interface CartNoticesProps {
     /** Qué se ha cambiado en el carrito y por qué (`describeChanges`). */
     messages: readonly string[];

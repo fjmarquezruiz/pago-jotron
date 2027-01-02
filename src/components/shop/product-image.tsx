@@ -1,6 +1,7 @@
 import { ProductPlaceholder } from '@/components/shop/product-placeholder';
 import { CloudinaryImage } from '@/components/ui/cloudinary-image';
 
+/** Propiedades de `ProductImage`. */
 interface ProductImageProps {
     /** `public_id` de la foto en Cloudinary (`products.image`). Sin él, se pinta la silueta. */
     src: string | null;

@@ -5,6 +5,7 @@ import { OrderHistoryEmpty } from './order-history-empty';
 import { OrderHistoryPagination } from './order-history-pagination';
 import { OrderHistoryTable, type OrderHistoryRow } from './order-history-table';
 
+/** Renderiza a HTML. */
 const html = (node: React.ReactElement) => renderToStaticMarkup(node);
 
 const rows: OrderHistoryRow[] = [
@@ -43,6 +44,7 @@ describe('OrderHistoryTable', () => {
 });
 
 describe('OrderHistoryPagination', () => {
+    /** HTML de la paginación con las props indicadas. */
     const pagination = (props: Partial<React.ComponentProps<typeof OrderHistoryPagination>> = {}) =>
         html(
             createElement(OrderHistoryPagination, {

@@ -20,6 +20,7 @@ export function ForgotPasswordForm() {
         formState: { errors, isSubmitting },
     } = useForm<ForgotPasswordInput>({ resolver: zodResolver(forgotPasswordSchema) });
 
+    /** Pide el correo para recuperar la contraseña. */
     async function onSubmit(data: ForgotPasswordInput) {
         setError(null);
         const response = await fetch('/api/auth/recuperar', {

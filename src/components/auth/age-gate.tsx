@@ -40,6 +40,7 @@ export function AgeGate({ callbackUrl }: { callbackUrl: string }) {
         if (isMinor) minorHeadingRef.current?.focus();
     }, [isMinor]);
 
+    /** Comprueba la edad en el servidor y sigue si es mayor. */
     async function onSubmit(data: AgeGateFormInput) {
         setFormError(null);
         const birthDate = toBirthDate(data.birthDay, data.birthMonth, data.birthYear);

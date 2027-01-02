@@ -11,6 +11,7 @@ import {
 import { getPageWindow } from '@/lib/catalog/pagination';
 import { orderHistoryHref, type HistoryFilters } from '@/lib/orders/history-view';
 
+/** Propiedades de `OrderHistoryPagination`. */
 interface OrderHistoryPaginationProps {
     /** Texto del pie: `Mostrando 1–10 de 142` (`historyRangeText`). */
     summary: string;

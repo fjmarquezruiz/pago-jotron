@@ -1,6 +1,7 @@
 import { buildSpecRows } from '@/lib/catalog/spec-sheet';
 import type { ProductDetail } from '@/lib/db/queries';
 
+/** Propiedades de `ProductSpecSheet`. */
 interface ProductSpecSheetProps {
     /** Producto cargado con `getProductBySlug`. */
     product: ProductDetail;

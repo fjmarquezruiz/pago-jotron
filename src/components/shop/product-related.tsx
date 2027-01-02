@@ -5,6 +5,7 @@ import { getRelatedProducts, type ProductDetail } from '@/lib/db/queries';
 /** Cuántos productos recomienda la ficha. */
 const RELATED_COUNT = 4;
 
+/** Propiedades de `ProductRelated`. */
 interface ProductRelatedProps {
     /** Producto de la ficha: de él salen su id, su bodega y su tipología. */
     product: Pick<ProductDetail, 'id' | 'wineryId' | 'typologyId'>;
