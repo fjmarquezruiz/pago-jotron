@@ -27,6 +27,7 @@ import {
  */
 const HOLDER = 'Pago de Jotrón S.L.';
 
+/** Fila de pedido que se lee de la base de datos para comprobar el checkout. */
 interface OrderRow {
     order_id: number;
     status: string;

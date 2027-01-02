@@ -15,6 +15,7 @@ const MINOR_YEAR = String(new Date().getFullYear() - 10);
 
 /** Marca de esta ejecución, para que sus cuentas no choquen con las de otra. */
 const RUN = Date.now();
+/** Correo de prueba único para cada ejecución. */
 const email = (name: string) => `e2e-${name}-${RUN}@example.com`;
 
 /** Cuántas cuentas hay con ese correo. */
@@ -107,6 +108,7 @@ test.describe('Registro (RF2)', () => {
         await page.getByRole('checkbox', { name: /He leído y acepto/ }).check();
     }
 
+    /** Envía el formulario de registro. */
     const submit = () => page.getByRole('button', { name: 'Crear cuenta' }).click();
 
     /** `POST /api/auth/registro` con datos válidos salvo lo que se cambie. */

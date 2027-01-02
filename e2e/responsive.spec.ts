@@ -27,6 +27,7 @@ async function measure(page: Page): Promise<Overflow | null> {
         const root = document.documentElement;
         if (root.scrollWidth <= window.innerWidth) return null;
 
+        /** Dice si un contenedor recorta el elemento, así que no desborda la página. */
         const clipped = (element: Element, right: number): boolean => {
             for (let parent = element.parentElement; parent; parent = parent.parentElement) {
                 const style = getComputedStyle(parent);

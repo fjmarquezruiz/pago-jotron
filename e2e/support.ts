@@ -23,6 +23,7 @@ export const TEST_USER = { email: 'user@jotron.com', password: 'Cliente1234' };
 
 /** Cuentas del panel del seed. */
 export const ADMIN_USER = { email: 'admin@jotron.com', password: 'Admin1234' };
+/** Credenciales del editor que crea el seed. */
 export const EDITOR_USER = { email: 'editor@jotron.com', password: 'Editor1234' };
 
 /** Correo y contraseña de una cuenta. */
@@ -189,6 +190,7 @@ function env(name: string): string {
     return value;
 }
 
+/** Conexión compartida con la base de datos; se crea en el primer uso. */
 let pool: mysql.Pool | undefined;
 
 /** Ejecuta una consulta SQL contra la BD local y devuelve las filas. */
@@ -215,6 +217,7 @@ const CANCELLABLE: string[] = [
     'requires_capture',
 ];
 
+/** Cliente de Stripe compartido; se crea en el primer uso. */
 let stripeClient: Stripe | undefined;
 
 /** SDK de Stripe de servidor con la clave de PRUEBA de `.env.local`. */
@@ -260,9 +263,10 @@ export async function snapshotCheckout(): Promise<CheckoutSnapshot> {
 }
 
 /**
- * Deja la BD y Stripe como estaban: devuelve el dinero de los cobros (o cancela las reservas),
- * borra los pedidos y direcciones que creó el test, restaura stock y perfil, vacía el carrito del
- * cliente de prueba y, si `orders`/`addresses` quedan vacías, reinicia su `AUTO_INCREMENT`.
+ * Deja la BD y Stripe como estaban: devuelve el dinero de los cobros (o cancela las reservas) y
+ * borra los pedidos y direcciones que creó el test. También restaura stock y perfil, vacía el
+ * carrito del cliente de prueba y, si `orders`/`addresses` quedan vacías, reinicia su
+ * `AUTO_INCREMENT`.
  */
 export async function restoreCheckout(before: CheckoutSnapshot): Promise<void> {
     const client = stripe();

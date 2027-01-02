@@ -20,6 +20,7 @@ const MIN_SIDE = 44;
 /** Anchos en los que se miden las áreas táctiles (móvil). */
 const TOUCH_WIDTHS: readonly number[] = [360, 480];
 
+/** Carpeta donde se guardan las capturas del informe responsive. */
 const OUT = path.join(process.cwd(), 'capturas', 'a12');
 
 /** Un control pequeño. */
@@ -116,6 +117,7 @@ interface Row extends SmallControl {
     viewport: number;
 }
 
+/** Resultados que se van acumulando para el informe. */
 const rows: Row[] = [];
 
 test.afterAll(async () => {

@@ -36,6 +36,7 @@ export const HEIGHT = 900;
 /** Quién mira la página. */
 export type Session = 'anonimo' | 'cliente' | 'admin';
 
+/** Sesiones con las que se recorren las páginas. */
 export const SESSIONS: readonly Session[] = ['anonimo', 'cliente', 'admin'];
 
 /** Una página que se mide. */

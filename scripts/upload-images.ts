@@ -22,20 +22,26 @@ import path from 'node:path';
 import { v2 as cloudinary, type UploadApiResponse } from 'cloudinary';
 import { slugify } from '@/lib/utils';
 
+/** Carpeta de Cloudinary donde se suben las fotos de producto. */
 const DEFAULT_CLOUDINARY_FOLDER = 'pago-jotron/productos';
+/** Carpeta local de la que se leen las fotos. */
 const DEFAULT_SOURCE_DIR = 'public/images/productos';
+/** Extensiones de imagen admitidas. */
 const IMAGE_EXTENSIONS = new Set(['.jpg', '.jpeg', '.png', '.webp', '.avif', '.gif']);
+/** Variables de entorno sin las que no se puede subir nada. */
 const REQUIRED_ENV = [
     'NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME',
     'CLOUDINARY_API_KEY',
     'CLOUDINARY_API_SECRET',
 ] as const;
 
+/** Imagen subida correctamente. */
 interface ImageResult {
     file: string;
     publicId: string;
 }
 
+/** Imagen que no se ha podido subir. */
 interface FailedImage {
     file: string;
     reason: string;

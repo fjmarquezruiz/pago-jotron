@@ -3,6 +3,7 @@ import { defineConfig } from 'drizzle-kit';
 
 config({ path: '.env.local' });
 
+/** URL de la base de datos, troceada para pasarle cada dato a Drizzle Kit. */
 const url = new URL(process.env.DATABASE_URL!);
 
 export default defineConfig({
