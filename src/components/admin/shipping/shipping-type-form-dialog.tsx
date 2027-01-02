@@ -25,6 +25,7 @@ import { valueRequest } from '@/lib/admin/value-request';
 import type { AdminShippingTypeRow } from '@/lib/db/admin-shipping';
 import { parseShippingForm, type ShippingFormValues } from '@/lib/validations/admin-shipping';
 
+/** Propiedades de `ShippingTypeFormDialog`. */
 export interface ShippingTypeFormDialogProps {
     /** El tipo de envío que se edita; sin él, alta de uno nuevo. */
     shippingType?: AdminShippingTypeRow;
@@ -63,11 +64,12 @@ const resolver: Resolver<ShippingFormValues> = async (values) => {
 
 /**
  * Modal de alta y edición de un tipo de envío (Figma: shipping-type-create-modal; CU13). Nombre,
- * precio (IVA incluido, opcional: vacío es envío gratis), plazos mínimo y máximo en días (opcionales)
- * y el interruptor de Estado, que abre un modal de confirmación y aplica el cambio en el acto (nunca
- * se borran: los pedidos los referencian; en un tipo nuevo solo elige cómo nace). Guarda con `POST /api/admin/envios` o `PATCH /api/admin/envios/[id]` y
- * refresca el listado. Un nombre repetido (409) se pinta en el campo; no poder desactivar el último
- * activo, en el interruptor.
+ * precio (IVA incluido, opcional: vacío es envío gratis), plazos mínimo y máximo en días
+ * (opcionales) y el interruptor de Estado, que abre un modal de confirmación y aplica el cambio en
+ * el acto. Los tipos nunca se borran porque los pedidos los referencian. En un tipo nuevo, el
+ * interruptor solo elige cómo nace. Guarda con `POST /api/admin/envios` o `PATCH
+ * /api/admin/envios/[id]` y refresca el listado. Un nombre repetido (409) se pinta en el campo; no
+ * poder desactivar el último activo, en el interruptor.
  *
  * @param props - El tipo de envío que se edita (opcional) y cómo cerrar.
  */
@@ -98,6 +100,7 @@ export function ShippingTypeFormDialog({ shippingType, onClose }: ShippingTypeFo
 
     const changeStatus = useShippingStatusChange((isBlocked) => setValue('isActive', !isBlocked));
 
+    /** Crea o actualiza el tipo de envío. */
     const save = async (values: ShippingFormValues) => {
         if (saving) return;
         const parsed = parseShippingForm(values);

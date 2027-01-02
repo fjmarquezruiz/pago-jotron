@@ -9,6 +9,7 @@ vi.mock('@/lib/admin/denomination-service', () => ({
 
 import { POST } from './route';
 
+/** Envía el alta de una denominación. */
 const post = (body: unknown) =>
     POST(
         new Request('http://localhost/api/admin/denominaciones', {

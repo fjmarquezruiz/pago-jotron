@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { Wine } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
+/** Propiedades de `StateBox`. */
 interface StateBoxProps {
     icon?: React.ReactNode;
     title: string;

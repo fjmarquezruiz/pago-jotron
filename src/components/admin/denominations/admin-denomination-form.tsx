@@ -54,6 +54,7 @@ export interface DenominationRelatedWineries {
     pageSize: number;
 }
 
+/** Propiedades de `AdminDenominationForm`. */
 export interface AdminDenominationFormProps {
     /** La denominación que se edita (`getAdminDenomination`); sin ella es el alta. */
     data?: AdminDenomination;
@@ -113,6 +114,7 @@ export function AdminDenominationForm({
         defaultValues: denomination ? toFormValues(denomination) : EMPTY_DENOMINATION_FORM,
     });
 
+    /** Crea o actualiza la denominación. */
     async function save(values: DenominationInput) {
         const outcome = denomination
             ? await denominationRequest(
@@ -154,6 +156,7 @@ export function AdminDenominationForm({
 
     const setBlocked = useDenominationSalesChange();
 
+    /** Borra la denominación. */
     async function remove() {
         if (!denomination || deleting) return;
         setDeleting(true);

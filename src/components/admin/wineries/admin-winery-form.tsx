@@ -49,6 +49,7 @@ import {
     type WineryInput,
 } from '@/lib/validations/admin-wineries';
 
+/** Propiedades de `AdminWineryForm`. */
 export interface AdminWineryFormProps {
     /** La bodega que se edita (`getAdminWinery`); sin ella es el alta. */
     data?: AdminWinery;
@@ -138,6 +139,7 @@ export function AdminWineryForm({ data, canBlock = false }: AdminWineryFormProps
 
     const phone = watch('phone');
 
+    /** Crea o actualiza la bodega. */
     async function save(values: WineryInput) {
         const outcome = winery
             ? await wineryRequest(`/api/admin/bodegas/${winery.id}`, 'PATCH', values)
@@ -170,6 +172,7 @@ export function AdminWineryForm({ data, canBlock = false }: AdminWineryFormProps
 
     const setBlocked = useWinerySalesChange();
 
+    /** Borra la bodega. */
     async function remove() {
         if (!winery || deleting) return;
         setDeleting(true);

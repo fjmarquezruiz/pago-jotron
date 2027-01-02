@@ -9,6 +9,7 @@ vi.mock('@/lib/admin/denomination-service', () => ({
 
 import { PATCH } from './route';
 
+/** Bloquea o reactiva las ventas de una denominación. */
 const patch = (id: string, body: unknown) =>
     PATCH(
         new Request(`http://localhost/api/admin/denominaciones/${id}/ventas`, {

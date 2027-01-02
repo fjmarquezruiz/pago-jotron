@@ -27,8 +27,10 @@ import { formatEuros } from '@/lib/utils';
  * @param props.rows - Los pedidos de la página (`getAdminOrdersPage`).
  */
 export function AdminOrdersTable({ rows }: { rows: AdminOrdersPage['items'] }) {
+    /** Nombre que se muestra del cliente del pedido. */
     const customer = (row: AdminOrdersPage['items'][number]) =>
         customerLabel(row.customerName, row.customerLastName, row.customerEmail);
+    /** Solo los pedidos entregados con número de factura la tienen descargable. */
     const hasInvoice = (row: AdminOrdersPage['items'][number]) =>
         row.status === ORDER_STATUS.DELIVERED && row.invoiceNumber !== null;
     const hasMenus = rows.some(hasInvoice);

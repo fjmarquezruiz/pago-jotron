@@ -23,15 +23,16 @@ import {
 import { valueRequest } from '@/lib/admin/value-request';
 import type { AdminTypologyRow } from '@/lib/db/admin-typologies';
 
+/** Diálogo abierto en la vista de tipologías. */
 type Dialog =
     { kind: 'form'; typology?: AdminTypologyRow } | { kind: 'delete'; typology: AdminTypologyRow };
 
 /**
  * Contenido del listado de tipologías (Figma: typologies-list; CU9): la barra de filtros, la tabla
  * (ID, nombre, tipo de producto, nº de productos, orden en filtros e IVA) con el nombre, que abre
- * el modal de edición; en las tipologías que ningún producto usa, el menú ⋯ con «Editar» y
- * «Eliminar», y en las demás un botón con el icono de Editar; y el pie. Los
- * modales de alta, edición y baja viven aquí.
+ * el modal de edición. En las tipologías que ningún producto usa, el menú ⋯ con «Editar» y
+ * «Eliminar», y en las demás un botón con el icono de Editar. Al final, el pie. Los modales de
+ * alta, edición y baja viven aquí.
  *
  * El diseño no tiene estado vacío ni modal propios: se usan el estado vacío común del panel y el
  * marco del modal de uvas.
@@ -55,8 +56,10 @@ export function TypologiesView({
     const router = useRouter();
     const [dialog, setDialog] = useState<Dialog | null>(null);
     const [busy, setBusy] = useState(false);
+    /** Cierra el diálogo. */
     const close = () => setDialog(null);
 
+    /** Borra la tipología confirmada. */
     const remove = async (typology: AdminTypologyRow) => {
         if (busy) return;
         setBusy(true);

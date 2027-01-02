@@ -27,9 +27,10 @@ export interface AdminOrderCustomer {
 
 /**
  * Detalle de un pedido en el panel (Figma: admin-order-detail, admin-order-pending-payment y
- * admin-order-blocked; CU11): migas, título con la frase de estado y los botones, el seguimiento, las
- * líneas a la izquierda y a la derecha el resumen, el cliente, la dirección y el pago; al final una
- * línea y los mismos botones. Sin número de seguimiento ni datos de la tarjeta: no se guardan.
+ * admin-order-blocked; CU11): migas, título con la frase de estado y los botones, el seguimiento,
+ * las líneas a la izquierda y a la derecha el resumen, el cliente, la dirección y el pago. Al
+ * final, una línea y los mismos botones. Sin número de seguimiento ni datos de la tarjeta: no se
+ * guardan.
  *
  * @param props.detail - El pedido (`buildOrderDetail`).
  * @param props.customer - Su cliente.

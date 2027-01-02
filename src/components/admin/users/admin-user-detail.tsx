@@ -48,11 +48,11 @@ function streetLine(a: AdminUser['addresses'][number]): string {
 }
 
 /**
- * Ficha de un usuario en el panel (Figma: user-detail y user-detail (2); CU12), en solo lectura:
- * migas, nombre con su rol y los controles de cambiar rol y de Estado (interruptor con modal); debajo, la
- * información personal (con el total de pedidos y el gasto si los hay), las direcciones guardadas y
- * el historial de pedidos. Sin "Editar", "Eliminar" ni "Añadir nuevo": el perfil y las direcciones
- * los edita cada cliente y las cuentas no se borran.
+ * Ficha de un usuario en el panel (Figma: user-detail y user-detail (2); CU12), en solo lectura.
+ * Tiene migas, nombre con su rol y los controles de cambiar rol y de Estado (interruptor con
+ * modal). Debajo, la información personal (con el total de pedidos y el gasto si los hay), las
+ * direcciones guardadas y el historial de pedidos. Sin "Editar", "Eliminar" ni "Añadir nuevo": el
+ * perfil y las direcciones los edita cada cliente y las cuentas no se borran.
  *
  * @param props.data - La ficha (`getAdminUser`).
  * @param props.now - Reloj, para "hace N días".

@@ -10,6 +10,7 @@ vi.mock('@/lib/orders/change-status', () => ({
 
 import { PATCH } from './route';
 
+/** Envía un cambio de estado del pedido. */
 const patch = (id: string, body: unknown) =>
     PATCH(
         new Request(`http://localhost/api/admin/pedidos/${id}/estado`, {

@@ -51,6 +51,7 @@ export function GrapeDetail({ grape, wines }: { grape: AdminGrapeRow; wines: Gra
     });
     const deletable = canDeleteGrape(grape.wineCount);
 
+    /** Guarda los cambios de la variedad. */
     const save = async (values: GrapeInput) => {
         if (saving) return;
         setSaving(true);
@@ -70,6 +71,7 @@ export function GrapeDetail({ grape, wines }: { grape: AdminGrapeRow; wines: Gra
         }
     };
 
+    /** Borra la variedad. */
     const remove = async () => {
         if (saving) return;
         setSaving(true);

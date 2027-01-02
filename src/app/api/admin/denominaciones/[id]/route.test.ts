@@ -11,6 +11,7 @@ vi.mock('@/lib/admin/denomination-service', () => ({
 
 import { DELETE, PATCH } from './route';
 
+/** Llama al handler con el id de la ruta. */
 const call = (handler: typeof PATCH, id: string, body?: unknown) =>
     handler(
         new Request(`http://localhost/api/admin/denominaciones/${id}`, {

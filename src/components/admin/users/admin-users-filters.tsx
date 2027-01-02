@@ -31,10 +31,10 @@ const ALL = 'todos';
 
 /**
  * Barra de filtros del listado de usuarios (Figma: FilterBar de users-list): "Filtros activos:" con
- * un chip por filtro y "Limpiar todo" a la izquierda; a la derecha, "Filtrar" (popover con rol y
- * estado) y la lupa, que se cambia por un campo "Nombre o correo" en el mismo hueco, como en pedidos.
- * Todo viaja en la URL y al aplicar se vuelve a la página 1. Sin "Nuevo usuario": crear usuarios
- * queda fuera del MVP1 (el cliente se registra solo).
+ * un chip por filtro y "Limpiar todo" a la izquierda. A la derecha, "Filtrar" (popover con rol y
+ * estado) y la lupa, que se cambia por un campo "Nombre o correo" en el mismo hueco, como en
+ * pedidos. Todo viaja en la URL y al aplicar se vuelve a la página 1. Sin "Nuevo usuario": crear
+ * usuarios queda fuera del MVP1 (el cliente se registra solo).
  *
  * @param props.filters - Filtros vigentes, ya saneados (`parseAdminUserParams`).
  */
@@ -51,6 +51,7 @@ export function AdminUsersFilters({ filters }: { filters: AdminUserFilters }) {
     const size = searching ? 'sm' : 'xs';
     const textSize = searching ? 'text-sm' : 'text-xs';
 
+    /** Lleva los filtros elegidos a la URL. */
     const apply = (event: React.FormEvent) => {
         event.preventDefault();
         setOpen(false);
@@ -63,12 +64,13 @@ export function AdminUsersFilters({ filters }: { filters: AdminUserFilters }) {
         );
     };
 
+    /** Busca por el texto escrito. */
     const search = (text: string) => {
         const q = text.trim();
         router.push(adminUsersHref({ ...filters, q: q || undefined }));
     };
 
-    // Al abrir se parte de lo que dice la URL, no de lo que se eligió y no se aplicó.
+    /** Al abrir se parte de lo que dice la URL, no de lo que se eligió y no se aplicó. */
     const onOpenChange = (next: boolean) => {
         if (next) {
             setRole(filters.role ?? ALL);

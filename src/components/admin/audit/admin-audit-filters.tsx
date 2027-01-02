@@ -29,7 +29,7 @@ const ALL = 'todos';
 
 /**
  * Barra de filtros del registro de actividad (Figma: FilterBar de admin-activity-log): «Filtros
- * activos:» con los chips de fechas y usuarios y «Limpiar todo», y a la derecha «Filtrar» (popover
+ * activos:» con los chips de fechas y usuarios y «Limpiar todo». A la derecha, «Filtrar» (popover
  * con fechas, usuario y tipo) y la lupa, que busca en la acción y en el detalle. Todo viaja en la
  * URL y al aplicar se vuelve a la página 1. Sin «Exportar CSV»: fuera del MVP1.
  *
@@ -54,6 +54,7 @@ export function AdminAuditFilters({
     const userName = users.find((item) => item.id === filters.userId);
     const labels = adminAuditFilterLabels(filters, userName ? userFullName(userName) : undefined);
 
+    /** Devuelve los campos a lo que dice la URL. */
     const reset = () => {
         setFrom(filters.from ?? '');
         setTo(filters.to ?? '');

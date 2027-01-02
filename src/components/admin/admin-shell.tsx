@@ -4,7 +4,7 @@ import type { Role } from '@/types/auth';
 
 /**
  * Marco del panel de administración (Figma: admin-*): el menú lateral de 256 px a la izquierda,
- * fijo al desplazarse, y el contenido a su derecha, con relleno de 56 px a los lados, 40 arriba y
+ * fijo al desplazarse. El contenido va a su derecha, con relleno de 56 px a los lados, 40 arriba y
  * 80 abajo, y un ancho máximo de 1344 px. Por debajo de `lg` el menú pasa a un drawer (barra
  * superior). Lo monta `src/app/admin/(panel)/layout.tsx`.
  *

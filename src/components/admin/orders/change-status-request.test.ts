@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { changeStatusRequest } from './change-status-request';
 
+/** Simula la respuesta del servidor. */
 const reply = (status: number, body: unknown) =>
     vi.fn().mockResolvedValue({ ok: status < 400, status, json: async () => body });
 

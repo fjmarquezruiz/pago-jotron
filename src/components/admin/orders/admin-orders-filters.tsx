@@ -52,6 +52,7 @@ export function AdminOrdersFilters({ filters }: { filters: AdminOrderFilters }) 
     // Con la búsqueda abierta toda la barra pasa a la escala `sm` (Figma: wineries-list-search-open).
     const size = searching ? 'sm' : 'xs';
 
+    /** Lleva los filtros elegidos a la URL. */
     const apply = (event: React.FormEvent) => {
         event.preventDefault();
         if (invertedRange) return;
@@ -66,12 +67,13 @@ export function AdminOrdersFilters({ filters }: { filters: AdminOrderFilters }) 
         );
     };
 
+    /** Busca por el texto escrito. */
     const search = (text: string) => {
         const q = text.trim();
         router.push(adminOrdersHref({ ...filters, q: q || undefined }));
     };
 
-    // Al abrir se parte de lo que dice la URL, no de lo que se tecleó y no se aplicó.
+    /** Al abrir se parte de lo que dice la URL, no de lo que se tecleó y no se aplicó. */
     const onOpenChange = (next: boolean) => {
         if (next) {
             setStatus(filters.status ?? ALL);

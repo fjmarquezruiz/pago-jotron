@@ -10,6 +10,7 @@ import { toast } from '@/components/ui/toast';
 import { valueRequest } from '@/lib/admin/value-request';
 import { grapeSchema, type GrapeInput } from '@/lib/validations/admin-grapes';
 
+/** Propiedades de `GrapeFormDialog`. */
 export interface GrapeFormDialogProps {
     /** La uva que se edita; sin ella, alta de una nueva. */
     grape?: { id: number; name: string; color: GrapeInput['color'] };
@@ -40,6 +41,7 @@ export function GrapeFormDialog({ grape, onClose }: GrapeFormDialogProps) {
         defaultValues: grape ? { name: grape.name, color: grape.color } : { name: '' },
     });
 
+    /** Crea o actualiza la variedad. */
     const save = async (values: GrapeInput) => {
         if (saving) return;
         setSaving(true);

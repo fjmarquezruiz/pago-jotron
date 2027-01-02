@@ -15,6 +15,7 @@ export interface AdminFilterChip {
     variant?: 'solid' | 'outline';
 }
 
+/** Propiedades de `AdminListFilters`. */
 export interface AdminListFiltersProps {
     /** Chips de los filtros vigentes, tal como se leen de la URL (Figma: «Estado: todos»). */
     chips: AdminFilterChip[];
@@ -69,6 +70,7 @@ export function AdminListFilters({
     const size = searching ? 'sm' : 'xs';
     const textSize = searching ? 'text-sm' : 'text-xs';
 
+    /** Lanza la búsqueda sin espacios sobrantes. */
     const search = (value: string) => onSearch(value.trim());
 
     return (

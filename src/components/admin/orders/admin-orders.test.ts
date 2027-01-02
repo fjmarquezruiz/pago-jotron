@@ -11,6 +11,7 @@ import { AdminOrderDetail } from './admin-order-detail';
 import { AdminOrdersFilters } from './admin-orders-filters';
 import { AdminOrdersTable } from './admin-orders-table';
 
+/** Fila de pedido de prueba. */
 const row = (id: number, status: string, invoiceNumber: string | null = null) => ({
     id,
     createdAt: '2026-10-15 09:00:00',
@@ -62,6 +63,7 @@ describe('AdminOrdersFilters', () => {
     });
 });
 
+/** Detalle de pedido de prueba. */
 const detail = (overrides: Partial<OrderDetail> = {}): OrderDetail => ({
     id: 4521,
     number: 'PJ-4521',
@@ -117,6 +119,7 @@ const actions: AdminOrderActionsProps = {
     invoiceHref: null,
 };
 const customer = { label: 'Lucía Fernández', email: 'lucia@x.es', phone: '+34 600 123 456' };
+/** Renderiza el detalle de pedido a HTML. */
 const render = (d: OrderDetail, a = actions) =>
     renderToStaticMarkup(createElement(AdminOrderDetail, { detail: d, customer, actions: a }));
 

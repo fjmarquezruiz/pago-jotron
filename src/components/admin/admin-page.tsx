@@ -16,6 +16,7 @@ export interface AdminCrumb {
     href?: string;
 }
 
+/** Propiedades de `AdminPage`. */
 interface AdminPageProps {
     /** Migas tras «Pago de Jotrón» (que se añade solo); la última no lleva `href`. */
     breadcrumb: AdminCrumb[];

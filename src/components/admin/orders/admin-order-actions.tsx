@@ -48,6 +48,7 @@ function useStatusChange(orderId: number) {
     const [open, setOpen] = useState(false);
     const [busy, setBusy] = useState(false);
 
+    /** Cambia el estado del pedido y avisa del resultado. */
     async function run(to: OrderStatus, cancellationTypeId?: number) {
         if (busy) return;
         setBusy(true);
@@ -67,6 +68,7 @@ function useStatusChange(orderId: number) {
     return { open, setOpen, busy, run };
 }
 
+/** Diálogo para confirmar el cambio de estado. */
 function ChangeStatusDialog({
     orderId,
     orderNumber,
@@ -112,6 +114,7 @@ function ChangeStatusDialog({
     );
 }
 
+/** Diálogo para anular el pedido con su motivo. */
 function CancelDialog({
     orderId,
     orderNumber,

@@ -14,6 +14,7 @@ vi.mock('@/lib/admin/shipping-types-service', () => ({
 import { POST } from './route';
 import { PATCH } from './[id]/route';
 
+/** Crea la petición al API de envíos. */
 const send = (method: string, body?: unknown) =>
     new Request('http://localhost/api/admin/envios', {
         method,

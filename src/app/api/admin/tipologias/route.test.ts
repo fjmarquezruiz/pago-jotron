@@ -16,6 +16,7 @@ vi.mock('@/lib/admin/typologies-service', () => ({
 import { POST } from './route';
 import { DELETE, PATCH } from './[id]/route';
 
+/** Crea la petición al API de tipologías. */
 const send = (method: string, body?: unknown) =>
     new Request('http://localhost/api/admin/tipologias', {
         method,

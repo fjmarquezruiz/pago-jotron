@@ -50,6 +50,7 @@ const OPTIONAL_LABEL = 'w-full [&>span]:ml-auto';
 /** Texto de «sin elegir» de los selectores (Figma: «Seleccionar una opción»). */
 const CHOOSE = 'Seleccionar una opción';
 
+/** Propiedades de `ProductForm`. */
 export interface ProductFormProps {
     /** Bodegas, D.O., tipologías y uvas entre las que se elige. */
     options: AdminProductOptions;
@@ -59,9 +60,9 @@ export interface ProductFormProps {
 
 /**
  * Formulario de producto, único para crear y editar y para vino y pasas (Figma: admin-product-edit
- * y catalogue-create - pasas): información básica (nombre, bodega, tipología con su IVA de solo
- * lectura, uvas con %, denominación de origen, añada, categorías, notas de vista, nariz y boca y
- * etiquetas de cata), descripción, maridaje, imagen, presentaciones con stock y, debajo, ficha
+ * y catalogue-create - pasas). Tiene información básica (nombre, bodega, tipología con su IVA de
+ * solo lectura, uvas con %, denominación de origen, añada, categorías, notas de vista, nariz y boca
+ * y etiquetas de cata), descripción, maridaje, imagen, presentaciones con stock y, debajo, ficha
  * técnica, datos clave y elaboración. Con una tipología de pasas solo se ven los campos de
  * catalogue-create - pasas (sin notas, etiquetas de cata, ficha técnica, datos clave ni
  * elaboración) y, al guardar, esos campos viajan vacíos.
@@ -102,6 +103,7 @@ export function ProductForm({ options, product }: ProductFormProps) {
     const name = watch('name');
     const isWine = typology?.productType !== 'Pasas';
 
+    /** Guarda el producto. Las pasas no llevan las secciones de vino. */
     async function save(values: ProductFormValues) {
         const outcome = await saveProductRequest(
             product?.id,

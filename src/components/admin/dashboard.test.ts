@@ -35,6 +35,7 @@ const data: DashboardData = {
     },
 };
 
+/** Renderiza el dashboard a HTML. */
 const html = (isAdmin: boolean, d: DashboardData = data) =>
     renderToStaticMarkup(createElement(AdminDashboard, { isAdmin, data: d, now: NOW }));
 

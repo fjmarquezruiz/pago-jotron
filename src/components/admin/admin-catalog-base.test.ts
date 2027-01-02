@@ -32,6 +32,7 @@ describe('AdminBox', () => {
 });
 
 describe('AdminFormPage', () => {
+    /** Renderiza el componente a HTML. */
     const render = (props = {}) =>
         renderToStaticMarkup(
             createElement(
@@ -62,6 +63,7 @@ describe('AdminFormPage', () => {
 });
 
 describe('AdminSalesToggle', () => {
+    /** Renderiza el componente a HTML. */
     const render = (isBlocked: boolean) =>
         renderToStaticMarkup(
             createElement(AdminSalesToggle, {
@@ -113,7 +115,9 @@ describe('rowMenuEntries', () => {
 });
 
 describe('AdminValuesTable: patrón de acciones', () => {
+    /** Fila mínima de prueba. */
     type Row = { id: number; name: string };
+    /** Renderiza el componente a HTML. */
     const render = (props: Record<string, unknown>) =>
         renderToStaticMarkup(
             createElement(AdminValuesTable<Row>, {
@@ -124,6 +128,7 @@ describe('AdminValuesTable: patrón de acciones', () => {
                 ...props,
             }),
         );
+    /** Enlace de edición de prueba. */
     const editHref = () => '/admin/bodegas/1';
 
     it('con dos acciones: menú ⋯ y el nombre enlazado, sin iconos sueltos', () => {
@@ -183,6 +188,7 @@ describe('AdminListFilters', () => {
 });
 
 describe('AdminValuesTable', () => {
+    /** Fila de prueba de la tabla. */
     interface Row {
         id: number;
         name: string;

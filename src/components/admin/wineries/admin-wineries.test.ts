@@ -47,6 +47,7 @@ describe('AdminWineriesFilters', () => {
     });
 });
 
+/** Bodega de prueba. */
 const data = (productCount: number, isBlocked = false): AdminWinery => ({
     winery: {
         id: 1,
@@ -113,6 +114,7 @@ describe('AdminWineryForm', () => {
 });
 
 describe('wineryRequest', () => {
+    /** Simula la respuesta del servidor. */
     const reply = (status: number, body: unknown) =>
         vi.fn(
             async () => new Response(JSON.stringify(body), { status }),

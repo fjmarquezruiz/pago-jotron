@@ -33,6 +33,7 @@ type Dialog = { shippingType?: AdminShippingTypeRow };
 export function ShippingTypesView({ rows }: { rows: AdminShippingTypeRow[] }) {
     const [dialog, setDialog] = useState<Dialog | null>(null);
     const changeStatus = useShippingStatusChange();
+    /** Cierra el diálogo. */
     const close = () => setDialog(null);
 
     const modal = dialog && (

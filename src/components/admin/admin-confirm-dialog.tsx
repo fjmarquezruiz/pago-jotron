@@ -8,6 +8,7 @@ import {
     AlertDialogDescription,
 } from '@/components/ui/alert-dialog';
 
+/** Propiedades de `AdminConfirmDialog`. */
 export interface AdminConfirmDialogProps {
     open: boolean;
     /** Se llama al cancelar, cerrar con la X o pulsar Esc (nunca mientras `busy`). */

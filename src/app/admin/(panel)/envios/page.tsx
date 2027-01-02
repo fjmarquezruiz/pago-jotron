@@ -21,6 +21,7 @@ export default async function AdminShippingTypesPageRoute() {
     const user = await getSessionUser();
     if (user === null || user.role !== 'Administrador') redirect('/acceso-denegado');
 
+    /** Envuelve el contenido con la cabecera de la página. */
     const frame = (children: React.ReactNode) => (
         <AdminPage
             breadcrumb={[{ label: 'Tipos de envío' }]}

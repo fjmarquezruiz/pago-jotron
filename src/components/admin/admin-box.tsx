@@ -2,8 +2,9 @@ import { cn } from '@/lib/utils';
 
 /**
  * Caja de un formulario del panel (Figma: AdminBox con _AdminBoxHeader de admin-form-template):
- * borde de 1 px, sin fondo, 24 px de relleno, 20 px entre cabecera y contenido, título de 18 px en
- * una cabecera de 32 px de alto y, si hace falta, un botón a la derecha (por ejemplo «Añadir»).
+ * borde de 1 px, sin fondo, 24 px de relleno, 20 px entre cabecera y contenido. El título es de 18
+ * px en una cabecera de 32 px de alto y, si hace falta, un botón a la derecha (por ejemplo
+ * «Añadir»).
  *
  * @param props.title - Título de la caja.
  * @param props.titleId - `id` del título, para el `aria-labelledby`.
