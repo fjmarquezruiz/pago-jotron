@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { LogOut } from 'lucide-react';
+import { CircleHelp, LogOut } from 'lucide-react';
 import { useSignOut } from '@/components/shop/use-sign-out';
 import { cn } from '@/lib/utils';
 import { ACCOUNT_ITEMS, type AccountSection } from './account-items';
@@ -15,7 +15,7 @@ const itemClass =
 /**
  * Menú de la cuenta, solo en escritorio (`lg`): en pantallas pequeñas esos enlaces van en el drawer de
  * la cabecera (`SiteHeader`). Datos personales, Historial de pedidos, Direcciones y Cerrar sesión (Figma:
- * Sidebar de account-*). El elemento de `current` va en `brand`; el resto, en `muted-foreground`.
+ * Sidebar de account-*), más Ayuda, que no está en Figma. El elemento de `current` va en `brand`; el resto, en `muted-foreground`.
  *
  * No usa `ui/sidebar`: ese es el de administración (256 px, borde, `brand-subtle`) y este es otro
  * componente en Figma (280 px, sin borde, `brand` sólido).
@@ -42,6 +42,16 @@ export function AccountNav({ current }: { current: AccountSection }) {
                     <span className="flex-1 whitespace-nowrap">{label}</span>
                 </Link>
             ))}
+            <Link
+                href="/ayuda#pedidos"
+                className={cn(
+                    itemClass,
+                    'text-muted-foreground hover:bg-secondary hover:text-foreground',
+                )}
+            >
+                <CircleHelp aria-hidden="true" className="size-4 shrink-0" />
+                <span className="flex-1 whitespace-nowrap">Ayuda</span>
+            </Link>
             <button
                 type="button"
                 onClick={handleSignOut}

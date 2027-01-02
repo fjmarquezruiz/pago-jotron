@@ -38,6 +38,7 @@ const columns: { title: string; links: FooterLink[] }[] = [
     {
         title: 'AYUDA',
         links: [
+            { label: 'Cómo usar la tienda', href: '/ayuda' },
             { label: 'Preguntas frecuentes', href: '/preguntas-frecuentes' },
             { label: 'Envíos', href: '/preguntas-frecuentes#envios' },
             { label: 'Devoluciones', href: '/preguntas-frecuentes#devoluciones' },

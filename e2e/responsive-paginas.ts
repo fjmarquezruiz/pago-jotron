@@ -71,6 +71,7 @@ function casesOf(session: Session, { orderId, productId }: Ids): PageCase[] {
                 { name: 'contacto', path: '/contacto' },
                 { name: 'la-bodega', path: '/la-bodega' },
                 { name: 'preguntas-frecuentes', path: '/preguntas-frecuentes' },
+                { name: 'ayuda', path: '/ayuda' },
                 { name: '404', path: '/esta-pagina-no-existe' },
             ];
         case 'cliente':
