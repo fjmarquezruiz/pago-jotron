@@ -117,15 +117,10 @@ export function MobileMenu({ links, signedIn, canOpenPanel, accountCurrent }: Mo
                             <p className={titleClass}>EXPLORAR</p>
                             {links.map(({ label, href }) => item(label, href))}
                         </div>
-                        <div
-                            className={cn(
-                                'flex w-full flex-col border-t border-border pt-4 sm:gap-1 sm:border-0 sm:pt-0',
-                                // Un cliente con sesión no tiene nada aquí por debajo de `sm`.
-                                signedIn && !canOpenPanel && 'hidden sm:flex',
-                            )}
-                        >
+                        <div className="flex w-full flex-col border-t border-border pt-4 sm:gap-1 sm:border-0 sm:pt-0">
                             <p className={titleClass}>GENERAL</p>
                             {canOpenPanel && item('Panel', '/admin')}
+                            {item('Ayuda', '/ayuda')}
                             {signedIn ? (
                                 <div className="hidden sm:block">{signOut}</div>
                             ) : (

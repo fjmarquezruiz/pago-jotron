@@ -6,6 +6,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { isAdult } from '@/lib/auth/age';
 import { ageGateFormSchema, toBirthDate, type AgeGateFormInput } from '@/lib/validations/auth';
+import { HelpLink } from '@/components/info/help-link';
 import { BirthDateSelects } from '@/components/auth/birth-date-selects';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -88,6 +89,7 @@ export function AgeGate({ callbackUrl }: { callbackUrl: string }) {
                 <p role="status" className="w-full text-center text-sm text-muted-foreground">
                     Vuelve cuando tengas 18 años
                 </p>
+                <HelpLink section="edad" className="mx-auto" />
                 <div className="flex w-full items-start gap-6">
                     <Button
                         type="button"
@@ -131,6 +133,7 @@ export function AgeGate({ callbackUrl }: { callbackUrl: string }) {
                 </p>
 
                 {formError && <Alert type="error">{formError}</Alert>}
+                {(formError || birthError) && <HelpLink section="edad" />}
 
                 <div className="flex w-full items-start gap-6">
                     <Button

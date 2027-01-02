@@ -6,6 +6,7 @@ describe('isPublicPath', () => {
         expect(isPublicPath('/')).toBe(true);
         expect(isPublicPath('/productos/fino')).toBe(true);
         expect(isPublicPath('/carrito')).toBe(true);
+        expect(isPublicPath('/ayuda')).toBe(true);
         expect(isPublicPath('/contacto')).toBe(true);
         expect(isPublicPath('/la-bodega')).toBe(true);
         expect(isPublicPath('/preguntas-frecuentes')).toBe(true);
@@ -81,6 +82,7 @@ describe('checkAccess', () => {
 describe('needsAgeGate', () => {
     it.each([
         ['/', false, false, true],
+        ['/ayuda', false, false, false],
         ['/productos/fino', false, false, true],
         ['/carrito', false, false, true],
         ['/carrito', true, false, false],

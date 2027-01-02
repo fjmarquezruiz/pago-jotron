@@ -16,6 +16,7 @@ import { CheckoutSteps } from '@/components/shop/checkout-steps';
 import { CheckoutSummary, type ShippingChoice } from '@/components/shop/checkout-summary';
 import { PaymentAddressSection } from '@/components/shop/payment-address-section';
 import { PaymentMethodTabs } from '@/components/shop/payment-method-tabs';
+import { HelpLink } from '@/components/info/help-link';
 import { PaymentNotice } from '@/components/shop/payment-notice';
 import { PaymentSkeleton } from '@/components/shop/payment-skeleton';
 import { TransferDetails } from '@/components/shop/transfer-details';
@@ -261,6 +262,7 @@ function PaymentBody({
                             className="focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                         />
                     )}
+                    {error && <HelpLink section="pago" className="-mt-8" />}
                     {serverQuote && (
                         <Alert type="warning" size="md" title="El importe del pedido ha cambiado.">
                             Revisa el total del resumen y vuelve a pulsar «Realizar pedido».

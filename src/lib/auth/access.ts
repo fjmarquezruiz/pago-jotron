@@ -23,9 +23,10 @@ const PUBLIC_PREFIXES = [
     '/contacto',
     '/la-bodega',
     '/preguntas-frecuentes',
+    '/ayuda',
     '/api/contacto',
 ];
-/** Rutas que se pueden ver sin haber verificado la edad: acceso, API, la propia verificación y páginas legales. */
+/** Rutas que se pueden ver sin haber verificado la edad: acceso, API, la propia verificación, ayuda y páginas legales. */
 const AGE_GATE_EXEMPT = [
     '/auth',
     '/api',
@@ -34,6 +35,8 @@ const AGE_GATE_EXEMPT = [
     '/condiciones',
     '/privacidad',
     '/cookies',
+    // La ayuda explica la propia verificación: tiene que abrirse sin haberla pasado.
+    '/ayuda',
 ];
 /**
  * Páginas que necesitan sesión (RF1). Una dirección que no esté aquí ni sea de la API pasa, y si no
