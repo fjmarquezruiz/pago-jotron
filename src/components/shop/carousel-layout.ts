@@ -6,9 +6,12 @@
 /** La sección: título, hueco y fila (32 px bajo 1024, 40 px hasta 1279 y 48 px desde 1280). */
 export const CAROUSEL_SECTION_CLASS = 'flex w-full flex-col gap-8 lg:gap-10 xl:gap-12';
 
-/** La cabecera: 36 px bajo 640, 40 px hasta 1279 y 48 px desde 1280. */
+/** La cabecera: 36 px bajo 640, 44 px (el alto de sus botones) hasta 1279 y 48 px desde 1280. */
 export const CAROUSEL_HEADER_CLASS =
-    'flex min-h-9 flex-wrap items-center gap-3 sm:min-h-10 sm:flex-nowrap sm:gap-4 xl:min-h-12';
+    'flex min-h-9 flex-wrap items-center gap-3 sm:min-h-control-lg sm:flex-nowrap sm:gap-4 xl:min-h-12';
+
+/** La fila de las flechas bajo las tarjetas, solo por debajo de 640 px: a la derecha, a 16 px. */
+export const CAROUSEL_FOOTER_CLASS = '-mt-4 flex justify-end gap-3 sm:hidden';
 
 /** El título (`h2`). */
 export const CAROUSEL_TITLE_CLASS =

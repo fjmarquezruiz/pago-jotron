@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import {
+    CAROUSEL_FOOTER_CLASS,
     CAROUSEL_GAP_CLASS,
     CAROUSEL_HEADER_CLASS,
     CAROUSEL_ITEM_CLASS,
@@ -90,16 +91,19 @@ function useScrollEdges(ref: React.RefObject<HTMLElement>): ScrollEdges {
 /**
  * Sección con una fila de tarjetas que se desplaza en horizontal (Figma: section-bestsellers, y
  * los bloques de la home en 480, 640, 768 y 1024 px). Título a la izquierda, una acción opcional
- * ("Ver todo") y dos flechas, y debajo la fila.
+ * ("Ver todo") y dos flechas, y debajo la fila. Por debajo de 640 px las flechas van bajo la fila,
+ * a la derecha (en Figma van en la cabecera).
  *
  * Cuántas tarjetas se ven a la vez y cómo es la cabecera cambian con el ancho, como en Figma:
  *
- * | Ancho            | Tarjetas por vista   | Cabecera                                | Hueco |
+ * | Ancho            | Tarjetas por vista   | Título y flechas                        | Hueco |
  * | ---------------- | -------------------- | --------------------------------------- | ----- |
- * | < 640 px         | 1                    | 36 px, flechas de 36 px                 | 32 px |
- * | 640 – 1023 px    | 2                    | 40 px, flechas de 40 px                 | 32 px |
- * | 1024 – 1279 px   | 3                    | 40 px, flechas de 40 px                 | 40 px |
- * | >= 1280 px       | tarjetas de 336 px   | 48 px, flechas negras de 48 px          | 48 px |
+ * | < 640 px         | 1                    | 36 px; flechas bajo la fila             | 32 px |
+ * | 640 – 1023 px    | 2                    | 44 px, flechas al lado                  | 32 px |
+ * | 1024 – 1279 px   | 3                    | 44 px, flechas al lado                  | 40 px |
+ * | >= 1280 px       | tarjetas de 336 px   | 48 px, flechas al lado                  | 48 px |
+ *
+ * Las flechas son negras y de 44 px en todos los anchos (en Figma, con contorno bajo 1280 px).
  *
  * Desde 1280 px las tarjetas miden 336 px con 32 px entre ellas y la siguiente asoma cortada;
  * por debajo se reparten el ancho con 24 px entre ellas.
@@ -109,7 +113,6 @@ function useScrollEdges(ref: React.RefObject<HTMLElement>): ScrollEdges {
  *   `prefers-reduced-motion`.
  * - Con ratón o con el dedo se desplaza igual, con el ajuste (`scroll-snap`) a cada tarjeta, y
  *   con teclado basta tabular por los enlaces de las tarjetas: el navegador las lleva a la vista.
- * - Si el título es largo y las flechas no caben a su lado, bajan a una segunda línea.
  *
  * @example
  * <ShopCarousel title="Nuestros favoritos">
@@ -138,21 +141,12 @@ export function ShopCarousel({
         list.scrollBy({ left: direction * step, behavior: reduceMotion ? 'auto' : 'smooth' });
     }
 
-    /**
-     * Las dos flechas en una de las dos versiones del diseño: contorno de 36 px (40 desde 640 px)
-     * con icono de 16 px hasta 1279 px, y negras de 48 px con icono de 20 px desde 1280 px. Cada
-     * versión se oculta con CSS en el otro rango (`display: none` también la saca de la
-     * accesibilidad), así no hay que medir el ancho en JavaScript.
-     */
-    function arrows(version: 'compact' | 'wide') {
-        const compact = version === 'compact';
+    /** Las dos flechas, negras y de 44 px en todos los anchos. */
+    function arrows() {
         const common = {
             'aria-controls': listId,
-            size: compact ? ('sm' as const) : ('lg' as const),
-            variant: compact ? ('outline' as const) : undefined,
-            className: compact
-                ? 'sm:size-control-md xl:hidden [&_svg]:size-4'
-                : 'hidden xl:inline-flex [&_svg]:size-5',
+            size: 'lg' as const,
+            className: '[&_svg]:size-5',
         };
         return (
             <>
@@ -183,12 +177,7 @@ export function ShopCarousel({
                     {title}
                 </h2>
                 {action}
-                {overflows && (
-                    <div className="ml-auto flex items-center gap-3 sm:ml-0 sm:gap-4">
-                        {arrows('compact')}
-                        {arrows('wide')}
-                    </div>
-                )}
+                {overflows && <div className="hidden items-center gap-4 sm:flex">{arrows()}</div>}
             </div>
             <ul
                 id={listId}
@@ -207,6 +196,8 @@ export function ShopCarousel({
                     </li>
                 ))}
             </ul>
+            {/* En móvil las flechas van después de las tarjetas, también en el orden del teclado. */}
+            {overflows && <div className={CAROUSEL_FOOTER_CLASS}>{arrows()}</div>}
         </section>
     );
 }

@@ -141,7 +141,7 @@ export function ProductValuesField({
                                         <button
                                             type="button"
                                             onClick={() => add(typed)}
-                                            className="w-full cursor-pointer rounded-sm px-inset-sm py-inset-xs text-left text-sm text-brand hover:bg-brand-subtle focus-visible:bg-brand-subtle focus-visible:outline-none"
+                                            className="w-full cursor-pointer rounded-sm px-inset-sm py-inset-xs text-left text-sm text-brand-subtle-foreground hover:bg-brand-subtle focus-visible:bg-brand-subtle focus-visible:outline-none"
                                         >
                                             Crear «{typed}»
                                         </button>

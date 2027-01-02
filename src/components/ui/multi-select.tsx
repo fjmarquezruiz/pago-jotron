@@ -238,7 +238,7 @@ const MultiSelect = React.forwardRef<HTMLButtonElement, MultiSelectProps>(
                                         className={cn(
                                             'flex min-h-control-md w-full cursor-pointer items-center justify-between gap-gap-xs px-inset-sm py-inset-xs text-left text-sm outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset disabled:pointer-events-none disabled:text-muted-foreground',
                                             isSel &&
-                                                'bg-brand-subtle text-brand hover:bg-brand-subtle',
+                                                'bg-brand-subtle text-brand-subtle-foreground hover:bg-brand-subtle',
                                         )}
                                     >
                                         {o.label}

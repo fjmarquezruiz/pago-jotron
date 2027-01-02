@@ -13,7 +13,7 @@ const tones = {
         outline: 'border-secondary-foreground text-secondary-foreground',
     },
     brand: {
-        subtle: 'bg-brand-subtle text-brand',
+        subtle: 'bg-brand-subtle text-brand-subtle-foreground',
         solid: 'bg-brand text-brand-foreground',
         outline: 'border-brand text-brand',
     },

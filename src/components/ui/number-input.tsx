@@ -26,7 +26,7 @@ export interface NumberInputProps extends Omit<
  *
  * Ocupa el ancho del contenedor; para fijarlo, usa `className`.
  *
- * Los botones son cuadrados de la altura del campo y llegan al borde. En Figma miden 24 px y van
+ * Los botones son cuadrados de la altura del campo, borde incluido (44 px en táctil). En Figma miden 24 px y van
  * separados por el relleno del campo, lo que dejaba los signos lejos del borde y poco sitio al número.
  *
  * @example
@@ -81,7 +81,7 @@ const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
             return (
                 <button
                     type="button"
-                    className="flex aspect-square h-full shrink-0 cursor-pointer items-center justify-center text-muted-foreground transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:hover:bg-transparent aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:hover:bg-transparent [&_svg]:size-icon-3xs"
+                    className="flex aspect-square h-[calc(100%+2px)] shrink-0 cursor-pointer items-center justify-center text-muted-foreground transition-colors first:rounded-l-sm last:rounded-r-sm hover:bg-accent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:hover:bg-transparent aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:hover:bg-transparent [&_svg]:size-icon-3xs"
                     onClick={() => {
                         if (!atLimit) change(snapToStep(value + direction * step, range));
                     }}
@@ -99,7 +99,7 @@ const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
             <div
                 className={cn(
                     inputVariants({ size }),
-                    'flex w-full items-center overflow-hidden px-0 has-aria-invalid:border-destructive has-[input:focus-visible]:border-ring has-[input:focus-visible]:ring-1 has-[input:focus-visible]:ring-ring',
+                    'flex w-full items-center px-0 has-aria-invalid:border-destructive has-[input:focus-visible]:border-ring has-[input:focus-visible]:ring-1 has-[input:focus-visible]:ring-ring',
                     disabled && 'bg-muted',
                     className,
                 )}
@@ -123,7 +123,7 @@ const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
                         if (e.key === 'Enter') commit();
                         onKeyDown?.(e);
                     }}
-                    className="h-full min-w-0 flex-1 [appearance:textfield] bg-transparent text-center tabular-nums outline-none disabled:text-muted-foreground [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                    className="h-[calc(100%+2px)] min-w-0 flex-1 [appearance:textfield] bg-transparent text-center tabular-nums outline-none disabled:text-muted-foreground [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                     {...props}
                 />
                 {stepButton('Sumar', 1, <Plus aria-hidden="true" />)}

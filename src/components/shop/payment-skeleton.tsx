@@ -21,8 +21,8 @@ export function PaymentSkeleton() {
             <div className="grid gap-x-16 gap-y-12 xl:grid-cols-3">
                 <div className="flex flex-col gap-12 xl:col-span-2">
                     <div className="flex gap-4">
-                        <Skeleton className="h-12 w-44 rounded-sm" />
-                        <Skeleton className="h-12 w-56 rounded-sm" />
+                        <Skeleton className="h-control-lg w-44 rounded-sm" />
+                        <Skeleton className="h-control-lg w-56 rounded-sm" />
                     </div>
                     <Skeleton className="h-74 rounded-sm" />
                     <Skeleton className="h-103 rounded-sm" />

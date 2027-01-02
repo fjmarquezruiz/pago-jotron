@@ -184,9 +184,10 @@ function Calendar({ selected, onSelect, min, max, rangeEnd, className }: Calenda
                                 'flex size-control-md cursor-pointer items-center justify-center rounded-lg text-sm tabular-nums transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground max-md:size-10',
                                 outside && 'text-muted-foreground',
                                 isToday && !isSel && 'border border-ring font-semibold',
-                                inRange && 'rounded-none bg-brand-subtle text-brand',
+                                inRange &&
+                                    'rounded-none bg-brand-subtle text-brand-subtle-foreground',
                                 isSel &&
-                                    'bg-brand font-semibold text-brand-foreground hover:bg-brand/90',
+                                    'bg-brand font-semibold text-brand-foreground hover:bg-brand-hover',
                             )}
                         >
                             {d.getDate()}

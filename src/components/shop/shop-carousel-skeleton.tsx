@@ -1,5 +1,6 @@
 import { ProductCardSkeleton } from '@/components/shop/product-card-skeleton';
 import {
+    CAROUSEL_FOOTER_CLASS,
     CAROUSEL_GAP_CLASS,
     CAROUSEL_HEADER_CLASS,
     CAROUSEL_ITEM_CLASS,
@@ -21,7 +22,7 @@ interface ShopCarouselSkeletonProps {
  * Esqueleto de un `ShopCarousel` de productos mientras carga su consulta ("Nuestros favoritos",
  * "También te puede gustar"). Usa las mismas clases de tamaño que el carrusel real
  * (`carousel-layout.ts`), con el título ya escrito y sin flechas: sin datos no hay nada que
- * desplazar, y el carrusel las pinta solo cuando hay desbordamiento.
+ * desplazar, y el carrusel las pinta solo cuando hay desbordamiento. En móvil reserva su hueco.
  *
  * @example
  * <Suspense fallback={<ShopCarouselSkeleton title="Nuestros favoritos" />}>
@@ -45,6 +46,8 @@ export function ShopCarouselSkeleton({
                     </li>
                 ))}
             </ul>
+            {/* El hueco de las flechas del móvil, para que lo de debajo no salte al llegar los datos. */}
+            <div aria-hidden="true" className={cn(CAROUSEL_FOOTER_CLASS, 'h-control-lg')} />
         </section>
     );
 }

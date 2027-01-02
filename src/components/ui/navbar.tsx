@@ -235,7 +235,7 @@ const NavbarItem = React.forwardRef<HTMLAnchorElement, NavbarItemProps>(
                                       ? 'bg-primary-foreground/15 text-primary-foreground'
                                       : 'text-primary-foreground/80 hover:bg-primary-foreground/10 hover:text-primary-foreground'
                                   : current
-                                    ? 'bg-brand-subtle text-brand hover:bg-accent'
+                                    ? 'bg-brand-subtle text-brand-subtle-foreground hover:bg-accent'
                                     : 'text-muted-foreground hover:bg-accent hover:text-foreground',
                           ],
                     className,

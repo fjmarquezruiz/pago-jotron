@@ -210,7 +210,7 @@ const SidebarItem = React.forwardRef<HTMLAnchorElement, SidebarItemProps>(
                             ? 'bg-brand text-primary-foreground'
                             : 'text-muted-foreground hover:bg-secondary hover:text-foreground disabled:pointer-events-none disabled:opacity-50'
                         : current
-                          ? 'bg-brand-subtle text-brand hover:bg-sidebar-accent'
+                          ? 'bg-brand-subtle text-brand-subtle-foreground hover:bg-sidebar-accent'
                           : 'text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground',
                     className,
                 )}

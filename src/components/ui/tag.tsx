@@ -11,7 +11,7 @@ const tagVariants = cva(
         variants: {
             tone: {
                 neutral: 'border-input bg-muted text-muted-foreground',
-                brand: 'border-brand bg-brand-subtle text-brand',
+                brand: 'border-brand bg-brand-subtle text-brand-subtle-foreground',
                 success: 'border-success bg-success-subtle text-success',
                 warning: 'border-warning bg-warning-subtle text-warning',
                 destructive: 'border-destructive bg-destructive-subtle text-destructive',
