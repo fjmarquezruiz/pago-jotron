@@ -3,6 +3,7 @@ import { Slot } from 'radix-ui';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@/lib/utils';
 
+/** Variantes de estilo de `textLink`. */
 const textLinkVariants = cva(
     'inline-flex items-center rounded-xs font-medium underline underline-offset-4 transition-colors hover:decoration-2 aria-disabled:pointer-events-none aria-disabled:text-muted-foreground [&_svg]:shrink-0',
     {
@@ -29,6 +30,7 @@ const textLinkVariants = cva(
     },
 );
 
+/** Propiedades de `TextLink`. */
 export interface TextLinkProps
     extends React.AnchorHTMLAttributes<HTMLAnchorElement>, VariantProps<typeof textLinkVariants> {
     /** Aplica los estilos a su hijo, por ejemplo un `Link` de `next/link`. */

@@ -23,6 +23,7 @@ const NavbarContext = React.createContext<{ inverse: boolean; plain: boolean }>(
     plain: false,
 });
 
+/** Variantes de la barra de navegación. */
 const navbarVariants = {
     default: 'border-b border-border bg-background',
     transparent: 'border-b border-border bg-transparent',
@@ -30,6 +31,7 @@ const navbarVariants = {
     inverse: 'border-b border-primary bg-primary text-primary-foreground',
 } as const;
 
+/** Propiedades de `Navbar`. */
 export interface NavbarProps extends React.HTMLAttributes<HTMLElement> {
     /**
      * Estilo de la barra (Figma: variant). `transparent` para ir sobre una imagen de portada,
@@ -39,9 +41,9 @@ export interface NavbarProps extends React.HTMLAttributes<HTMLElement> {
     /**
      * Disposición de la barra. `default`: logo a la izquierda y enlaces a su lado, 64 px de alto
      * (cambia a menú móvil por debajo de `md`). `centered` (la de la tienda): rejilla de tres
-     * columnas con los enlaces a la izquierda, el logo en el centro y las acciones a la derecha,
-     * de 80 px de alto en escritorio y 68 px en móvil, con ancho máximo de 1440 px (cambia a
-     * menú móvil por debajo de `lg`). En `centered` los `NavbarItem` van como texto suelto.
+     * columnas con los enlaces a la izquierda, el logo en el centro y las acciones a la derecha.
+     * Mide 80 px de alto en escritorio y 68 px en móvil, con ancho máximo de 1440 px (cambia a menú
+     * móvil por debajo de `lg`). En `centered` los `NavbarItem` van como texto suelto.
      */
     layout?: 'default' | 'centered';
     /** Logo o nombre de la tienda: a la izquierda (`default`) o centrado (`centered`). */
@@ -184,6 +186,7 @@ const Navbar = React.forwardRef<HTMLElement, NavbarProps>(
 );
 Navbar.displayName = 'Navbar';
 
+/** Propiedades de `NavbarItem`. */
 export interface NavbarItemProps extends React.AnchorHTMLAttributes<HTMLAnchorElement> {
     /** Página actual: añade `aria-current="page"` y el estilo de marca. */
     current?: boolean;

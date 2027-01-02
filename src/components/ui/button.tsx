@@ -4,6 +4,7 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@/lib/utils';
 import { Spinner } from '@/components/ui/spinner';
 
+/** Variantes de estilo del botón. */
 const buttonVariants = cva(
     "relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-gap-xs rounded-sm font-medium whitespace-nowrap transition-colors select-none disabled:pointer-events-none not-aria-busy:disabled:bg-muted not-aria-busy:disabled:text-muted-foreground aria-disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-icon-xs",
     {
@@ -51,6 +52,7 @@ const spinnerSizes = {
     'icon-lg': 'icon-sm',
 } as const;
 
+/** Propiedades de `Button`. */
 export interface ButtonProps
     extends React.ButtonHTMLAttributes<HTMLButtonElement>, VariantProps<typeof buttonVariants> {
     /** Renderiza el hijo (por ejemplo, un `Link` de Next) con los estilos del botón. */
@@ -115,6 +117,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 );
 Button.displayName = 'Button';
 
+/** Propiedades de `IconButton`. */
 export interface IconButtonProps extends Omit<ButtonProps, 'size'> {
     /** Texto accesible obligatorio: el botón no tiene etiqueta visible. */
     'aria-label': string;
@@ -123,6 +126,7 @@ export interface IconButtonProps extends Omit<ButtonProps, 'size'> {
     selected?: boolean;
 }
 
+/** Clase del icono según el tamaño. */
 const iconSizes = {
     xxs: 'icon-xxs',
     xs: 'icon-xs',

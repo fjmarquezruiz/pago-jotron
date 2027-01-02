@@ -3,6 +3,7 @@ import { Image as ImageIcon } from 'lucide-react';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@/lib/utils';
 
+/** Variantes de estilo de `card`. */
 const cardVariants = cva(
     'flex flex-col overflow-hidden rounded-xl bg-card text-card-foreground transition-colors',
     {
@@ -34,6 +35,7 @@ const cardVariants = cva(
     },
 );
 
+/** Propiedades de `Card`. */
 export interface CardProps
     extends React.HTMLAttributes<HTMLDivElement>, VariantProps<typeof cardVariants> {}
 

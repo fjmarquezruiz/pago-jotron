@@ -19,8 +19,11 @@ import { cn } from '@/lib/utils';
  * </Dialog>
  */
 const Dialog = DialogPrimitive.Root;
+/** Reexportación del primitivo de Radix. */
 const DialogTrigger = DialogPrimitive.Trigger;
+/** Reexportación del primitivo de Radix. */
 const DialogClose = DialogPrimitive.Close;
+/** Reexportación del primitivo de Radix. */
 const DialogPortal = DialogPrimitive.Portal;
 
 /** Capa oscura que cubre la página (token `overlay`). */
@@ -50,6 +53,7 @@ const dialogContentVariants = cva(
     },
 );
 
+/** Propiedades de `DialogContent`. */
 export interface DialogContentProps
     extends
         React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content>,

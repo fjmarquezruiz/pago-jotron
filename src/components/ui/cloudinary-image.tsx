@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { cloudinaryLoader } from '@/lib/cloudinary';
 import { cn } from '@/lib/utils';
 
+/** Propiedades de `CloudinaryImage`. */
 export type CloudinaryImageProps = Omit<ImageProps, 'loader' | 'src'> & {
     /** `public_id` de la imagen en Cloudinary, con su carpeta (`pago-jotron/productos/payoya-negra-2022`). */
     src: string;

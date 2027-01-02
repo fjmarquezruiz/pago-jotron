@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Tag } from '@/components/ui/tag';
 
+/** Propiedades de `CategoryField`. */
 export interface CategoryFieldProps {
     value: string[];
     onValueChange: (value: string[]) => void;
@@ -47,6 +48,7 @@ const CategoryField = React.forwardRef<HTMLButtonElement, CategoryFieldProps>(
         const buttonRef = React.useRef<HTMLButtonElement>(null);
         React.useImperativeHandle(ref, () => buttonRef.current as HTMLButtonElement, []);
         const small = size === 'xs' || size === 'sm';
+        /** Añade la categoría escrita. */
         const add = () => {
             const v = draft?.trim();
             if (v && !value.includes(v)) onValueChange([...value, v]);

@@ -3,6 +3,7 @@ import { Slot } from 'radix-ui';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@/lib/utils';
 
+/** Variantes de estilo de `container`. */
 const containerVariants = cva('mx-auto flex w-full flex-col gap-gap-md px-inset-lg', {
     variants: {
         maxWidth: {
@@ -17,6 +18,7 @@ const containerVariants = cva('mx-auto flex w-full flex-col gap-gap-md px-inset-
     defaultVariants: { maxWidth: 'xl' },
 });
 
+/** Propiedades de `Container`. */
 export interface ContainerProps
     extends React.HTMLAttributes<HTMLDivElement>, VariantProps<typeof containerVariants> {
     /** Renderiza el hijo (por ejemplo `<main>`) en lugar de un `div`. */

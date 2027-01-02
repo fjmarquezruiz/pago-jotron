@@ -10,6 +10,7 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 
+/** Propiedades de `TimePicker`. */
 export interface TimePickerProps {
     value?: string;
     onValueChange: (value: string) => void;
@@ -27,6 +28,7 @@ export interface TimePickerProps {
     'aria-describedby'?: string;
 }
 
+/** Clase del icono según el tamaño. */
 const iconSizes = {
     xs: 'size-icon-2xs',
     sm: 'size-icon-xs',

@@ -85,11 +85,13 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Tag } from '@/components/ui/tag';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
+/** Opciones de ejemplo. */
 const grapes = ['Tempranillo', 'Syrah', 'Pedro Ximénez', 'Moscatel', 'Palomino'].map((l) => ({
     value: l.toLowerCase(),
     label: l,
 }));
 
+/** Vinos de ejemplo. */
 const wines = [
     { name: 'Jotrón Tinto 2021', price: 18.5 },
     { name: 'Moscatel de Alejandría', price: 12 },

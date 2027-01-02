@@ -5,6 +5,7 @@ import { Progress as ProgressPrimitive } from 'radix-ui';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@/lib/utils';
 
+/** Variantes de estilo de `progress`. */
 const progressVariants = cva('relative w-full overflow-hidden rounded-full bg-muted', {
     variants: {
         size: { sm: 'h-progress-sm', md: 'h-progress-md', lg: 'h-progress-lg' },
@@ -18,6 +19,7 @@ const progressVariants = cva('relative w-full overflow-hidden rounded-full bg-mu
     defaultVariants: { size: 'md', variant: 'default' },
 });
 
+/** Propiedades de `Progress`. */
 export interface ProgressProps
     extends
         React.ComponentPropsWithoutRef<typeof ProgressPrimitive.Root>,
@@ -57,6 +59,7 @@ const Progress = React.forwardRef<React.ElementRef<typeof ProgressPrimitive.Root
 );
 Progress.displayName = 'Progress';
 
+/** Propiedades de `ProgressField`. */
 export interface ProgressFieldProps extends ProgressProps {
     /** Texto visible sobre la barra; también le da su nombre accesible. */
     label: React.ReactNode;

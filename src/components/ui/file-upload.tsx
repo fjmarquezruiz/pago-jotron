@@ -7,6 +7,7 @@ import { IconButton } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { Spinner } from '@/components/ui/spinner';
 
+/** Propiedades de `FileUpload`. */
 export interface FileUploadProps {
     onFiles: (files: File[]) => void;
     /** Tipos admitidos, como en `<input accept>`. */
@@ -213,6 +214,7 @@ function FileUpload({
     );
 }
 
+/** Propiedades de `FileItem`. */
 export interface FileItemProps {
     name: string;
     /** Tamaño en bytes. */

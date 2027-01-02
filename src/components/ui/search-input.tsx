@@ -5,6 +5,7 @@ import { Search, X } from 'lucide-react';
 import { IconButton } from '@/components/ui/button';
 import { Input, type InputProps } from '@/components/ui/input';
 
+/** Propiedades de `SearchInput`. */
 export interface SearchInputProps extends Omit<InputProps, 'type' | 'startIcon' | 'endIcon'> {
     /** Se llama al pulsar el botón de limpiar. Si no se pasa, el botón no aparece. */
     onClear?: () => void;

@@ -5,8 +5,10 @@ import { Check, Copy } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { IconButton } from '@/components/ui/button';
 
+/** Tipos de fragmento que se colorean. */
 type TokenType = 'keyword' | 'string' | 'number' | 'comment' | 'function' | 'variable' | 'plain';
 
+/** Color de cada tipo de fragmento. */
 const tokenClass: Record<TokenType, string> = {
     keyword: 'text-syntax-keyword',
     string: 'text-syntax-string',
@@ -17,9 +19,11 @@ const tokenClass: Record<TokenType, string> = {
     plain: '',
 };
 
+/** Palabras reservadas. */
 const KEYWORDS =
     /^(const|let|var|function|return|if|else|for|while|import|from|export|default|async|await|new|class|type|interface|true|false|null|undefined)$/;
 
+/** Separa el código en comentarios, cadenas, números e identificadores. */
 const TOKEN_RE =
     /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|('(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"|`(?:\\.|[^`\\])*`)|(\b\d+(?:\.\d+)?\b)|([A-Za-z_$][\w$]*)/g;
 
@@ -54,6 +58,7 @@ function tokenize(code: string): { text: string; type: TokenType }[] {
     return out;
 }
 
+/** Propiedades de `CodeBlock`. */
 export interface CodeBlockProps extends React.HTMLAttributes<HTMLDivElement> {
     /** Código a mostrar. */
     code: string;
@@ -89,6 +94,7 @@ const CodeBlock = React.forwardRef<HTMLDivElement, CodeBlockProps>(
         const [copied, setCopied] = React.useState(false);
         const lines = React.useMemo(() => code.replace(/\n$/, '').split('\n'), [code]);
 
+        /** Copia el código al portapapeles. */
         const copy = async () => {
             try {
                 await navigator.clipboard.writeText(code);

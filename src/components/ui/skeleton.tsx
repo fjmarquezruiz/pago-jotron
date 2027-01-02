@@ -2,6 +2,7 @@ import * as React from 'react';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@/lib/utils';
 
+/** Variantes de estilo de `skeleton`. */
 const skeletonVariants = cva('animate-pulse bg-muted', {
     variants: {
         variant: {
@@ -13,6 +14,7 @@ const skeletonVariants = cva('animate-pulse bg-muted', {
     defaultVariants: { variant: 'rectangle' },
 });
 
+/** Propiedades de `Skeleton`. */
 export interface SkeletonProps
     extends React.HTMLAttributes<HTMLDivElement>, VariantProps<typeof skeletonVariants> {}
 
@@ -36,6 +38,7 @@ function Skeleton({ className, variant, ...props }: SkeletonProps) {
     );
 }
 
+/** Propiedades de `SkeletonText`. */
 export interface SkeletonTextProps extends React.HTMLAttributes<HTMLDivElement> {
     /** Círculo de avatar a la izquierda (Figma: hasAvatar). */
     avatar?: boolean;

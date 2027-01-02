@@ -25,6 +25,7 @@ import { IconButton } from '@/components/ui/button';
  */
 const Tabs = TabsPrimitive.Root;
 
+/** Variantes de estilo de `tabsList`. */
 const tabsListVariants = cva('inline-flex items-center', {
     variants: {
         variant: {
@@ -41,6 +42,7 @@ const tabsListVariants = cva('inline-flex items-center', {
     defaultVariants: { variant: 'line', fullWidth: false, size: 'md', scrollable: false },
 });
 
+/** Propiedades de `TabsList`. */
 export interface TabsListProps
     extends
         React.ComponentPropsWithoutRef<typeof TabsPrimitive.List>,
@@ -57,6 +59,7 @@ function TabsScroller({ children }: { children: React.ReactNode }) {
     React.useEffect(() => {
         const list = ref.current?.querySelector<HTMLElement>('[role=tablist]');
         if (!list) return;
+        /** Actualiza si la lista de pestañas está en un extremo. */
         const update = () =>
             setEdges({
                 start: list.scrollLeft <= 1,
@@ -72,10 +75,12 @@ function TabsScroller({ children }: { children: React.ReactNode }) {
         };
     }, []);
 
+    /** Desplaza las pestañas. */
     const scroll = (direction: 1 | -1) => {
         const list = ref.current?.querySelector<HTMLElement>('[role=tablist]');
         list?.scrollBy({ left: direction * list.clientWidth * 0.8, behavior: 'smooth' });
     };
+    /** Botón de desplazamiento. */
     const button = (direction: 1 | -1, disabled: boolean) => (
         <IconButton
             type="button"

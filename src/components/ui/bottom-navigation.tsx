@@ -24,6 +24,7 @@ const BottomNavigation = React.forwardRef<HTMLElement, React.HTMLAttributes<HTML
 );
 BottomNavigation.displayName = 'BottomNavigation';
 
+/** Propiedades de `BottomNavigationItem`. */
 export interface BottomNavigationItemProps extends React.AnchorHTMLAttributes<HTMLAnchorElement> {
     /** Icono de Lucide. */
     icon: React.ReactNode;

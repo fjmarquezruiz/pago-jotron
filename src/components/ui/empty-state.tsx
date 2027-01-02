@@ -2,6 +2,7 @@ import * as React from 'react';
 import { Search, Wine } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
+/** Propiedades de `EmptyState`. */
 export interface EmptyStateProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'title'> {
     /** `page` (por defecto): a página completa. `compact`: el componente base de Jotron DS. */
     size?: 'page' | 'compact';

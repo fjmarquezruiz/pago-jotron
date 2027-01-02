@@ -7,12 +7,14 @@ import { Spinner } from '@/components/ui/spinner';
 import { controlBase } from '@/components/ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 
+/** Opción del selector múltiple. */
 export interface MultiSelectOption {
     value: string;
     label: string;
     disabled?: boolean;
 }
 
+/** Propiedades de `MultiSelect`. */
 export interface MultiSelectProps {
     options: MultiSelectOption[];
     value: string[];
@@ -34,6 +36,7 @@ export interface MultiSelectProps {
     'aria-describedby'?: string;
 }
 
+/** Altura y texto según el tamaño. */
 const heights = {
     xs: 'min-h-control-xs px-inset-sm text-xs',
     sm: 'min-h-control-sm px-inset-sm text-sm',
@@ -57,6 +60,7 @@ const endSpaceClearable = {
     lg: 'pr-[calc(var(--inset-xl)+2.75rem+2*var(--gap-xs))]',
 };
 
+/** Posición del botón de limpiar según el tamaño. */
 const clearPosition = {
     xs: 'right-[calc(var(--inset-sm)+1rem+var(--gap-xs))]',
     sm: 'right-[calc(var(--inset-sm)+1rem+var(--gap-xs))]',
@@ -64,6 +68,7 @@ const clearPosition = {
     lg: 'right-[calc(var(--inset-xl)+1.25rem+var(--gap-xs))]',
 };
 
+/** Posición del icono final según el tamaño. */
 const endPosition = {
     xs: 'right-inset-sm',
     sm: 'right-inset-sm',
@@ -96,6 +101,7 @@ const MultiSelect = React.forwardRef<HTMLButtonElement, MultiSelectProps>(
         },
         ref,
     ) => {
+        /** Marca o desmarca una opción. */
         const toggle = (v: string) =>
             onValueChange(value.includes(v) ? value.filter((x) => x !== v) : [...value, v]);
         const selected = options.filter((o) => value.includes(o.value));

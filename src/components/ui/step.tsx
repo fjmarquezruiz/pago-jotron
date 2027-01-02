@@ -4,6 +4,7 @@ import * as React from 'react';
 import { CircleAlert, CircleCheck, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
+/** Propiedades de `Step`. */
 export interface StepProps extends Omit<
     React.TextareaHTMLAttributes<HTMLTextAreaElement>,
     'title'
@@ -29,7 +30,9 @@ export interface StepProps extends Omit<
     size?: 'xs' | 'sm' | 'md' | 'lg';
 }
 
+/** Tamaño del título. */
 const titleSizes = { xs: 'text-xs', sm: 'text-xs', md: 'text-sm', lg: 'text-sm' };
+/** Tamaño de las notas. */
 const notesSizes = { xs: 'text-xs', sm: 'text-sm', md: 'text-base', lg: 'text-base' };
 
 /**

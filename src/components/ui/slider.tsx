@@ -58,6 +58,7 @@ const Slider = React.forwardRef<
 });
 Slider.displayName = 'Slider';
 
+/** Propiedades de `SliderField`. */
 export interface SliderFieldProps extends React.ComponentPropsWithoutRef<typeof Slider> {
     label: React.ReactNode;
     /** Valor ya formateado, a la derecha de la etiqueta (`40 €`). */

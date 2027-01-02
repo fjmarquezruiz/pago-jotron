@@ -138,6 +138,7 @@ function Row({ children }: { children: React.ReactNode }) {
     return <div className="flex flex-wrap items-center gap-gap-sm">{children}</div>;
 }
 
+/** Colores que se enseñan en el sistema de diseño. */
 const swatches = [
     'background',
     'foreground',
@@ -165,6 +166,7 @@ const swatches = [
     'wine-fortified',
 ];
 
+/** Tonos de vino de las etiquetas. */
 const wineTones: { tone: BadgeTone; label: string }[] = [
     { tone: 'wine-red', label: 'Tinto' },
     { tone: 'wine-rose', label: 'Rosado' },

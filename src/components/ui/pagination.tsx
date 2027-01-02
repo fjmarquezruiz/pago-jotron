@@ -53,6 +53,7 @@ const PaginationItem = React.forwardRef<HTMLLIElement, React.LiHTMLAttributes<HT
 );
 PaginationItem.displayName = 'PaginationItem';
 
+/** Propiedades de `PaginationLink`. */
 type PaginationLinkProps = React.AnchorHTMLAttributes<HTMLAnchorElement> & {
     /** Página actual: fondo de marca y `aria-current="page"`. */
     isActive?: boolean;
@@ -71,6 +72,7 @@ type PaginationLinkProps = React.AnchorHTMLAttributes<HTMLAnchorElement> & {
     disabled?: boolean;
 };
 
+/** Tamaño de botón que corresponde a cada tamaño de paginación. */
 const linkSizes = { sm: 'xxs', md: 'xs', lg: 'lg' } as const;
 
 /** Enlace a una página (Figma: PaginationItem). */
@@ -223,6 +225,7 @@ function PaginationSummary({
     );
 }
 
+/** Tamaño de los puntos suspensivos. */
 const ellipsisSizes = {
     sm: 'size-control-xxs text-xs',
     md: 'size-control-xs text-xs',

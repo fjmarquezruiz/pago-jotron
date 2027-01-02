@@ -3,6 +3,7 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { AlertTriangle, CircleCheck, CircleX, Info } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
+/** Variantes de estilo de `helperText`. */
 const helperTextVariants = cva('flex items-start gap-gap-2xs [&_svg]:size-4 [&_svg]:shrink-0', {
     variants: {
         type: {
@@ -22,8 +23,10 @@ const helperTextVariants = cva('flex items-start gap-gap-2xs [&_svg]:size-4 [&_s
     defaultVariants: { type: 'default', size: 'md' },
 });
 
+/** Icono de cada tipo de mensaje de ayuda. */
 const icons = { info: Info, success: CircleCheck, warning: AlertTriangle, error: CircleX };
 
+/** Propiedades de `HelperText`. */
 export interface HelperTextProps
     extends React.HTMLAttributes<HTMLParagraphElement>, VariantProps<typeof helperTextVariants> {
     /** Muestra el icono del tipo, por defecto sí (`default` no tiene icono). */

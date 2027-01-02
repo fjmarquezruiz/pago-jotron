@@ -6,6 +6,7 @@ import { cn } from '@/lib/utils';
 import { Label, type LabelProps } from '@/components/ui/label';
 import { HelperText, type HelperTextProps } from '@/components/ui/helper-text';
 
+/** Datos que el campo comparte con sus hijos. */
 interface FieldContextValue {
     id: string;
     descriptionId: string;
@@ -19,8 +20,10 @@ interface FieldContextValue {
     setHasMessage: (value: boolean) => void;
 }
 
+/** Tamaños del campo. */
 type FieldSize = 'xs' | 'sm' | 'md' | 'lg';
 
+/** Contexto del campo. */
 const FieldContext = React.createContext<FieldContextValue | null>(null);
 
 /**
@@ -34,6 +37,7 @@ function useField(): FieldContextValue {
     return ctx;
 }
 
+/** Propiedades de `Field`. */
 export interface FieldProps extends React.HTMLAttributes<HTMLDivElement> {
     /** Marca el campo con error: pinta el mensaje en rojo y añade `aria-invalid` al control. */
     invalid?: boolean;

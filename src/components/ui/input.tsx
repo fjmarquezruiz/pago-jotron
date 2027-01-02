@@ -6,6 +6,7 @@ import { cn } from '@/lib/utils';
 const controlBase =
     'w-full min-w-0 rounded-sm border border-input bg-card text-foreground transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground aria-invalid:border-destructive aria-invalid:focus-visible:ring-destructive';
 
+/** Variantes de estilo de `input`. */
 const inputVariants = cva(controlBase, {
     variants: {
         size: {
@@ -46,6 +47,7 @@ const iconSide = {
     lg: 'px-inset-xl [&_svg]:size-icon-sm',
 } as const;
 
+/** Propiedades de `Input`. */
 export interface InputProps
     extends
         Omit<React.InputHTMLAttributes<HTMLInputElement>, 'size'>,

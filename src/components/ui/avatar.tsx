@@ -5,6 +5,7 @@ import { Avatar as AvatarPrimitive } from 'radix-ui';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@/lib/utils';
 
+/** Variantes de estilo del avatar. */
 const avatarVariants = cva(
     'relative flex shrink-0 overflow-hidden border-2 border-border bg-muted text-muted-foreground',
     {
@@ -22,6 +23,7 @@ const avatarVariants = cva(
     },
 );
 
+/** Color del punto de cada estado. */
 const statusColors = {
     online: 'bg-success',
     away: 'bg-warning',
@@ -29,6 +31,7 @@ const statusColors = {
     offline: 'bg-muted-foreground',
 } as const;
 
+/** Texto accesible de cada estado. */
 const statusLabels = {
     online: 'En línea',
     away: 'Ausente',
@@ -36,6 +39,7 @@ const statusLabels = {
     offline: 'Desconectado',
 } as const;
 
+/** Tamaño del punto de estado según el avatar. */
 const statusSizes = {
     xs: 'size-avatar-status-xs',
     sm: 'size-avatar-status-sm',
@@ -44,6 +48,7 @@ const statusSizes = {
     xl: 'size-avatar-status-xl',
 };
 
+/** Propiedades de `Avatar`. */
 export interface AvatarProps
     extends
         React.ComponentPropsWithoutRef<typeof AvatarPrimitive.Root>,
@@ -122,6 +127,7 @@ AvatarFallback.displayName = 'AvatarFallback';
 
 export { Avatar, AvatarImage, AvatarFallback };
 
+/** Solape entre avatares agrupados según el tamaño. */
 const overlap = {
     xs: '-space-x-2',
     sm: '-space-x-2',
@@ -130,6 +136,7 @@ const overlap = {
     xl: '-space-x-3',
 };
 
+/** Propiedades de `AvatarGroup`. */
 export interface AvatarGroupProps extends React.HTMLAttributes<HTMLDivElement> {
     /** Tamaño de los avatares; también fija el solapamiento. */
     size?: NonNullable<AvatarProps['size']>;
