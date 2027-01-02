@@ -124,7 +124,11 @@ test.describe('Recorrido de compra con teclado', () => {
         );
         await expect(page).toHaveURL(/\/productos$/);
 
-        // Listado → ficha
+        // Listado → ficha. Se busca por el nombre: según el catálogo, no está en la primera página
+        await page.waitForLoadState('networkidle');
+        await typeIn(page, page.getByRole('searchbox', { name: 'Buscar' }), PRODUCT.name);
+        await page.keyboard.press('Enter');
+        await expect(page).toHaveURL(/\/productos\?q=/);
         await page.waitForLoadState('networkidle');
         await press(
             page,
